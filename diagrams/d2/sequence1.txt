@@ -1,0 +1,30 @@
+shape: sequence_diagram
+Trainer
+Pokemon1
+Pokemon2
+Ability
+Battle
+
+
+Battle Start: {
+ Trainer -> Pokemon1: "Trainer Owns Pokemon1"
+ Trainer -> Pokemon2: "Trainer Starts Battle with Pokemon2"
+ Trainer -> Battle: "Trainer calls SetSeed for Pokemon1 and Pokemon2"
+ Pokemon1."Pokemon1's seed is set"
+ Pokemon2."Pokemon2's seed is set as Pokemon1's seed +1"
+}
+
+
+In Battle: {
+ Battle -> Battle: "Determines which pokemon goes first based on health % (IE: Pokemon 1)"
+ Battle -> Pokemon1: "Pokemon1 takes it turn"
+ Pokemon1 <-> Ability: "Pokemon1 uses Randomly Selected Ability on Pokemon2"
+ Ability -> Pokemon2: "Pokemon2 Defends itself"
+ Battle <-> Battle: "Process Continues, alternating turns until one Pokemon HP==0"
+}
+
+
+After Battle: {
+ Pokemon1."Pokemon1's health is restored to full"
+ Pokemon2."Pokemon2's health is restored to full"
+}
