@@ -1,7 +1,6 @@
 Pokemon: {
   shape: class
-
-
+  Id: "int"
   Name: "string"
   Health: "int"
   Level: "int"
@@ -18,12 +17,16 @@ Ability: {
   CalculateDamage(Pokemon): (int)
 }
 
-
 Trainer: {
   shape: class
+  Id: "int"
   Name: "string"
-  Capture(Pokemon): (void)
+  Pokemons: List<Pokemon>
+  Capture(Pokemon pokemon): (void)
+  Remove(Pokemon pokemon): (void)
+  StartBattle(Battle battle, Pokemon pokemon): (winner)
 }
+
 Battle: {
   shape: class
   Turns: "int"
@@ -35,7 +38,6 @@ Battle: {
   RemoveSeed(Pokemon1,Pokemon2): "(void)"
 }
 
-
 Trainer <-> Pokemon: owns {
   source-arrowhead: 1
   target-arrowhead: 0..Many
@@ -46,7 +48,6 @@ Pokemon <-> Ability: has {
   source-arrowhead: 0..Many
   target-arrowhead: 1..Many
 }
-
 
 Pokemon <-> Battle: fought_in {
   source-arrowhead: 2
