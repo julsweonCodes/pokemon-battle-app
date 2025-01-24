@@ -1,25 +1,35 @@
+Game: {
+  shape: class
+  Seed: "int"
+  setSeed(int seed): "void"
+  removeSeed(): "void"
+  startBattle(Pokemon p1, Pokemon p2): "void"
+}
+
 Pokemon: {
   shape: class
-  Id: "int"
   Name: "string"
   Health: "int"
   Level: "int"
-  Defense: "int"
   RandomSeed: "int"
-  Attack(Ability, Pokemon): (void)
-  ResetHealth(): (void)
+  Skills: "List<Skill>"
+  SelectRandomSkill(skills: List<Skill>): Skill
+  Attack(Skill s): (void)
+  Defend(Skill defenseSkill): (void)
+  isAlive(): "bool"
 }
-Ability: {
+
+Skill: {
   shape: class
   Name: "string"
-  AttackOrDefense: "enum[Attack,Defense]"
-  Damage: "int"
+  BaseDamage: "int"
+  Type: "string"
+  Effectiveness: Map<String, Int>
   CalculateDamage(Pokemon): (int)
 }
 
 Trainer: {
   shape: class
-  Id: "int"
   Name: "string"
   Pokemons: List<Pokemon>
   Capture(Pokemon pokemon): (void)
@@ -38,13 +48,23 @@ Battle: {
   RemoveSeed(Pokemon1,Pokemon2): "(void)"
 }
 
+Game <-> Trainer: manages {
+  source-arrowhead: 1
+  target-arrowhead: 0..Many
+}
+
+Game <-> Battle: coordinates {
+  source-arrowhead: 1
+  target-arrowhead: 0..Many
+}
+
 Trainer <-> Pokemon: owns {
   source-arrowhead: 1
   target-arrowhead: 0..Many
 }
 
 
-Pokemon <-> Ability: has {
+Pokemon <-> Skill: has {
   source-arrowhead: 0..Many
   target-arrowhead: 1..Many
 }
