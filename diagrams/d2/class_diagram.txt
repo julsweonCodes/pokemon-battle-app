@@ -1,74 +1,30 @@
-Game: {
-  shape: class
-  Seed: "int"
-  setSeed(int seed): "void"
-  removeSeed(): "void"
-  startBattle(Pokemon p1, Pokemon p2): "void"
+shape: sequence_diagram
+Trainer
+Pokemon1
+Pokemon2
+Ability
+Battle
+
+
+Battle Start: {
+ Trainer -> Pokemon1: "Trainer Owns Pokemon1"
+ Trainer -> Pokemon2: "Trainer Starts Battle with Pokemon2"
+ Trainer -> Battle: "Trainer calls SetSeed for Pokemon1 and Pokemon2"
+ Pokemon1."Pokemon1's seed is set"
+ Pokemon2."Pokemon2's seed is set as Pokemon1's seed +1"
 }
 
-Pokemon: {
-  shape: class
-  Name: "string"
-  Health: "int"
-  Level: "int"
-  RandomSeed: "int"
-  Skills: "List<Skill>"
-  SelectRandomSkill(skills: List<Skill>): Skill
-  Attack(Skill s): (void)
-  Defend(Skill defenseSkill): (void)
-  isAlive(): "bool"
+
+In Battle: {
+ Battle -> Battle: "Determines which pokemon goes first based on health % (IE: Pokemon 1)"
+ Battle -> Pokemon1: "Pokemon1 takes it turn"
+ Pokemon1 <-> Ability: "Pokemon1 uses Randomly Selected Ability on Pokemon2"
+ Ability -> Pokemon2: "Pokemon2 Defends itself"
+ Battle <-> Battle: "Process Continues, alternating turns until one Pokemon HP==0"
 }
 
-Skill: {
-  shape: class
-  Name: "string"
-  BaseDamage: "int"
-  Type: "string"
-  Effectiveness: Map<String, Int>
-  CalculateDamage(Pokemon): (int)
-}
 
-Trainer: {
-  shape: class
-  Name: "string"
-  Pokemons: List<Pokemon>
-  Capture(Pokemon pokemon): (void)
-  Remove(Pokemon pokemon): (void)
-  StartBattle(Battle battle, Pokemon pokemon): (winner)
-}
-
-Battle: {
-  shape: class
-  Turns: "int"
-  Pokemon1: "Pokemon"
-  Pokemon2: "Pokemon"
-  Winner: "null|Pokemon"
-  NextTurn(): (void)
-  SetSeed(Value, Pokemon1,Pokemon2): "(void)"
-  RemoveSeed(Pokemon1,Pokemon2): "(void)"
-}
-
-Game <-> Trainer: manages {
-  source-arrowhead: 1
-  target-arrowhead: 0..Many
-}
-
-Game <-> Battle: coordinates {
-  source-arrowhead: 1
-  target-arrowhead: 0..Many
-}
-
-Trainer <-> Pokemon: owns {
-  source-arrowhead: 1
-  target-arrowhead: 0..Many
-}
-
-Pokemon <-> Skill: has {
-  source-arrowhead: 0..Many
-  target-arrowhead: 1..Many
-}
-
-Pokemon <-> Battle: fought_in {
-  source-arrowhead: 2
-  target-arrowhead: 0..Many
+After Battle: {
+ Pokemon1."Pokemon1's health is restored to full"
+ Pokemon2."Pokemon2's health is restored to full"
 }
