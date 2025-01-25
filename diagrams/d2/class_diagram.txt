@@ -1,30 +1,91 @@
-shape: sequence_diagram
-Trainer
-Pokemon1
-Pokemon2
-Ability
-Battle
-
-
-Battle Start: {
- Trainer -> Pokemon1: "Trainer Owns Pokemon1"
- Trainer -> Pokemon2: "Trainer Starts Battle with Pokemon2"
- Trainer -> Battle: "Trainer calls SetSeed for Pokemon1 and Pokemon2"
- Pokemon1."Pokemon1's seed is set"
- Pokemon2."Pokemon2's seed is set as Pokemon1's seed +1"
+Trainer: {
+  shape: class
+  name: "String"
+  pokemons: List<Pokemon>
+  capture(Pokemon pokemon): (void)
+  remove(Pokemon pokemon): (void)
+  startBattle(Battle battle, Pokemon pokemon): (Pokemon)
 }
 
-
-In Battle: {
- Battle -> Battle: "Determines which pokemon goes first based on health % (IE: Pokemon 1)"
- Battle -> Pokemon1: "Pokemon1 takes it turn"
- Pokemon1 <-> Ability: "Pokemon1 uses Randomly Selected Ability on Pokemon2"
- Ability -> Pokemon2: "Pokemon2 Defends itself"
- Battle <-> Battle: "Process Continues, alternating turns until one Pokemon HP==0"
+Battle: {
+  shape: class
+  turns: "int"
+  pokemon1: "Pokemon"
+  pokemon2: "Pokemon"
+  winner: "null|Pokemon"
+  nextTurn(): (void)
+  setSeed(value): (void)
+  removeSeed(): (void)
 }
 
+Pokemon: {
+  shape: class
+  name: "String"
+  health: "int"
+  level: "int"
+  seed: "Integer"
+  attackSkills: "List"
+  defenseSkills: "List"
+  setSeed(Integer): (void)
+  removeSeed(): (void)
+  selectAction(): (String)
+  selectSkill(): (Skill)
+  attack(Skill s): (void)
+  defend(Skill defenseSkill): (void)
+}
 
-After Battle: {
- Pokemon1."Pokemon1's health is restored to full"
- Pokemon2."Pokemon2's health is restored to full"
+HPManager: {
+  shape: class
+  currentHP: "int"
+  maxHp: "int"
+  takeDamage(int damage): (void)
+  isAlive(): (boolean)
+  calculateDamage(): (int)
+  getHPRatio(): (double)
+}
+
+RandomManager: {
+  shape: class
+  random: Random
+  decideAction(Double hpRatio): (boolean)
+  selectSkill(skills): (Skill)
+}
+
+Skill: {
+  shape: class
+  name: "String"
+  baseDamage: "int"
+  type: "String"
+  effectiveness: Map<String, Int>
+  calculateDamage(Pokemon targetPokemon): (int)
+}
+
+Trainer <-> Battle: coordinates {
+  source-arrowhead: 1
+  target-arrowhead: 0..Many
+}
+
+Trainer <-> Pokemon: owns {
+  source-arrowhead: 1
+  target-arrowhead: 0..Many
+}
+
+Pokemon <-> Skill: has {
+  source-arrowhead: 0..Many
+  target-arrowhead: 1..Many
+}
+
+Pokemon <-> Battle: fought_in {
+  source-arrowhead: 2
+  target-arrowhead: 0..Many
+}
+
+Pokemon <-> RandomManager: uses {
+  source-arrowhead: 1
+  target-arrowhead: 1
+}
+
+Pokemon <-> HPManager: manages {
+  source-arrowhead: 1
+  target-arrowhead: 1
 }
