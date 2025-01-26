@@ -12,10 +12,14 @@ public class SkillManager {
             this.attackSkills.add(attackSkill);
         }
 
+        this.attackSkills.sort(Comparator.comparingInt(skill -> skill.damage));
+
         for (Map.Entry<String, Integer>  entry : defenses.entrySet()) {
             Skill defenseSkill = new Skill(SkillType.DEFENSE, entry.getKey(), entry.getValue());
             this.defenseSkills.add(defenseSkill);
         }
+
+        this.defenseSkills.sort(Comparator.comparingInt(skill -> skill.damage));
 
     }
 
