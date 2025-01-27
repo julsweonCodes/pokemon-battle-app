@@ -1,0 +1,38 @@
+---
+config:
+  theme: mc
+---
+classDiagram
+    direction BT
+    class Battle {
+        - List~String~ battleLog
+        + Battle(Pokemon, Pokemon)
+        + start() void
+        + end() void
+        - logEvent(String) void
+        + processTurn(Pokemon, Pokemon) void
+    }
+    class BattleManager {
+        + BattleManager()
+        + manageBattle(Pokemon, Pokemon) void
+    }
+    class Pokemon {
+        - String name
+        # int currentHitPoints
+        - int maxHitPoints
+        + Pokemon(String, int, List~Skill~, List~Skill~)
+        + initialize() void
+        + chooseDefense() Skill
+        + chooseAttack() Skill
+        + applyDamage(int) void
+    }
+    class Skill {
+        - int damageLevel
+        # String name
+        + Skill(String, int)
+    }
+    Battle "1" *--> "1" Pokemon
+    Battle ..> Skill
+    BattleManager ..> Battle : «create»
+    BattleManager ..> Pokemon
+    Pokemon "1" *--> "*" Skill

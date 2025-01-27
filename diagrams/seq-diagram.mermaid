@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant Main
+    participant BattleManager
+    participant Battle
+    participant PokemonOpponentOne as Pokemon
+    participant PokemonOpponentTwo as Opponent
+
+    Main->>BattleManager: createBattle(PokemonOpponentOne, PokemonOpponentTwo)
+    activate BattleManager
+
+    BattleManager-->>Main: Battle instance
+    deactivate BattleManager
+
+    Main->>Battle: start()
+    activate Battle
+
+    Battle->>PokemonOpponentOne: chooseAttack()
+    activate PokemonOpponentOne
+    PokemonOpponentOne-->>Battle: selectedAttack
+    deactivate PokemonOpponentOne
+
+    Battle->>PokemonOpponentTwo: applyDamage(selectedAttack.damageLevel)
+    activate PokemonOpponentTwo
+    PokemonOpponentTwo-->>Battle: updatedHitPoints
+    deactivate PokemonOpponentTwo
+
+    Battle-->>Main: battleLog
+    deactivate Battle
