@@ -1,0 +1,79 @@
+theme=mc
+layout=dagre
+
+Battle: {
+  shape: class
+  - battleLog: "List<String>"
+  + getBattleLog(): "List<String>"
+  # PokemonOpponentIndex0: "Pokemon"
+  + getPokemonOpponentIndex0(): "Pokemon"
+  + setPokemonOpponentIndex0(Pokemon): "(void)"
+  # PokemonOpponentIndex1: "Pokemon"
+  + getPokemonOpponentIndex1(): "Pokemon"
+  + setPokemonOpponentIndex1(Pokemon): "(void)"
+  - Winner: "null|Pokemon"
+  + getWinner(): "Pokemon"
+  + setWinner(Pokemon): "(void)"
+  + Start(): "(void)"
+  + End(): "(void)"
+  - LogEvent(String): "(void)"
+  + ProcessTurn(PokemonOpponentIndex0, PokemonOpponentIndex1): "(void)"
+}
+
+BattleManager: {
+  shape: class
+  + ManageBattle(PokemonOpponentIndex0, PokemonOpponentIndex1): "(void)"
+}
+
+Pokemon: {
+  shape: class
+  - Name: "String"
+  + getName(): "String"
+  + setName(String): "(void)"
+  # CurrentHitPoints: "int"
+  + getCurrentHitPoints(): "int"
+  + setCurrentHitPoints(int): "(void)"
+  - MaxHitPoints: "int"
+  + getMaxHitPoints(): "int"
+  + setMaxHitPoints(int): "(void)"
+  + Initialize(): "(void)"
+  + ChooseDefense(): "Skill"
+  + ChooseAttack(): "Skill"
+  + ApplyDamage(int): "(void)"
+}
+
+Skill: {
+  shape: class
+  # Name: "String"
+  + getName(): "String"
+  + setName(String): "(void)"
+  - DamageLevel: "int"
+  + getDamageLevel(): "int"
+  + setDamageLevel(int): "(void)"
+  + CalculateDamage(Pokemon): "(int)"
+}
+
+Battle <-> Pokemon: involves {
+  source-arrowhead: 2
+  target-arrowhead: 1..Many
+}
+
+Battle <-> Skill: logs {
+  source-arrowhead: 0..1
+  target-arrowhead: 0..Many
+}
+
+BattleManager <-> Battle: manages {
+  source-arrowhead: 1
+  target-arrowhead: 1..Many
+}
+
+BattleManager <-> Pokemon: prepares {
+  source-arrowhead: 0..Many
+  target-arrowhead: 1
+}
+
+Pokemon <-> Skill: uses {
+  source-arrowhead: 0..Many
+  target-arrowhead: 1..Many
+}
