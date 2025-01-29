@@ -1,8 +1,9 @@
+---
+config:
+  theme: default
+title: Team 38 / CS6310 / Assignment
+---
 classDiagram
-
-    class `Team 38 / CS6310 / Assignment #1` {
-    }
-
     class Battle {
         - List~String~ battleLog
         + List~String~ getBattleLog()
@@ -20,11 +21,9 @@ classDiagram
         - void LogEvent(String)
         + void ProcessTurn(PokemonOpponentIndex0, PokemonOpponentIndex1)
     }
-
     class BattleManager {
         + void ManageBattle(PokemonOpponentIndex0, PokemonOpponentIndex1)
     }
-
     class Pokemon {
         - String Name
         + String getName()
@@ -40,7 +39,6 @@ classDiagram
         + Skill ChooseAttack()
         + void ApplyDamage(int)
     }
-
     class Skill {
         # String Name
         + String getName()
@@ -50,7 +48,6 @@ classDiagram
         + void setDamageLevel(int)
         + int CalculateDamage(Pokemon)
     }
-
     Battle "1" *--> "1..Many" Pokemon : involves
     Battle "0..1" o--> "0..Many" Skill : logs
     BattleManager "1" *--> "1..Many" Battle : manages
