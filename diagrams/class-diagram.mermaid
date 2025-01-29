@@ -1,7 +1,10 @@
 classDiagram
-    class Header {
-        Team 38 / CS6310 / Assignment #1
+
+    class "Team 38 / CS6310 / Assignment #1" {
+        <<Header>>
     }
+
+    "Team 38 / CS6310 / Assignment #1" --> Battle
 
     class Battle {
         - List~String~ battleLog
