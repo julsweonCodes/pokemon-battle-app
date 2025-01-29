@@ -1,0 +1,33 @@
+header: "Team 38 / CS6310 / Assignment #1"
+
+BattleManager: {
+  label: "BattleManager"
+}
+
+Battle: {
+  label: "Battle\n-battleLog: List<String>\n-Winner: null | Pokemon\n+getBattleLog(): List<String>\n+getPokemonOpponentIndex0(): Pokemon\n+setPokemonOpponentIndex0(Pokemon): void\n+getPokemonOpponentIndex1(): Pokemon\n+setPokemonOpponentIndex1(Pokemon): void\n+getWinner(): Pokemon\n+setWinner(Pokemon): void\n+Start(): void\n+End(): void\n-LogEvent(String): void\n+ProcessTurn(PokemonOpponentIndex0, PokemonOpponentIndex1): void"
+}
+
+Pokemon: {
+  label: "Pokemon\n-Name: String\n-MaxHitPoints: int\n+getName(): String\n+setName(String): void\n+getCurrentHitPoints(): int\n+setCurrentHitPoints(int): void\n+getMaxHitPoints(): int\n+setMaxHitPoints(int): void\n+Initialize(): void\n+ChooseDefense(): Skill\n+ChooseAttack(): Skill\n+ApplyDamage(): void"
+}
+
+Skill: {
+  label: "Skill\n-DAMAGE_LEVEL: int\n+getName(): String\n+setName(String): void\n+getDamageLevel(): int\n+setDamageLevel(int): void\n+CalculateDamage(Pokemon): int"
+}
+
+BattleManager -> Battle: {
+  label: "manages (1..Many)"
+}
+
+Battle -> Pokemon: {
+  label: "involves (2)"
+}
+
+Pokemon -> Skill: {
+  label: "uses (0..Many)"
+}
+
+Battle -> Skill: {
+  label: "logs (0..1)"
+}
