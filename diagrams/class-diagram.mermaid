@@ -1,5 +1,7 @@
 classDiagram
-    title Team 38 / CS6310 / Assignment #1
+    class Title {
+        Team 38 / CS6310 / Assignment #1
+    }
 
     class Battle {
         - List~String~ battleLog
@@ -49,7 +51,6 @@ classDiagram
         + int CalculateDamage(Pokemon)
     }
 
-    %% Relationships (matching Dagre format)
     Battle "1" *--> "1..Many" Pokemon : involves
     Battle "0..1" o--> "0..Many" Skill : logs
     BattleManager "1" *--> "1..Many" Battle : manages
