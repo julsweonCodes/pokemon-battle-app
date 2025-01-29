@@ -1,18 +1,20 @@
-sequenceDiagram title Team 38 / CS6310 / Assignment #1
+sequenceDiagram
+    title Team 38 / CS6310 / Assignment #1
+
     participant Main
     participant BattleManager
     participant Battle
     participant PokemonOpponentOne as Pokemon
     participant PokemonOpponentTwo as Opponent
 
-    Main->>BattleManager: createBattle(PokemonOpponentOne, PokemonOpponentTwo)
+    Main->>BattleManager: ManageBattle(PokemonOpponentOne, PokemonOpponentTwo)
     activate BattleManager
 
-    BattleManager-->>Main: Battle instance
-    deactivate BattleManager
-
-    Main->>Battle: start()
+    BattleManager->>Battle: Create Battle instance
     activate Battle
+
+    BattleManager-->>Main: Return Battle instance
+    deactivate BattleManager
 
     Battle->>PokemonOpponentOne: chooseAttack()
     activate PokemonOpponentOne
