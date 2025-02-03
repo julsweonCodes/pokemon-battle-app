@@ -1,0 +1,21 @@
+title Team #38 / CS6310 / Assignment #1
+
+sequenceDiagram
+    participant Main
+    participant BattleManager
+    participant Battle
+    participant PokemonOpponentOne as Pokemon
+    participant PokemonOpponentTwo as Opponent
+
+    Main->>BattleManager: createBattle(PokemonOpponentOne, PokemonOpponentTwo)
+    BattleManager-->>Main: Battle instance
+
+    Main->>Battle: start()
+
+    Battle->>PokemonOpponentOne: chooseAttack()
+    PokemonOpponentOne-->>Battle: selectedAttack
+
+    Battle->>PokemonOpponentTwo: applyDamage(selectedAttack.damageLevel)
+    PokemonOpponentTwo-->>Battle: updatedHitPoints
+
+    Battle-->>Main: battleLog
