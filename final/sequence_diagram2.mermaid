@@ -1,0 +1,56 @@
+---
+config:
+  theme: default
+title: Team 38 / CS6310 / Assignment
+---
+sequenceDiagram2
+    title: Y attacks, X defends
+
+    participant BattleManager
+    participant PokemonY
+    participant PokemonX
+    participant AttackSkill
+    participant DefenseSkill
+    participant Battle
+
+    BattleManager->>Battle: processTurn()
+    activate Battle
+
+    Battle->>PokemonY: chooseAttack()
+    activate PokemonY
+    PokemonY->>Random: nextInt(attackSkills.size())
+    Random-->>PokemonY: index
+    PokemonY->>AttackSkill: Skill
+    PokemonY-->>Battle: Skill
+    deactivate PokemonY
+
+    Battle->>PokemonX: chooseDefense()
+    activate PokemonX
+    alt Defense selected (HP ratio)
+        PokemonX->>Random: nextInt(defenseSkills.size())
+        Random-->>PokemonX: index
+        PokemonX->>DefenseSkill: Skill
+        PokemonX-->>Battle: Protect
+    else No defense
+        PokemonX-->>Battle: null
+    end
+    deactivate PokemonX
+
+    Battle->>AttackSkill: applyDamage(PokemonX)
+    activate AttackSkill
+    alt if DefenseSkill exists
+        AttackSkill->>DefenseSkill: reduceDamage(int damage)
+        DefenseSkill-->>AttackSkill: currentHP -= damage
+        AttackSkill->>PokemonX: applyDamage(int damage)
+    else
+        AttackSkill->>PokemonX: applyDamage(int damage)
+    end
+    activate PokemonX
+    PokemonX->>PokemonX: currentHP -= damage
+    PokemonX-->>AttackSkill: OK
+    deactivate PokemonX
+    AttackSkill-->>Battle: Damage applied
+    deactivate AttackSkill
+
+    Battle->>Battle: logEvent("PokemonY attacked with Skill<Type> (int damage)")
+    deactivate Battle
