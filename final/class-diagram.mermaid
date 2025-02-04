@@ -4,77 +4,21 @@ config:
 title: Team 38 / CS6310 / Assignment
 ---
 classDiagram
-    class BattleManager {
-        +void ManageBattle(Pokemon, Pokemon)
-        +PokemonFactory pokemonFactory
-    }
-
-    class PokemonFactory {
-        +Pokemon CreatePokemon(String name, Gender gender, PokemonType type, List~Skill~ skills)
-    }
-
-    class Battle {
-        -List~String~ battleLog
-        -Pokemon PokemonOpponentIndex0
-        -Pokemon PokemonOpponentIndex1
-        -Pokemon|null Winner
-        +List~String~ getBattleLog()
-        +Pokemon getPokemonOpponentIndex0()
-        +void setPokemonOpponentIndex0(Pokemon)
-        +Pokemon getPokemonOpponentIndex1()
-        +void setPokemonOpponentIndex1(Pokemon)
-        +Pokemon getWinner()
-        +void setWinner(Pokemon)
-        +void Start()
-        +void End()
-        -void AddToBattleLog(String event)
-        +void ProcessTurn(Pokemon attacker, Pokemon defender)
-    }
-
-    class PokemonCollection {
-        -List~Pokemon~ pokemons
-        +void AddPokemon(Pokemon pokemon)
-        +Pokemon GetPokemon(int index)
-        +int Size()
-    }
+    direction TB
 
     class Pokemon {
-        -String Name
-        -int CurrentHitPoints
-        -int MaxHitPoints
-        -Gender gender
+        -String name
+        -int maxHitPoints
+        -int currentHitPoints
         -PokemonType type
-        -Stack~Skill~ moves
-        -List~Skill~ attackSkills
-        -List~Skill~ defenseSkills
-        +String getName()
-        +void setName(String)
-        +int getCurrentHitPoints()
-        +void setCurrentHitPoints(int)
-        +int getMaxHitPoints()
-        +void setMaxHitPoints(int)
-        +void Initialize()
-        +Skill ChooseDefense()
-        +Skill ChooseAttack()
-        +void ApplyDamage(int damage)
-    }
-
-    class Skill {
-        -String Name
-        -int DamageLevel
-        +String getName()
-        +void setName(String)
-        +int getDamageLevel()
-        +void setDamageLevel(int)
-        +int CalculateDamage(Pokemon target)
-    }
-
-    class Gender {
-        <<enumeration>>
-        MALE
-        FEMALE
-        NONBINARY
-        OTHER
+        -List~AttackSkill~ attackSkills
+        -List~DefenseSkill~ defenseSkills
+        -int seed
+        +initialize()
+        +chooseAttack() AttackSkill
+        +chooseDefense() DefenseSkill
+        +applyDamage(int damage)
+        +setSeed(int seed)
     }
 
     class PokemonType {
@@ -99,12 +43,59 @@ classDiagram
         FAIRY
     }
 
-    BattleManager "1" --> "1..Many" Battle : manages
-    BattleManager "1" --> "1" PokemonFactory : uses
-    PokemonFactory "1" --> "0..Many" Pokemon : creates
-    Battle "1" --> "2" Pokemon : involves
-    PokemonCollection "1" --> "0..Many" Pokemon : contains
-    Pokemon "1..Many" --> "1..Many" Skill : uses
-    Skill "1..Many" --> "1..Many" Pokemon : affects
-    Pokemon --> Gender : has
+    class Skill {
+        <<interface>>
+        +getName() String
+        +getDamageLevel() int
+    }
+
+    class AttackSkill {
+        -String name
+        -int damageLevel
+        +applyDamage(Pokemon target)
+    }
+
+    class DefenseSkill {
+        -String name
+        -int damageLevel
+        +reduceDamage(int damage) int
+    }
+
+    class Battle {
+        -Pokemon attacker
+        -Pokemon defender
+        -List~String~ battleLog
+        +startBattle(Pokemon p1, Pokemon p2)
+        +processTurn()
+        +logEvent(String event)
+    }
+
+    class BattleManager {
+        -Battle currentBattle
+        +startBattle(PokemonType type1, PokemonType type2)
+    }
+
+    class PokemonFactory {
+        +createPokemon(PokemonType type) Pokemon
+    }
+
+    class PokemonConfig {
+        -Map~PokemonType, String~ classMap
+        +loadConfig() void
+    }
+
+    class Random {
+        -int seed
+        +nextInt(int bound) int
+    }
+
     Pokemon --> PokemonType : has
+    Pokemon --> AttackSkill : has
+    Pokemon --> DefenseSkill : has
+    Pokemon --> Random : uses
+    Skill <|.. AttackSkill
+    Skill <|.. DefenseSkill
+    BattleManager --> Battle : manages
+    BattleManager --> PokemonFactory : uses
+    PokemonFactory --> PokemonConfig : uses
+    PokemonConfig --> PokemonType : maps
