@@ -13,7 +13,8 @@ classDiagram
         -PokemonType type
         -List~AttackSkill~ attackSkills
         -List~DefenseSkill~ defenseSkills
-        -Stack~Move~ movesPerformed
+        -Stack~Skill~ movesPerformed
+        -DefenseSkill currentDefenseSkill
         -int seed
         +initialize()
         +chooseAttack() AttackSkill
@@ -24,24 +25,7 @@ classDiagram
 
     class PokemonType {
         <<enumeration>>
-        NORMAL
-        FIRE
-        WATER
-        ELECTRIC
-        GRASS
-        ICE
-        FIGHTING
-        POISON
-        GROUND
-        FLYING
-        PSYCHIC
-        BUG
-        ROCK
-        GHOST
-        DRAGON
-        DARK
-        STEEL
-        FAIRY
+        NORMAL, FIRE, WATER, ELECTRIC, GRASS, ICE, FIGHTING, POISON, GROUND, FLYING, PSYCHIC, BUG, ROCK, GHOST, DRAGON, DARK, STEEL, FAIRY
     }
 
     class Skill {
@@ -69,11 +53,12 @@ classDiagram
         +startBattle(Pokemon p1, Pokemon p2)
         +processTurn()
         +logEvent(String event)
+        +calculateEffectiveDamage(int baseDamage, DefenseSkill defense) int
     }
 
     class BattleManager {
         -Battle currentBattle
-        +startBattle(PokemonType type<,>, PokemonType type<,>)
+        +startBattle(PokemonType type1, PokemonType type2)
     }
 
     class PokemonFactory {
@@ -100,3 +85,5 @@ classDiagram
     BattleManager --> PokemonFactory : uses
     PokemonFactory --> PokemonConfig : uses
     PokemonConfig --> PokemonType : maps
+    Battle --> AttackSkill : resolves
+    Battle --> DefenseSkill : resolves
