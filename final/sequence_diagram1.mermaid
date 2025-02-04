@@ -15,7 +15,7 @@ sequenceDiagram
 
     BattleManager->>PokemonFactory: createPokemon(Type)
     activate PokemonFactory
-    PokemonFactory->>PokemonX: Pokemon(Type)
+    PokemonFactory->>PokemonX: new Pokemon(Type)
     activate PokemonX
     PokemonX-->>PokemonFactory: instance
     deactivate PokemonX
@@ -24,7 +24,7 @@ sequenceDiagram
 
     BattleManager->>PokemonFactory: createPokemon(Type)
     activate PokemonFactory
-    PokemonFactory->>PokemonY: Pokemon(Type)
+    PokemonFactory->>PokemonY: new Pokemon(Type)
     activate PokemonY
     PokemonY-->>PokemonFactory: instance
     deactivate PokemonY
@@ -40,23 +40,21 @@ sequenceDiagram
         activate PokemonX
         PokemonX->>Random: nextInt(attackSkills.size())
         Random-->>PokemonX: index
-        PokemonX->>AttackSkill: Skill(T SkillType, int Damage)
-        PokemonX-->>Battle: Skill<Type>
+        PokemonX->>AttackSkill: selectedSkill
+        PokemonX->>PokemonX: movesPerformed.push(selectedSkill)
+        PokemonX-->>Battle: selectedSkill
         deactivate PokemonX
 
-        Battle->>AttackSkill: applyDamage(PokemonY)
-        activate AttackSkill
-        AttackSkill->>PokemonY: applyDamage(int damage)
+        Battle->>Battle: calculateEffectiveDamage(selectedSkill.damage, null)
+        Battle->>PokemonY: applyDamage(damage)
         activate PokemonY
-        PokemonY->>PokemonY: currentHP -= int damage
-        PokemonY-->>AttackSkill: OK
+        PokemonY->>PokemonY: currentHP -= damage
+        PokemonY-->>Battle: OK
         deactivate PokemonY
-        AttackSkill-->>Battle: Damage applied
-        deactivate AttackSkill
 
-        Battle->>Battle: logEvent("PokemonX attacked with Skill<Type> (int damage)")
-        alt if PokemonY faints
-            Battle->>Battle: setWinner(PokemonX)
+        Battle->>Battle: logEvent("X used [Skill] (damage)")
+        alt if Y faints
+            Battle->>Battle: setWinner(X)
         end
     end
     deactivate Battle
