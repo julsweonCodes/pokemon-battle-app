@@ -1,0 +1,62 @@
+---
+config:
+  theme: default
+title: Team 38 / CS6310 / Assignment 1
+---
+sequenceDiagram
+    title: X attacks, Y does not defend
+
+    participant BattleManager
+    participant PokemonFactory
+    participant PokemonX
+    participant PokemonY
+    participant AttackSkill
+    participant Battle
+
+    BattleManager->>PokemonFactory: createPokemon(Type)
+    activate PokemonFactory
+    PokemonFactory->>PokemonX: Pokemon(Type)
+    activate PokemonX
+    PokemonX-->>PokemonFactory: instance
+    deactivate PokemonX
+    PokemonFactory-->>BattleManager: PokemonX
+    deactivate PokemonFactory
+
+    BattleManager->>PokemonFactory: createPokemon(Type)
+    activate PokemonFactory
+    PokemonFactory->>PokemonY: Pokemon(Type)
+    activate PokemonY
+    PokemonY-->>PokemonFactory: instance
+    deactivate PokemonY
+    PokemonFactory-->>BattleManager: PokemonY
+    deactivate PokemonFactory
+
+    BattleManager->>Battle: startBattle(PokemonX, PokemonY)
+    activate Battle
+    Battle->>Battle: logEvent("Battle started")
+
+    loop Until battle ends
+        Battle->>PokemonX: chooseAttack()
+        activate PokemonX
+        PokemonX->>Random: nextInt(attackSkills.size())
+        Random-->>PokemonX: index
+        PokemonX->>AttackSkill: Skill(T SkillType, int Damage)
+        PokemonX-->>Battle: Skill<Type>
+        deactivate PokemonX
+
+        Battle->>AttackSkill: applyDamage(PokemonY)
+        activate AttackSkill
+        AttackSkill->>PokemonY: applyDamage(int damage)
+        activate PokemonY
+        PokemonY->>PokemonY: currentHP -= int damage
+        PokemonY-->>AttackSkill: OK
+        deactivate PokemonY
+        AttackSkill-->>Battle: Damage applied
+        deactivate AttackSkill
+
+        Battle->>Battle: logEvent("PokemonX attacked with Skill<Type> (int damage)")
+        alt if PokemonY faints
+            Battle->>Battle: setWinner(PokemonX)
+        end
+    end
+    deactivate Battle
