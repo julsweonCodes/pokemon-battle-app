@@ -4,7 +4,22 @@ config:
 title: Team 38 / CS6310 / Assignment 1
 ---
 classDiagram
-    direction TB
+    direction LR
+
+    class BattleManager {
+        -Battle currentBattle
+        +startBattle(PokemonType type1, PokemonType type2)
+    }
+
+    class Battle {
+        -Pokemon attacker
+        -Pokemon defender
+        -List~String~ battleLog
+        +startBattle(Pokemon p1, Pokemon p2)
+        +processTurn()
+        +logEvent(String event)
+        +calculateEffectiveDamage(int baseDamage, DefenseSkill defense) int
+    }
 
     class Pokemon {
         -String name
@@ -13,35 +28,14 @@ classDiagram
         -PokemonType type
         -List~AttackSkill~ attackSkills
         -List~DefenseSkill~ defenseSkills
-        -Stack~Move~ movesPerformed
+        -Stack~Skill~ movesPerformed
+        -DefenseSkill currentDefenseSkill
         -int seed
         +initialize()
         +chooseAttack() AttackSkill
         +chooseDefense() DefenseSkill
         +applyDamage(int damage)
         +setSeed(int seed)
-    }
-
-    class PokemonType {
-        <<enumeration>>
-        NORMAL
-        FIRE
-        WATER
-        ELECTRIC
-        GRASS
-        ICE
-        FIGHTING
-        POISON
-        GROUND
-        FLYING
-        PSYCHIC
-        BUG
-        ROCK
-        GHOST
-        DRAGON
-        DARK
-        STEEL
-        FAIRY
     }
 
     class Skill {
@@ -61,19 +55,15 @@ classDiagram
         -int damageLevel
         +reduceDamage(int damage) int
     }
-
-    class Battle {
-        -Pokemon attacker
-        -Pokemon defender
-        -List~String~ battleLog
-        +startBattle(Pokemon p1, Pokemon p2)
-        +processTurn()
-        +logEvent(String event)
+    
+    class Random {
+        -int seed
+        +nextInt(int bound) int
     }
-
-    class BattleManager {
-        -Battle currentBattle
-        +startBattle(PokemonType type<,>, PokemonType type<,>)
+    
+    class PokemonType {
+        <<enumeration>>
+        NORMAL, FIRE, WATER, ELECTRIC, GRASS, ICE, FIGHTING, POISON, GROUND, FLYING, PSYCHIC, BUG, ROCK, GHOST, DRAGON, DARK, STEEL, FAIRY
     }
 
     class PokemonFactory {
@@ -84,19 +74,16 @@ classDiagram
         -Map~PokemonType, String~ classMap
         +loadConfig() void
     }
-
-    class Random {
-        -int seed
-        +nextInt(int bound) int
-    }
-
-    Pokemon --> PokemonType : has
-    Pokemon --> AttackSkill : has
-    Pokemon --> DefenseSkill : has
-    Pokemon --> Random : uses
-    Skill <|.. AttackSkill
-    Skill <|.. DefenseSkill
+    
     BattleManager --> Battle : manages
     BattleManager --> PokemonFactory : uses
+    Battle --> AttackSkill : resolves
+    Battle --> DefenseSkill : resolves
+    Pokemon *-- AttackSkill : has
+    Pokemon *-- DefenseSkill : has
+    Pokemon o-- PokemonType : has
+    Pokemon --> Random : uses
+    Skill <|-- AttackSkill
+    Skill <|-- DefenseSkill
     PokemonFactory --> PokemonConfig : uses
-    PokemonConfig --> PokemonType : maps
+    PokemonConfig o-- PokemonType : maps

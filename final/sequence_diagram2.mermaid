@@ -20,37 +20,36 @@ sequenceDiagram
     activate PokemonY
     PokemonY->>Random: nextInt(attackSkills.size())
     Random-->>PokemonY: index
-    PokemonY->>AttackSkill: Skill
-    PokemonY-->>Battle: Skill
+    PokemonY->>AttackSkill: selectedSkill
+    PokemonY->>PokemonY: movesPerformed.push(selectedSkill)
+    PokemonY-->>Battle: selectedSkill
     deactivate PokemonY
 
     Battle->>PokemonX: chooseDefense()
     activate PokemonX
-    alt Defense selected (HP ratio)
+    alt Defense selected
         PokemonX->>Random: nextInt(defenseSkills.size())
         Random-->>PokemonX: index
-        PokemonX->>DefenseSkill: Skill
-        PokemonX-->>Battle: Protect
+        PokemonX->>DefenseSkill: selectedSkill
+        PokemonX->>PokemonX: movesPerformed.push(selectedSkill)
+        PokemonX-->>Battle: selectedSkill
     else No defense
         PokemonX-->>Battle: null
     end
     deactivate PokemonX
 
-    Battle->>AttackSkill: applyDamage(PokemonX)
-    activate AttackSkill
-    alt if DefenseSkill exists
-        AttackSkill->>DefenseSkill: reduceDamage(int damage)
-        DefenseSkill-->>AttackSkill: currentHP -= damage
-        AttackSkill->>PokemonX: applyDamage(int damage)
+    alt if DefenseSkill selected
+        Battle->>Battle: calculateEffectiveDamage(attackDamage, defenseSkill)
+        Battle->>DefenseSkill: reduceDamage(attackDamage)
+        DefenseSkill-->>Battle: reducedDamage
+        Battle->>PokemonX: applyDamage(reducedDamage)
     else
-        AttackSkill->>PokemonX: applyDamage(int damage)
+        Battle->>PokemonX: applyDamage(attackDamage)
     end
     activate PokemonX
     PokemonX->>PokemonX: currentHP -= damage
-    PokemonX-->>AttackSkill: OK
+    PokemonX-->>Battle: OK
     deactivate PokemonX
-    AttackSkill-->>Battle: Damage applied
-    deactivate AttackSkill
 
-    Battle->>Battle: logEvent("PokemonY attacked with Skill<Type> (int damage)")
+    Battle->>Battle: logEvent("Y attacked with [Skill] (damage)")
     deactivate Battle
