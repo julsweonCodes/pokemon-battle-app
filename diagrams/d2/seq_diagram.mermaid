@@ -1,0 +1,18 @@
+sequenceDiagram
+    Main->>+Battle: start()
+    Battle->>+Battle: initBattle(Pokemon_1, Pokemon_2)
+    Battle->>+Pokemon_1: init()
+    Battle->>+Pokemon_2: init()
+    Battle->>+Battle: getCurrTurn() : True
+    Battle->>+Pokemon_1: decideMode() : Attack
+    Pokemon_1->>+Pokemon_1: chooseSkill(Attack)
+    Pokemon_1-->>-Battle: Skill : attackSkill
+    Battle->>+Battle: setCurrSkill(attackSkill)
+    Battle->>+Skill: getDamageLevel()
+    Skill-->>-Battle: damageLevel
+    Battle->>+Battle: calculateDamage(prevSkill, currSkill): result
+    alt is result <0
+        Battle->>+Pokemon_2: applyDamage(res)
+        Pokemon_2-->>-Battle: currentHP
+    end
+    Battle->>+Battle: updateRound(currSkill)

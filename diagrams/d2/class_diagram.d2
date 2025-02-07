@@ -1,0 +1,56 @@
+Pokemon: {
+  shape: class
+
+  +name: String
+  # Default visibility is + so no need to specify.
+  +type: String
+  -currHP: int
+  -maxHP: int
+  -attackSkills: List<Skill>
+  -defenseSkills: List<Skill>
+
+  # Private field.
+  +init(): void
+  +decideMode(): boolean # Mode: attack(true) / defense(false)
+  +chooseSkill(mode String): Skill
+  +applyDamage(n int): void
+  +getCurrHP(): int
+}
+
+Battle: {
+  shape: class
+  pokemon_1: Pokemon
+  pokemon_2: Pokemon
+  prevTurn: boolean # true: pokemon_1 / false: pokemon_2 attack or null / false: defense
+  prevSkill: Skill
+  currTurn: Pokemon
+  currSkill: Skill
+
+  +initBattle(pokemon_1, pokemon_2): void
+  -getCurr(): boolean
+  -calculateDamage(prevSkill, currSkill): int
+  -checkPokemonHealth(): void
+  -updateRound(): void
+}
+
+Skill: {
+  shape: class
+
+  +skillMode: boolean # attack(true) or defense(false)
+  +skillName: String
+  +damageLevel: int
+
+  +getDamageLevel(): int
+}
+
+Pokemon -> Battle: {
+  label: "2..1"
+}
+
+Pokemon -> Skill: {
+  label: "uses 0..many"
+}
+
+Battle -- Skill: {
+  label: "uses 0..2"
+}
