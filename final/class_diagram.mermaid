@@ -9,6 +9,8 @@ classDiagram
     class BattleManager {
         -Battle currentBattle
         +startBattle(PokemonType type1, PokemonType type2)
+        +Dictionary<Pokemon,int[]> seeds
+        +getGlobalPokemonSeedStore(string pokemonName) int
     }
 
     class Battle {
@@ -18,7 +20,6 @@ classDiagram
         +startBattle(Pokemon p1, Pokemon p2)
         +processTurn()
         +logEvent(String event)
-        +calculateEffectiveDamage(int baseDamage, DefenseSkill defense) int
     }
 
     class Pokemon {
@@ -29,45 +30,41 @@ classDiagram
         -List~AttackSkill~ attackSkills
         -List~DefenseSkill~ defenseSkills
         -Stack~Skill~ movesPerformed
-        -DefenseSkill currentDefenseSkill
+        -DefenseSkill previousDefenseSkill
+        +chooseRandomSkill(List~Skill~ skills) Skill
+        +sortSkillsByDamage(List~Skill~ skills)
         -int seed
+        +setSeed(int randomUniqueSeedValue)
+        +getSeed() int
+        +removeSeed()
         +initialize()
         +chooseAttack() AttackSkill
         +chooseDefense() DefenseSkill
-        +applyDamage(int damage)
-        +setSeed(int seed)
-    }
-
-    class Skill {
-        <<interface>>
-        +getName() String
-        +getDamageLevel() int
+        +applyDamage(int baseDamage)
+        +restoreHP()
+        +logMove(String event)
     }
 
     class AttackSkill {
         -String name
         -int damageLevel
-        +applyDamage(Pokemon target)
+        +apply(Pokemon target, int damage)
     }
 
     class DefenseSkill {
         -String name
         -int damageLevel
-        +reduceDamage(int damage) int
-    }
-    
-    class Random {
-        -int seed
-        +nextInt(int bound) int
+        +apply(int damage) int
     }
     
     class PokemonType {
         <<enumeration>>
-        NORMAL, FIRE, WATER, ELECTRIC, GRASS, ICE, FIGHTING, POISON, GROUND, FLYING, PSYCHIC, BUG, ROCK, GHOST, DRAGON, DARK, STEEL, FAIRY
+        NORMAL, FIRE, WATER, ELECTRIC, GRASS, ICE, FIGHTING, POISON, GROUND,
+        FLYING, PSYCHIC, BUG, ROCK, GHOST, DRAGON, DARK, STEEL, FAIRY
     }
 
     class PokemonFactory {
-        +createPokemon(PokemonType type) Pokemon
+        +createPokemon(PokemonConfig pokemonSchemaConfig)
     }
 
     class PokemonConfig {
@@ -77,13 +74,9 @@ classDiagram
     
     BattleManager --> Battle : manages
     BattleManager --> PokemonFactory : uses
-    Battle --> AttackSkill : resolves
-    Battle --> DefenseSkill : resolves
     Pokemon *-- AttackSkill : has
     Pokemon *-- DefenseSkill : has
     Pokemon o-- PokemonType : has
-    Pokemon --> Random : uses
-    Skill <|-- AttackSkill
-    Skill <|-- DefenseSkill
-    PokemonFactory --> PokemonConfig : uses
-    PokemonConfig o-- PokemonType : maps
+    Skill *-- AttackSkill : replaced interface relationship with aggregation 
+    Skill *-- DefenseSkill : replaced interface relationship with aggregation 
+    PokemonFactory --> PokemonConfig : uses 
