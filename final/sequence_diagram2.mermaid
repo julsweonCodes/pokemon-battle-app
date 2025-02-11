@@ -1,10 +1,9 @@
 ---
 config:
   theme: default
-title: Team 38 / CS6310 / Assignment 1
 ---
 sequenceDiagram
-    title: Y attacks, X defends
+    title:  Team 38 / CS6310 / Assignment 1: Y attacks, X defends
 
     participant BattleManager
     participant PokemonY
@@ -45,4 +44,4 @@ sequenceDiagram
     PokemonX->>PokemonX: currentHP -= damage (rounded up)
     deactivate PokemonX
 
-    Battle->>Battle: logEvent("PokemonY.name attacked with {Skill.name} for {damage} damage, PokemonX.name defended with {Skill.name} reducing damage to {reduced damage}")
+    Battle->>Battle: logEvent("[PokemonY.name] attacked with [Skill.name] for [damage] damage, PokemonX.name defended with [Skill.name] reducing damage to [reduced damage]")
