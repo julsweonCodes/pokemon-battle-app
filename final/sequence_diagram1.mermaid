@@ -38,23 +38,20 @@ sequenceDiagram
     loop Until battle ends
         Battle->>PokemonX: chooseAttack()
         activate PokemonX
+        PokemonX->>PokemonX: sortSkillsByDamage(attackSkills)
         PokemonX->>Random: nextInt(attackSkills.size())
         Random-->>PokemonX: index
         PokemonX->>AttackSkill: selectedSkill
-        PokemonX->>PokemonX: movesPerformed.push(selectedSkill)
-        PokemonX-->>Battle: selectedSkill
-        deactivate PokemonX
+        deactivate AttackSkill
 
         Battle->>Battle: calculateEffectiveDamage(selectedSkill.damage, null)
         Battle->>PokemonY: applyDamage(damage)
         activate PokemonY
-        PokemonY->>PokemonY: currentHP -= damage
-        PokemonY-->>Battle: OK
+        PokemonY->>PokemonY: currentHP -= damage (rounded up)
         deactivate PokemonY
 
-        Battle->>Battle: logEvent("X used [Skill] (damage)")
+        Battle->>Battle: logEvent("X used [Skill] for [damage] damage")
         alt if Y faints
             Battle->>Battle: setWinner(X)
         end
     end
-    deactivate Battle
