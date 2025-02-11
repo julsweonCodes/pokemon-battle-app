@@ -4,7 +4,7 @@ config:
 title: Team 38 / CS6310 / Assignment 1
 ---
 sequenceDiagram
-    title: X attacks, Y does not defend
+    title: Team 38 / CS6310 / Assignment 1: X attacks, Y does not defend
 
     participant BattleManager
     participant PokemonFactory
@@ -12,6 +12,7 @@ sequenceDiagram
     participant PokemonY
     participant AttackSkill
     participant Battle
+    participant Random
 
     BattleManager->>PokemonFactory: createPokemon(Type)
     activate PokemonFactory
@@ -40,9 +41,10 @@ sequenceDiagram
         activate PokemonX
         PokemonX->>PokemonX: sortSkillsByDamage(attackSkills)
         PokemonX->>Random: nextInt(attackSkills.size())
+        activate Random
         Random-->>PokemonX: index
+        deactivate Random
         PokemonX->>AttackSkill: selectedSkill
-        deactivate AttackSkill
 
         Battle->>Battle: calculateEffectiveDamage(selectedSkill.damage, null)
         Battle->>PokemonY: applyDamage(damage)
