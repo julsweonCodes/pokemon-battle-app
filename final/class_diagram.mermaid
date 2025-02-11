@@ -8,7 +8,7 @@ classDiagram
 
     class BattleManager {
         -Battle currentBattle
-        +startBattle(PokemonType type1, PokemonType type2)
+        +startBattle(Pokemon pokemon1, Pokemon pokemon2)
         +Dictionary<Pokemon,int[]> seeds
         +getGlobalPokemonSeedStore(string pokemonName) int
     }
@@ -23,7 +23,7 @@ classDiagram
     }
 
     class Pokemon {
-        -String name
+        +String name
         -int maxHitPoints
         -int currentHitPoints
         -PokemonType type
@@ -33,7 +33,7 @@ classDiagram
         -DefenseSkill previousDefenseSkill
         +chooseRandomSkill(List~Skill~ skills) Skill
         +sortSkillsByDamage(List~Skill~ skills)
-        -int seed
+        +int seed
         +setSeed(int randomUniqueSeedValue)
         +getSeed() int
         +removeSeed()
@@ -46,14 +46,14 @@ classDiagram
     }
 
     class AttackSkill {
-        -String name
-        -int damageLevel
+        +String name
+        +int damageLevel
         +apply(Pokemon target, int damage)
     }
 
     class DefenseSkill {
-        -String name
-        -int damageLevel
+        +String name
+        +int damageLevel
         +apply(int damage) int
     }
     
