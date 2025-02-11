@@ -18,38 +18,31 @@ sequenceDiagram
 
     Battle->>PokemonY: chooseAttack()
     activate PokemonY
+    PokemonY->>PokemonY: sortSkillsByDamage(attackSkills)
     PokemonY->>Random: nextInt(attackSkills.size())
     Random-->>PokemonY: index
     PokemonY->>AttackSkill: selectedSkill
-    PokemonY->>PokemonY: movesPerformed.push(selectedSkill)
     PokemonY-->>Battle: selectedSkill
     deactivate PokemonY
 
     Battle->>PokemonX: chooseDefense()
     activate PokemonX
     alt Defense selected
+        PokemonX->>PokemonX: sortSkillsByDamage(defenseSkills)
         PokemonX->>Random: nextInt(defenseSkills.size())
         Random-->>PokemonX: index
         PokemonX->>DefenseSkill: selectedSkill
-        PokemonX->>PokemonX: movesPerformed.push(selectedSkill)
         PokemonX-->>Battle: selectedSkill
-    else No defense
-        PokemonX-->>Battle: null
-    end
-    deactivate PokemonX
-
-    alt if DefenseSkill selected
-        Battle->>Battle: calculateEffectiveDamage(attackDamage, defenseSkill)
         Battle->>DefenseSkill: reduceDamage(attackDamage)
         DefenseSkill-->>Battle: reducedDamage
         Battle->>PokemonX: applyDamage(reducedDamage)
-    else
+    else No defense selected
         Battle->>PokemonX: applyDamage(attackDamage)
     end
-    activate PokemonX
-    PokemonX->>PokemonX: currentHP -= damage
-    PokemonX-->>Battle: OK
     deactivate PokemonX
 
-    Battle->>Battle: logEvent("Y attacked with [Skill] (damage)")
-    deactivate Battle
+    activate PokemonX
+    PokemonX->>PokemonX: currentHP -= damage (rounded up)
+    deactivate PokemonX
+
+    Battle->>Battle: logEvent("PokemonY.name attacked with {Skill.name} for {damage} damage, PokemonX.name defended with {Skill.name} reducing damage to {reduced damage}")
