@@ -6,10 +6,10 @@ title: Team 38 / CS6310 / Assignment 1
 sequenceDiagram
     title: Team 38 / CS6310 / Assignment 1: X attacks, Y does not defend
 
-    participant BattleManager
+    actor BattleManager
     participant PokemonFactory
-    participant PokemonX
-    participant PokemonY
+    actor PokemonX
+    actor PokemonY
     participant AttackSkill
     participant Battle
     participant Random
@@ -40,13 +40,10 @@ sequenceDiagram
         Battle->>PokemonX: chooseAttack()
         activate PokemonX
         PokemonX->>PokemonX: sortSkillsByDamage(attackSkills)
-        PokemonX->>Random: nextInt(attackSkills.size())
-        activate Random
-        Random-->>PokemonX: index
-        deactivate Random
-        PokemonX->>AttackSkill: selectedSkill
+        PokemonX->>PokemonX: chooseRandomSkill(attackSkills)
+        PokemonX-->>AttackSkill: selectedSkill
 
-        Battle->>Battle: calculateEffectiveDamage(selectedSkill.damage, null)
+        AttackSkill->>Battle: apply(PokemonY, selectedSkill.damage)
         Battle->>PokemonY: applyDamage(damage)
         activate PokemonY
         PokemonY->>PokemonY: currentHP -= damage (rounded up)
