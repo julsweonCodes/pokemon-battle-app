@@ -35,8 +35,8 @@ sequenceDiagram
     BattleManager->>Battle: startBattle(PokemonX, PokemonY)
     activate Battle
     Battle->>Battle: logEvent("Battle started")
-    PokemonX ->> Random: SetSeed()
-    PokemonY ->> Random: SetSeed(SeedX+1)
+    PokemonX <<- Random: SetSeed()
+    PokemonY <<- Random: SetSeed(SeedX+1)
     loop Until battle ends
         Battle->>PokemonX: chooseAttack()
         activate PokemonX
