@@ -35,3 +35,7 @@ actor BattleManager as BattleManager
   
   PokemonX ->>- PokemonX: currentHP -= damage (rounded up)
   Battle ->> Battle: logEvent("[PokemonY.name] attacked with [Skill.name] for [damage] damage, PokemonX.name defended with [Skill.name] reducing damage to [reduced damage]")
+
+  alt if X faints
+    Battle->>Battle: setWinner(Y)
+  end
