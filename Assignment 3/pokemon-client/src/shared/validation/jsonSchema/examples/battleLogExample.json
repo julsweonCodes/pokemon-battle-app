@@ -1,0 +1,76 @@
+{
+    "log": [
+      {
+        "type": "attack",
+        "skill": "Ember",
+        "damage": 3,
+        "attacker": "player",
+        "attackerName": "Charmander",
+        "defenderName": "Squirtle",
+        "timestamp": "2024-02-20T10:30:15.123Z"
+      },
+      {
+        "type": "defense",
+        "skill": "Protect",
+        "defense": 3,
+        "defender": "opponent",
+        "defenderName": "Squirtle",
+        "timestamp": "2024-02-20T10:30:16.456Z"
+      },
+      {
+        "type": "attack",
+        "skill": "Scratch",
+        "damage": 2,
+        "attacker": "player",
+        "attackerName": "Charmander",
+        "defenderName": "Squirtle",
+        "timestamp": "2024-02-20T10:30:17.789Z"
+      },
+      {
+        "type": "attack",
+        "skill": "Flamethrower",
+        "damage": 6,
+        "attacker": "opponent",
+        "attackerName": "Squirtle",
+        "defenderName": "Charmander",
+        "timestamp": "2024-02-20T10:30:18.123Z"
+      },
+      {
+        "type": "defense",
+        "skill": "Endure",
+        "defense": 1,
+        "defender": "player",
+        "defenderName": "Charmander",
+        "timestamp": "2024-02-20T10:30:19.456Z"
+      },
+      {
+        "type": "end",
+        "winner": "Charmander",
+        "timestamp": "2024-02-20T10:30:20.012Z"
+      }
+    ],
+    "finalState": {
+      "player": {
+        "name": "Charmander",
+        "hp": 15,
+        "defense": 1,
+        "moves": {
+          "attack": { "name": "Attack", "damage": 1 },
+          "scratch": { "name": "Scratch", "damage": 2 },
+          "ember": { "name": "Ember", "damage": 3 },
+          "flamethrower": { "name": "Flamethrower", "damage": 6 }
+        }
+      },
+      "opponent": {
+        "name": "Squirtle",
+        "hp": 0,
+        "defense": 3,
+        "moves": {
+          "attack": { "name": "Attack", "damage": 1 },
+          "scratch": { "name": "Scratch", "damage": 2 },
+          "ember": { "name": "Ember", "damage": 3 },
+          "flamethrower": { "name": "Flamethrower", "damage": 6 }
+        }
+      }
+    }
+  }
