@@ -8,13 +8,14 @@ import MainAppShell from './components/app-shell';
 export const metadata = {
   title: 'Pokemon App',
   description: 'Pokemon App from Team 38 in CS 6310',
+
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
