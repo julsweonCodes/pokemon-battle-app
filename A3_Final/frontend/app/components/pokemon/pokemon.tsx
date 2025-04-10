@@ -31,3 +31,26 @@ function getImageLink(pokemonNumber: string) {
   const url = `https://www.pokemon.com/static-assets/content-assets/cms2/img/pokedex/full/${pokemonNumber}.png`;
   return url;
 }
+
+// This is just an example, we will replace this with prisma / jsonschema and our UML fields
+export type PokemonType = {
+  name: string;
+  number: string;
+  imageLink: string;
+};
+
+export function pokemonFactory({
+  name,
+  number,
+}: {
+  name: string;
+  number: string;
+}) {
+  const imageLink = getImageLink(number);
+  const constructedPokemon: PokemonType = {
+    name: name,
+    number: number,
+    imageLink: imageLink,
+  };
+  return constructedPokemon;
+}
