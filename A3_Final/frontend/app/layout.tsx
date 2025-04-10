@@ -3,10 +3,12 @@
 import '@mantine/core/styles.css';
 
 import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from '@mantine/core';
+import MainAppShell from './components/app-shell';
 
 export const metadata = {
-  title: 'My Mantine app',
-  description: 'I have followed setup instructions carefully',
+  title: 'Pokemon App',
+  description: 'Pokemon App from Team 38 in CS 6310',
+
 };
 
 export default function RootLayout({
@@ -17,10 +19,15 @@ export default function RootLayout({
   return (
     <html lang="en" {...mantineHtmlProps}>
       <head>
-        <ColorSchemeScript />
+        <ColorSchemeScript  />
       </head>
       <body>
-        <MantineProvider>{children}</MantineProvider>
+        <MantineProvider>
+          <MainAppShell>
+          {children}
+          </MainAppShell>
+        
+          </MantineProvider>
       </body>
     </html>
   );
