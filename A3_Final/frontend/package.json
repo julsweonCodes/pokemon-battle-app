@@ -6,12 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "compilePrisma": "npx prisma generate --schema=../shared/prisma/schema.prisma"
   },
   "dependencies": {
     "@mantine/charts": "^7.17.4",
     "@mantine/core": "^7.17.4",
     "@mantine/hooks": "^7.17.4",
+    "@prisma/client": "^6.6.0",
     "@tabler/icons-react": "^3.31.0",
     "next": "15.3.0",
     "prisma": "^6.6.0",
