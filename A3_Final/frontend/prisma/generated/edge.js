@@ -119,7 +119,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "C:\\Github\\psychic-eureka\\A3_Final\\frontend\\prisma\\generated",
+      "value": "/Users/hughgorman/Documents/GitHub/psychic-eureka/A3_Final/frontend/prisma/generated",
       "fromEnvVar": null
     },
     "config": {
@@ -133,15 +133,18 @@ const config = {
       {
         "fromEnvVar": null,
         "value": "windows"
+      },
+      {
+        "fromEnvVar": null,
+        "value": "linux-musl-arm64-openssl-3.0.x"
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "C:\\Github\\psychic-eureka\\A3_Final\\shared\\prisma\\schema.prisma",
+    "sourceFilePath": "/Users/hughgorman/Documents/GitHub/psychic-eureka/A3_Final/shared/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null,
-    "schemaEnvPath": "../../.env"
+    "rootEnvPath": null
   },
   "relativePath": "../../../shared/prisma",
   "clientVersion": "6.6.0",
@@ -159,8 +162,8 @@ const config = {
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../../frontend/prisma/generated\"\n  binaryTargets = [\"linux-musl-openssl-3.0.x\", \"windows\"]\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Test {\n  id    Int    @id @default(autoincrement())\n  title String\n}\n",
-  "inlineSchemaHash": "99277c9e3c92c9dd018b43942aadb147fbee7cf74283c12cf7bb4b9e7f15bff3",
+  "inlineSchema": "generator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../../frontend/prisma/generated\"\n  binaryTargets = [\"linux-musl-openssl-3.0.x\", \"windows\", \"linux-musl-arm64-openssl-3.0.x\"]\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Test {\n  id    Int    @id @default(autoincrement())\n  title String\n}\n",
+  "inlineSchemaHash": "88c6443d73a290612ac8050a394bae6ad1ac344701b0172f75bae8be70077d50",
   "copyEngine": true
 }
 config.dirname = '/'
