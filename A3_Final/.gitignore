@@ -1,2 +1,6 @@
 .postgres_data/
 shared/prisma/migrations
+./node_modules
+./dist
+./.idea/** */
+ .DS_Store
