@@ -26,7 +26,9 @@ services:
       - pokemon-network
 
   prisma-migrator-job:
-    build: ./prisma/.
+    build:
+      context: .
+      dockerfile: prisma/Dockerfile
     volumes:
       - ./shared/prisma:/prisma
     environment:
