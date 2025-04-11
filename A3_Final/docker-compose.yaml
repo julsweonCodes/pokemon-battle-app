@@ -32,7 +32,7 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:p0k3m0n6310@database:5432/team38?schema=public
     command: >
-      prisma migrate dev --name init --schema=/prisma/schema.prisma
+      prisma migrate dev --name init --schema=/prisma/schema.prisma --skip-generate
     depends_on:
       database:
         condition: service_healthy
