@@ -84,7 +84,7 @@ function NavBarLink({
       }}
     >
       <Link href={link}>
-        <Icon size="30" color="white" />
+        <Icon size="30" color="white" className="navBarLink" />
       </Link>
     </Tooltip>
   );
