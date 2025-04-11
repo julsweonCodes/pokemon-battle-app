@@ -1,25 +1,15 @@
 'use client';
+import { AppShell, Stack, Group, Text, Tooltip } from '@mantine/core';
 import {
-  AppShell,
-  Button,
-  ButtonGroup,
-  Stack,
-  Burger,
-  Group,
-  Text,
-  Tooltip,
-} from '@mantine/core';
-import {
-  Icon,
   IconBrandGithub,
   IconChartScatter,
-  IconNumbers,
   IconSwords,
+  IconPokeball,
+  IconHome,
 } from '@tabler/icons-react';
-import { useDisclosure } from '@mantine/hooks';
-import { IconBrandMantine, IconHome, IconPokeball } from '@tabler/icons-react';
+
 import Link from 'next/link';
-import { ReactComponentElement } from 'react';
+
 export default function MainAppShell({
   children,
 }: {

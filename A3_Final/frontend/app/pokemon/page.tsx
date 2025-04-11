@@ -1,4 +1,4 @@
-import { Text, Stack, Image, Group } from '@mantine/core';
+import { Text, Stack, Group } from '@mantine/core';
 import Pokemon from '@/app/components/pokemon/pokemon';
 export default function Page() {
   return (
