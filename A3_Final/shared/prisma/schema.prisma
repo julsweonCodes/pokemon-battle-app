@@ -1,7 +1,7 @@
 generator client {
   provider = "prisma-client-js"
   output   = "../../frontend/prisma/generated"
-  binaryTargets = ["linux-musl-openssl-3.0.x","windows"]
+  binaryTargets = ["linux-musl-openssl-3.0.x","windows","linux-musl-arm64-openssl-3.0.x"]
 }
 
 datasource db {
