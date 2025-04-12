@@ -1,5 +1,5 @@
 # syntax=docker.io/docker/dockerfile:1
-
+# This is a dockerfile from Vercel's NextJS Dockerfile example repository. https://github.com/vercel/next.js/blob/canary/examples/with-docker/Dockerfile
 FROM node:18-alpine AS base
 
 # Install dependencies only when needed
