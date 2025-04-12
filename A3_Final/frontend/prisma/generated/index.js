@@ -138,6 +138,10 @@ const config = {
       {
         "fromEnvVar": null,
         "value": "linux-musl-arm64-openssl-3.0.x"
+      },
+      {
+        "fromEnvVar": null,
+        "value": "darwin-arm64"
       }
     ],
     "previewFeatures": [],
@@ -145,7 +149,8 @@ const config = {
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null
+    "rootEnvPath": null,
+    "schemaEnvPath": "../../.env"
   },
   "relativePath": "../../../shared/prisma",
   "clientVersion": "6.6.0",
@@ -163,8 +168,8 @@ const config = {
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../../frontend/prisma/generated\"\n  binaryTargets = [\"linux-musl-openssl-3.0.x\", \"windows\", \"linux-musl-arm64-openssl-3.0.x\"]\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Test {\n  id    Int    @id @default(autoincrement())\n  title String\n}\n",
-  "inlineSchemaHash": "88c6443d73a290612ac8050a394bae6ad1ac344701b0172f75bae8be70077d50",
+  "inlineSchema": "generator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../../frontend/prisma/generated\"\n  binaryTargets = [\"linux-musl-openssl-3.0.x\", \"windows\", \"linux-musl-arm64-openssl-3.0.x\", \"darwin-arm64\"]\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Test {\n  id    Int    @id @default(autoincrement())\n  title String\n}\n",
+  "inlineSchemaHash": "8bc456ced0db3573e4cfd687be4c8c0ec5123df3c45d70605515b67ffa596296",
   "copyEngine": true
 }
 
@@ -213,6 +218,10 @@ path.join(process.cwd(), "prisma/generated/query_engine-windows.dll.node")
 // file annotations for bundling tools to include these files
 path.join(__dirname, "libquery_engine-linux-musl-arm64-openssl-3.0.x.so.node");
 path.join(process.cwd(), "prisma/generated/libquery_engine-linux-musl-arm64-openssl-3.0.x.so.node")
+
+// file annotations for bundling tools to include these files
+path.join(__dirname, "libquery_engine-darwin-arm64.dylib.node");
+path.join(process.cwd(), "prisma/generated/libquery_engine-darwin-arm64.dylib.node")
 // file annotations for bundling tools to include these files
 path.join(__dirname, "schema.prisma");
 path.join(process.cwd(), "prisma/generated/schema.prisma")
