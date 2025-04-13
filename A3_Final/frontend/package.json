@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "docker-compose -f ../docker-compose.yaml up -d database prisma-migrator-job && next dev",
+    "dev": "docker-compose -f ../docker-compose.yaml up -d database prisma-migrator-job && npm run compilePrisma && next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
