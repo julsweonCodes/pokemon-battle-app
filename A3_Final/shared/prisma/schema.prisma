@@ -13,3 +13,80 @@ model Test {
   id        Int     @id @default(autoincrement())
   title     String
 }
+
+
+DROP TABLE IF EXISTS pokemon;
+CREATE TABLE pokemon (
+    pokemon_id SERIAL PRIMARY KEY,      -- Unique identifier for each Pokémon
+    pokemon_name VARCHAR(100) NOT NULL, -- Name of the Pokémon
+    pokemon_type VARCHAR(50) ,           -- Type of Pokémon (e.g., Electric, Grass)
+    skills TEXT[] DEFAULT ARRAY[]::TEXT[],   -- Array of skills (text)
+    movesperformed TEXT[] DEFAULT ARRAY[]::TEXT[]  -- Array of moves performed (text)	
+);
+DROP TABLE IF EXISTS pokemon_battle;
+CREATE TABLE pokemon_battle (
+    battle_id SERIAL PRIMARY KEY,           -- Unique identifier for each battle
+    pokemon_1_id INT NOT NULL,               
+    pokemon_2_id INT NOT NULL,               
+    battle_date TIMESTAMP DEFAULT NOW(),     
+    winner_pokemon_id INT,                    
+    battle_duration INTERVAL,               -- Duration of the battle
+    battle_log JSON,                        -- Log in JSON format to record battle details
+    CONSTRAINT fk_pokemon_1 FOREIGN KEY (pokemon_1_id) REFERENCES pokemon(pokemon_id),
+    CONSTRAINT fk_pokemon_2 FOREIGN KEY (pokemon_2_id) REFERENCES pokemon(pokemon_id),
+    CONSTRAINT fk_winner FOREIGN KEY (winner_pokemon_id) REFERENCES pokemon(pokemon_id)
+);
+DROP TABLE IF EXISTS archived_battles;
+CREATE TABLE archived_battles (
+    battle_id INT PRIMARY KEY,
+    pokemon_1_id INT,
+    pokemon_2_id INT,
+    battle_date TIMESTAMP,
+    archive_date TIMESTAMP DEFAULT NOW()
+);
+DROP TABLE IF EXISTS pokemon_skill;
+CREATE TABLE pokemon_skill (
+    pokemon_skill_id INT PRIMARY KEY,
+    skilltype VARCHAR(100),
+    skilltype_name VARCHAR(200),
+    damage INT 
+);
+CREATE SCHEMA battle_archive;
+CREATE OR REPLACE FUNCTION battle_archive.archive_by_month(month_param INT)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO archived_battles (battle_id, pokemon_1_id, pokemon_2_id, battle_date, archive_date)
+    SELECT battle_id, pokemon_1_id, pokemon_2_id, battle_date, NOW()
+    FROM pokemon_battle
+    WHERE EXTRACT(MONTH FROM battle_date) = month_param;
+
+    DELETE FROM pokemon_battle
+    WHERE EXTRACT(MONTH FROM battle_date) = month_param;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION battle_archive.archive_by_days(days_after INT)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO archived_battles (battle_id, pokemon_1_id, pokemon_2_id, battle_date, archive_date)
+    SELECT battle_id, pokemon_1_id, pokemon_2_id, battle_date, NOW()
+    FROM pokemon_battle
+    WHERE battle_date <= NOW() - INTERVAL '1 day' * days_after;
+
+    DELETE FROM pokemon_battle
+    WHERE battle_date <= NOW() - INTERVAL '1 day' * days_after;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION battle_archive.archive_by_limit(battle_limit INT)
+RETURNS VOID AS $$
+BEGIN
+    INSERT INTO archived_battles (battle_id, pokemon_1_id, pokemon_2_id, battle_date, archive_date)
+    SELECT battle_id, pokemon_1_id, pokemon_2_id, battle_date, NOW()
+    FROM pokemon_battle
+    WHERE battle_id <= (SELECT MIN(battle_id) + battle_limit - 1 FROM pokemon_battle);
+
+    DELETE FROM pokemon_battle
+    WHERE battle_id <= (SELECT MIN(battle_id) + battle_limit - 1 FROM pokemon_battle);
+END;
+$$ LANGUAGE plpgsql;
