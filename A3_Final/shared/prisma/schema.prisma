@@ -14,79 +14,47 @@ model Test {
   title     String
 }
 
+model Pokemon {
+  pokemon_id       Int      @id @default(autoincrement()) // Primary key
+  pokemon_name     String   @db.VarChar(100)             // Name of the Pokémon
+  pokemon_type     String?  @db.VarChar(50)              // Pokémon type (nullable)
+  skills           String[] @default([])                 // Array of skills
+  movesperformed   String[] @default([])                 // Array of moves performed
+  PokemonBattle1   PokemonBattle[] @relation("Pokemon1") // Relationship to battles as Pokemon 1
+  PokemonBattle2   PokemonBattle[] @relation("Pokemon2") // Relationship to battles as Pokemon 2
+  WinnerPokemonBattle PokemonBattle[] @relation("Winner") // Relationship to battles as winner
+}
 
-DROP TABLE IF EXISTS pokemon;
-CREATE TABLE pokemon (
-    pokemon_id SERIAL PRIMARY KEY,      -- Unique identifier for each Pokémon
-    pokemon_name VARCHAR(100) NOT NULL, -- Name of the Pokémon
-    pokemon_type VARCHAR(50) ,           -- Type of Pokémon (e.g., Electric, Grass)
-    skills TEXT[] DEFAULT ARRAY[]::TEXT[],   -- Array of skills (text)
-    movesperformed TEXT[] DEFAULT ARRAY[]::TEXT[]  -- Array of moves performed (text)	
-);
-DROP TABLE IF EXISTS pokemon_battle;
-CREATE TABLE pokemon_battle (
-    battle_id SERIAL PRIMARY KEY,           -- Unique identifier for each battle
-    pokemon_1_id INT NOT NULL,               
-    pokemon_2_id INT NOT NULL,               
-    battle_date TIMESTAMP DEFAULT NOW(),     
-    winner_pokemon_id INT,                    
-    battle_duration INTERVAL,               -- Duration of the battle
-    battle_log JSON,                        -- Log in JSON format to record battle details
-    CONSTRAINT fk_pokemon_1 FOREIGN KEY (pokemon_1_id) REFERENCES pokemon(pokemon_id),
-    CONSTRAINT fk_pokemon_2 FOREIGN KEY (pokemon_2_id) REFERENCES pokemon(pokemon_id),
-    CONSTRAINT fk_winner FOREIGN KEY (winner_pokemon_id) REFERENCES pokemon(pokemon_id)
-);
-DROP TABLE IF EXISTS archived_battles;
-CREATE TABLE archived_battles (
-    battle_id INT PRIMARY KEY,
-    pokemon_1_id INT,
-    pokemon_2_id INT,
-    battle_date TIMESTAMP,
-    archive_date TIMESTAMP DEFAULT NOW()
-);
-DROP TABLE IF EXISTS pokemon_skill;
-CREATE TABLE pokemon_skill (
-    pokemon_skill_id INT PRIMARY KEY,
-    skilltype VARCHAR(100),
-    skilltype_name VARCHAR(200),
-    damage INT 
-);
-CREATE SCHEMA battle_archive;
-CREATE OR REPLACE FUNCTION battle_archive.archive_by_month(month_param INT)
-RETURNS VOID AS $$
-BEGIN
-    INSERT INTO archived_battles (battle_id, pokemon_1_id, pokemon_2_id, battle_date, archive_date)
-    SELECT battle_id, pokemon_1_id, pokemon_2_id, battle_date, NOW()
-    FROM pokemon_battle
-    WHERE EXTRACT(MONTH FROM battle_date) = month_param;
+model PokemonBattle {
+  battle_id          Int      @id @default(autoincrement()) // Primary key
+  pokemon_1_id       Int                                       // Foreign key for Pokémon 1
+  pokemon_2_id       Int                                       // Foreign key for Pokémon 2
+  battle_date        DateTime @default(now())                 // Timestamp for the battle date
+  winner_pokemon_id  Int?                                     // Foreign key for the winner
+  battle_duration    String?                                  // Duration of the battle (INTERVAL is treated as String)
+  battle_log         Json?                                    // Battle log in JSON format
+  Pokemon1           Pokemon  @relation("Pokemon1", fields: [pokemon_1_id], references: [pokemon_id])
+  Pokemon2           Pokemon  @relation("Pokemon2", fields: [pokemon_2_id], references: [pokemon_id])
+  WinnerPokemon      Pokemon? @relation("Winner", fields: [winner_pokemon_id], references: [pokemon_id])
+}
 
-    DELETE FROM pokemon_battle
-    WHERE EXTRACT(MONTH FROM battle_date) = month_param;
-END;
-$$ LANGUAGE plpgsql;
+model ArchivedBattles {
+  battle_id      Int      @id                                // Primary key
+  pokemon_1_id   Int?                                        // Foreign key for Pokémon 1
+  pokemon_2_id   Int?                                        // Foreign key for Pokémon 2
+  battle_date    DateTime                                   // Timestamp for the battle date
+  archive_date   DateTime @default(now())                  // Timestamp for archiving
+}
 
-CREATE OR REPLACE FUNCTION battle_archive.archive_by_days(days_after INT)
-RETURNS VOID AS $$
-BEGIN
-    INSERT INTO archived_battles (battle_id, pokemon_1_id, pokemon_2_id, battle_date, archive_date)
-    SELECT battle_id, pokemon_1_id, pokemon_2_id, battle_date, NOW()
-    FROM pokemon_battle
-    WHERE battle_date <= NOW() - INTERVAL '1 day' * days_after;
+model PokemonSkill {
+  pokemon_skill_id Int      @id @default(autoincrement()) // Primary key
+  skilltype        String   @db.VarChar(100)             // Skill type Attack or Defend
+  skilltype_name   String   @db.VarChar(200)             // Skill type name
+  damage           Int                                   // Damage value
+}
 
-    DELETE FROM pokemon_battle
-    WHERE battle_date <= NOW() - INTERVAL '1 day' * days_after;
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE OR REPLACE FUNCTION battle_archive.archive_by_limit(battle_limit INT)
-RETURNS VOID AS $$
-BEGIN
-    INSERT INTO archived_battles (battle_id, pokemon_1_id, pokemon_2_id, battle_date, archive_date)
-    SELECT battle_id, pokemon_1_id, pokemon_2_id, battle_date, NOW()
-    FROM pokemon_battle
-    WHERE battle_id <= (SELECT MIN(battle_id) + battle_limit - 1 FROM pokemon_battle);
-
-    DELETE FROM pokemon_battle
-    WHERE battle_id <= (SELECT MIN(battle_id) + battle_limit - 1 FROM pokemon_battle);
-END;
-$$ LANGUAGE plpgsql;
+model PokemonType {
+  pokemon_type_id Int      @id @default(autoincrement()) // Primary key
+  pokemontype        String   @db.VarChar(100)             // Pokemon type
+  pokemontype_descr   String   @db.VarChar(200)             // Pokemon type Description
+}
