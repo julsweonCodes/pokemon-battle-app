@@ -13,3 +13,48 @@ model Test {
   id        Int     @id @default(autoincrement())
   title     String
 }
+
+model Pokemon {
+  pokemon_id       Int      @id @default(autoincrement()) // Primary key
+  pokemon_name     String   @db.VarChar(100)             // Name of the Pokémon
+  pokemon_type     String?  @db.VarChar(50)              // Pokémon type (nullable)
+  skills           String[] @default([])                 // Array of skills
+  movesperformed   String[] @default([])                 // Array of moves performed
+  PokemonBattle1   PokemonBattle[] @relation("Pokemon1") // Relationship to battles as Pokemon 1
+  PokemonBattle2   PokemonBattle[] @relation("Pokemon2") // Relationship to battles as Pokemon 2
+  WinnerPokemonBattle PokemonBattle[] @relation("Winner") // Relationship to battles as winner
+}
+
+model PokemonBattle {
+  battle_id          Int      @id @default(autoincrement()) // Primary key
+  pokemon_1_id       Int                                       // Foreign key for Pokémon 1
+  pokemon_2_id       Int                                       // Foreign key for Pokémon 2
+  battle_date        DateTime @default(now())                 // Timestamp for the battle date
+  winner_pokemon_id  Int?                                     // Foreign key for the winner
+  battle_duration    String?                                  // Duration of the battle (INTERVAL is treated as String)
+  battle_log         Json?                                    // Battle log in JSON format
+  Pokemon1           Pokemon  @relation("Pokemon1", fields: [pokemon_1_id], references: [pokemon_id])
+  Pokemon2           Pokemon  @relation("Pokemon2", fields: [pokemon_2_id], references: [pokemon_id])
+  WinnerPokemon      Pokemon? @relation("Winner", fields: [winner_pokemon_id], references: [pokemon_id])
+}
+
+model ArchivedBattles {
+  battle_id      Int      @id                                // Primary key
+  pokemon_1_id   Int?                                        // Foreign key for Pokémon 1
+  pokemon_2_id   Int?                                        // Foreign key for Pokémon 2
+  battle_date    DateTime                                   // Timestamp for the battle date
+  archive_date   DateTime @default(now())                  // Timestamp for archiving
+}
+
+model PokemonSkill {
+  pokemon_skill_id Int      @id @default(autoincrement()) // Primary key
+  skilltype        String   @db.VarChar(100)             // Skill type Attack or Defend
+  skilltype_name   String   @db.VarChar(200)             // Skill type name
+  damage           Int                                   // Damage value
+}
+
+model PokemonType {
+  pokemon_type_id Int      @id @default(autoincrement()) // Primary key
+  pokemontype        String   @db.VarChar(100)             // Pokemon type
+  pokemontype_descr   String   @db.VarChar(200)             // Pokemon type Description
+}
