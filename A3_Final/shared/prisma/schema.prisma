@@ -82,3 +82,14 @@ model PokemonHPSkill {
 
   @@check(skill_name in ["STURDY", "REGENERATOR", "OVERGROW", "BLAZE", "TORRENT", "SOLAR_POWER", "SPEED_BOOST", "WONDER_GUARD"])
 }
+
+model PokemonBattleHist {
+  battlehist_id         Int @id @default(autoincrement()) // Primary key for the Archived History Battle table             
+  battle_id         Int                     
+  pokemon_1_id      Int                     
+  pokemon_2_id      Int                     
+  battle_date       DateTime
+  winner_pokemon_id Int                    
+  battle_duration   String                
+  battle_log        Json                  
+}
