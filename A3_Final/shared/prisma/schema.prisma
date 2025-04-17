@@ -58,3 +58,14 @@ model PokemonType {
   pokemontype        String   @db.VarChar(100)             // Pokemon type
   pokemontype_descr   String   @db.VarChar(200)             // Pokemon type Description
 }
+
+model PokemonBattleHist {
+  battlehist_id         Int @id @default(autoincrement()) // Primary key             
+  battle_id         Int                     
+  pokemon_1_id      Int                     
+  pokemon_2_id      Int                     
+  battle_date       DateTime
+  winner_pokemon_id Int                    
+  battle_duration   String                
+  battle_log        Json                  
+}
