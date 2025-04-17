@@ -84,7 +84,7 @@ model PokemonHPSkill {
 }
 
 model PokemonBattleHist {
-  battlehist_id         Int @id @default(autoincrement()) // Primary key             
+  battlehist_id         Int @id @default(autoincrement()) // Primary key for the Archived History Battle table             
   battle_id         Int                     
   pokemon_1_id      Int                     
   pokemon_2_id      Int                     
