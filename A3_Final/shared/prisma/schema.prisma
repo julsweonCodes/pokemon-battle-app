@@ -17,12 +17,26 @@ model Test {
 model Pokemon {
   pokemon_id       Int      @id @default(autoincrement()) // Primary key
   pokemon_name     String   @db.VarChar(100)             // Name of the Pokémon
-  pokemon_type     String?  @db.VarChar(50)              // Pokémon type (nullable)
-  skills           String[] @default([])                 // Array of skills
+  pokemon_type     String   @db.VarChar(50)              // Pokémon type (required)
+  level            Int      @default(1)                  // Level (1-100)
+  hit_points       Int      @default(100)                // Current hit points
+  max_hit_points   Int      @default(100)                // Maximum hit points
+  battles_won      Int      @default(0)                  // Number of battles won
+  battles_lost     Int      @default(0)                  // Number of battles lost
+  image_url        String?  @db.VarChar(255)             // URL to Pokémon image
+  hp_skills        String[] @default([])                 // Array of HP-related skills
+  skills           String[] @default([])                 // Array of general skills
   movesperformed   String[] @default([])                 // Array of moves performed
   PokemonBattle1   PokemonBattle[] @relation("Pokemon1") // Relationship to battles as Pokemon 1
   PokemonBattle2   PokemonBattle[] @relation("Pokemon2") // Relationship to battles as Pokemon 2
   WinnerPokemonBattle PokemonBattle[] @relation("Winner") // Relationship to battles as winner
+
+  @@check(pokemon_name.length >= 3)                      // Name must be at least 3 characters
+  @@check(level >= 1 && level <= 100)                   // Level between 1 and 100
+  @@check(hit_points >= 1 && hit_points <= 255)         // Hit points between 1 and 255
+  @@check(max_hit_points >= 1 && max_hit_points <= 255) // Max hit points between 1 and 255
+  @@check(battles_won >= 0)                             // Battles won cannot be negative
+  @@check(battles_lost >= 0)                            // Battles lost cannot be negative
 }
 
 model PokemonBattle {
@@ -55,6 +69,16 @@ model PokemonSkill {
 
 model PokemonType {
   pokemon_type_id Int      @id @default(autoincrement()) // Primary key
-  pokemontype        String   @db.VarChar(100)             // Pokemon type
-  pokemontype_descr   String   @db.VarChar(200)             // Pokemon type Description
+  pokemontype     String   @db.VarChar(100) @unique      // Pokemon type
+  pokemontype_descr String @db.VarChar(200)             // Pokemon type Description
+
+  @@check(pokemontype in ["NORMAL", "FIRE", "WATER", "GRASS", "ROCK", "FIGHTING", "PSYCHIC", "GHOST", "BUG", "POISON", "FLYING", "ELECTRIC", "GROUND", "ICE", "DRAGON", "DARK", "STEEL", "FAIRY", "STELLAR"])
+}
+
+model PokemonHPSkill {
+  skill_id        Int      @id @default(autoincrement()) // Primary key
+  skill_name      String   @db.VarChar(100) @unique      // Skill name
+  description     String   @db.VarChar(255)              // Skill description
+
+  @@check(skill_name in ["STURDY", "REGENERATOR", "OVERGROW", "BLAZE", "TORRENT", "SOLAR_POWER", "SPEED_BOOST", "WONDER_GUARD"])
 }
