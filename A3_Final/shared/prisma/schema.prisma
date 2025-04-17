@@ -30,13 +30,13 @@ model Pokemon {
   PokemonBattle1   PokemonBattle[] @relation("Pokemon1") // Relationship to battles as Pokemon 1
   PokemonBattle2   PokemonBattle[] @relation("Pokemon2") // Relationship to battles as Pokemon 2
   WinnerPokemonBattle PokemonBattle[] @relation("Winner") // Relationship to battles as winner
-
+/*
   @@check(pokemon_name.length >= 3)                      // Name must be at least 3 characters
   @@check(level >= 1 && level <= 100)                   // Level between 1 and 100
   @@check(hit_points >= 1 && hit_points <= 255)         // Hit points between 1 and 255
   @@check(max_hit_points >= 1 && max_hit_points <= 255) // Max hit points between 1 and 255
   @@check(battles_won >= 0)                             // Battles won cannot be negative
-  @@check(battles_lost >= 0)                            // Battles lost cannot be negative
+  @@check(battles_lost >= 0)                            // Battles lost cannot be negative*/
 }
 
 model PokemonBattle {
@@ -72,7 +72,7 @@ model PokemonType {
   pokemontype     String   @db.VarChar(100) @unique      // Pokemon type
   pokemontype_descr String @db.VarChar(200)             // Pokemon type Description
 
-  @@check(pokemontype in ["NORMAL", "FIRE", "WATER", "GRASS", "ROCK", "FIGHTING", "PSYCHIC", "GHOST", "BUG", "POISON", "FLYING", "ELECTRIC", "GROUND", "ICE", "DRAGON", "DARK", "STEEL", "FAIRY", "STELLAR"])
+  //@@check(pokemontype in ["NORMAL", "FIRE", "WATER", "GRASS", "ROCK", "FIGHTING", "PSYCHIC", "GHOST", "BUG", "POISON", "FLYING", "ELECTRIC", "GROUND", "ICE", "DRAGON", "DARK", "STEEL", "FAIRY", "STELLAR"])
 }
 
 model PokemonHPSkill {
@@ -80,7 +80,7 @@ model PokemonHPSkill {
   skill_name      String   @db.VarChar(100) @unique      // Skill name
   description     String   @db.VarChar(255)              // Skill description
 
-  @@check(skill_name in ["STURDY", "REGENERATOR", "OVERGROW", "BLAZE", "TORRENT", "SOLAR_POWER", "SPEED_BOOST", "WONDER_GUARD"])
+  //@@check(skill_name in ["STURDY", "REGENERATOR", "OVERGROW", "BLAZE", "TORRENT", "SOLAR_POWER", "SPEED_BOOST", "WONDER_GUARD"])
 }
 
 model PokemonBattleHist {
