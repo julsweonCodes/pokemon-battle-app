@@ -22,10 +22,7 @@ export default function Page() {
         { pokemon_id: number; pokemon_name: string; number: string; type?: string }[]>([]);
 
     const typeOptions = [
-        "BUG", "DRAGON", "FAIRY", "FIRE", "GHOST", "GROUND",
-        "NORMAL", "PSYCHIC", "STEEL", "DARK", "ELECTRIC",
-        "FIGHTING", "FLYING", "GRASS", "ICE", "POISON",
-        "ROCK", "WATER",
+        "NORMAL", "FIRE", "WATER", "GRASS", "ROCK", "FIGHTING", "PSYCHIC", "GHOST", "BUG", "POISON", "FLYING", "ELECTRIC", "GROUND", "ICE", "DRAGON", "DARK", "STEEL", "FAIRY", "STELLAR",
     ];
     useEffect(() => {
         fetch('/api/pokemon')
@@ -68,10 +65,8 @@ export default function Page() {
     };
     return (
         <Stack>
-            <Text>This is the page where we can select all the Pokémon 1222</Text>
-
+            <Text size="lg" fw={500}>Pokémon List</Text>
             <Button onClick={() => setModalOpen(true)}>Add Pokémon</Button>
-
             <Group>
                 {pokemonList && pokemonList.length > 0 ? (
                     pokemonList.map((p) => {
