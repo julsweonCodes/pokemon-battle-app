@@ -53,11 +53,14 @@ export type PokemonHPSkill = $Result.DefaultSelection<Prisma.$PokemonHPSkillPayl
  * 
  */
 export type PokemonBattleHist = $Result.DefaultSelection<Prisma.$PokemonBattleHistPayload>
+<<<<<<< HEAD
 /**
  * Model PokemonDictionary
  * 
  */
 export type PokemonDictionary = $Result.DefaultSelection<Prisma.$PokemonDictionaryPayload>
+=======
+>>>>>>> main
 
 /**
  * ##  Prisma Client ʲˢ
@@ -263,6 +266,7 @@ export class PrismaClient<
     * ```
     */
   get pokemonBattleHist(): Prisma.PokemonBattleHistDelegate<ExtArgs, ClientOptions>;
+<<<<<<< HEAD
 
   /**
    * `prisma.pokemonDictionary`: Exposes CRUD operations for the **PokemonDictionary** model.
@@ -273,6 +277,8 @@ export class PrismaClient<
     * ```
     */
   get pokemonDictionary(): Prisma.PokemonDictionaryDelegate<ExtArgs, ClientOptions>;
+=======
+>>>>>>> main
 }
 
 export namespace Prisma {
@@ -720,8 +726,12 @@ export namespace Prisma {
     PokemonSkill: 'PokemonSkill',
     PokemonType: 'PokemonType',
     PokemonHPSkill: 'PokemonHPSkill',
+<<<<<<< HEAD
     PokemonBattleHist: 'PokemonBattleHist',
     PokemonDictionary: 'PokemonDictionary'
+=======
+    PokemonBattleHist: 'PokemonBattleHist'
+>>>>>>> main
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -740,7 +750,11 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
+<<<<<<< HEAD
       modelProps: "test" | "pokemon" | "pokemonBattle" | "archivedBattles" | "pokemonSkill" | "pokemonType" | "pokemonHPSkill" | "pokemonBattleHist" | "pokemonDictionary"
+=======
+      modelProps: "test" | "pokemon" | "pokemonBattle" | "archivedBattles" | "pokemonSkill" | "pokemonType" | "pokemonHPSkill" | "pokemonBattleHist"
+>>>>>>> main
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1336,6 +1350,7 @@ export namespace Prisma {
           }
         }
       }
+<<<<<<< HEAD
       PokemonDictionary: {
         payload: Prisma.$PokemonDictionaryPayload<ExtArgs>
         fields: Prisma.PokemonDictionaryFieldRefs
@@ -1410,6 +1425,8 @@ export namespace Prisma {
           }
         }
       }
+=======
+>>>>>>> main
     }
   } & {
     other: {
@@ -1502,7 +1519,10 @@ export namespace Prisma {
     pokemonType?: PokemonTypeOmit
     pokemonHPSkill?: PokemonHPSkillOmit
     pokemonBattleHist?: PokemonBattleHistOmit
+<<<<<<< HEAD
     pokemonDictionary?: PokemonDictionaryOmit
+=======
+>>>>>>> main
   }
 
   /* Types for Logging */
@@ -1640,6 +1660,7 @@ export namespace Prisma {
     where?: PokemonBattleWhereInput
   }
 
+<<<<<<< HEAD
 
   /**
    * Count Type PokemonDictionaryCountOutputType
@@ -1671,6 +1692,8 @@ export namespace Prisma {
     where?: PokemonWhereInput
   }
 
+=======
+>>>>>>> main
 
   /**
    * Models
@@ -2685,7 +2708,10 @@ export namespace Prisma {
     max_hit_points: number | null
     battles_won: number | null
     battles_lost: number | null
+<<<<<<< HEAD
     dictionary_id: number | null
+=======
+>>>>>>> main
   }
 
   export type PokemonSumAggregateOutputType = {
@@ -2695,7 +2721,10 @@ export namespace Prisma {
     max_hit_points: number | null
     battles_won: number | null
     battles_lost: number | null
+<<<<<<< HEAD
     dictionary_id: number | null
+=======
+>>>>>>> main
   }
 
   export type PokemonMinAggregateOutputType = {
@@ -2708,7 +2737,10 @@ export namespace Prisma {
     battles_won: number | null
     battles_lost: number | null
     image_url: string | null
+<<<<<<< HEAD
     dictionary_id: number | null
+=======
+>>>>>>> main
   }
 
   export type PokemonMaxAggregateOutputType = {
@@ -2721,7 +2753,10 @@ export namespace Prisma {
     battles_won: number | null
     battles_lost: number | null
     image_url: string | null
+<<<<<<< HEAD
     dictionary_id: number | null
+=======
+>>>>>>> main
   }
 
   export type PokemonCountAggregateOutputType = {
@@ -2737,7 +2772,10 @@ export namespace Prisma {
     hp_skills: number
     skills: number
     movesperformed: number
+<<<<<<< HEAD
     dictionary_id: number
+=======
+>>>>>>> main
     _all: number
   }
 
@@ -2749,7 +2787,10 @@ export namespace Prisma {
     max_hit_points?: true
     battles_won?: true
     battles_lost?: true
+<<<<<<< HEAD
     dictionary_id?: true
+=======
+>>>>>>> main
   }
 
   export type PokemonSumAggregateInputType = {
@@ -2759,7 +2800,10 @@ export namespace Prisma {
     max_hit_points?: true
     battles_won?: true
     battles_lost?: true
+<<<<<<< HEAD
     dictionary_id?: true
+=======
+>>>>>>> main
   }
 
   export type PokemonMinAggregateInputType = {
@@ -2772,7 +2816,10 @@ export namespace Prisma {
     battles_won?: true
     battles_lost?: true
     image_url?: true
+<<<<<<< HEAD
     dictionary_id?: true
+=======
+>>>>>>> main
   }
 
   export type PokemonMaxAggregateInputType = {
@@ -2785,7 +2832,10 @@ export namespace Prisma {
     battles_won?: true
     battles_lost?: true
     image_url?: true
+<<<<<<< HEAD
     dictionary_id?: true
+=======
+>>>>>>> main
   }
 
   export type PokemonCountAggregateInputType = {
@@ -2801,7 +2851,10 @@ export namespace Prisma {
     hp_skills?: true
     skills?: true
     movesperformed?: true
+<<<<<<< HEAD
     dictionary_id?: true
+=======
+>>>>>>> main
     _all?: true
   }
 
@@ -2904,7 +2957,10 @@ export namespace Prisma {
     hp_skills: string[]
     skills: string[]
     movesperformed: string[]
+<<<<<<< HEAD
     dictionary_id: number | null
+=======
+>>>>>>> main
     _count: PokemonCountAggregateOutputType | null
     _avg: PokemonAvgAggregateOutputType | null
     _sum: PokemonSumAggregateOutputType | null
@@ -2939,11 +2995,17 @@ export namespace Prisma {
     hp_skills?: boolean
     skills?: boolean
     movesperformed?: boolean
+<<<<<<< HEAD
     dictionary_id?: boolean
     PokemonBattle1?: boolean | Pokemon$PokemonBattle1Args<ExtArgs>
     PokemonBattle2?: boolean | Pokemon$PokemonBattle2Args<ExtArgs>
     WinnerPokemonBattle?: boolean | Pokemon$WinnerPokemonBattleArgs<ExtArgs>
     dictionary?: boolean | Pokemon$dictionaryArgs<ExtArgs>
+=======
+    PokemonBattle1?: boolean | Pokemon$PokemonBattle1Args<ExtArgs>
+    PokemonBattle2?: boolean | Pokemon$PokemonBattle2Args<ExtArgs>
+    WinnerPokemonBattle?: boolean | Pokemon$WinnerPokemonBattleArgs<ExtArgs>
+>>>>>>> main
     _count?: boolean | PokemonCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["pokemon"]>
 
@@ -2960,8 +3022,11 @@ export namespace Prisma {
     hp_skills?: boolean
     skills?: boolean
     movesperformed?: boolean
+<<<<<<< HEAD
     dictionary_id?: boolean
     dictionary?: boolean | Pokemon$dictionaryArgs<ExtArgs>
+=======
+>>>>>>> main
   }, ExtArgs["result"]["pokemon"]>
 
   export type PokemonSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2977,8 +3042,11 @@ export namespace Prisma {
     hp_skills?: boolean
     skills?: boolean
     movesperformed?: boolean
+<<<<<<< HEAD
     dictionary_id?: boolean
     dictionary?: boolean | Pokemon$dictionaryArgs<ExtArgs>
+=======
+>>>>>>> main
   }, ExtArgs["result"]["pokemon"]>
 
   export type PokemonSelectScalar = {
@@ -2994,14 +3062,21 @@ export namespace Prisma {
     hp_skills?: boolean
     skills?: boolean
     movesperformed?: boolean
+<<<<<<< HEAD
     dictionary_id?: boolean
   }
 
   export type PokemonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"pokemon_id" | "pokemon_name" | "pokemon_type" | "level" | "hit_points" | "max_hit_points" | "battles_won" | "battles_lost" | "image_url" | "hp_skills" | "skills" | "movesperformed" | "dictionary_id", ExtArgs["result"]["pokemon"]>
+=======
+  }
+
+  export type PokemonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"pokemon_id" | "pokemon_name" | "pokemon_type" | "level" | "hit_points" | "max_hit_points" | "battles_won" | "battles_lost" | "image_url" | "hp_skills" | "skills" | "movesperformed", ExtArgs["result"]["pokemon"]>
+>>>>>>> main
   export type PokemonInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     PokemonBattle1?: boolean | Pokemon$PokemonBattle1Args<ExtArgs>
     PokemonBattle2?: boolean | Pokemon$PokemonBattle2Args<ExtArgs>
     WinnerPokemonBattle?: boolean | Pokemon$WinnerPokemonBattleArgs<ExtArgs>
+<<<<<<< HEAD
     dictionary?: boolean | Pokemon$dictionaryArgs<ExtArgs>
     _count?: boolean | PokemonCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -3011,6 +3086,12 @@ export namespace Prisma {
   export type PokemonIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     dictionary?: boolean | Pokemon$dictionaryArgs<ExtArgs>
   }
+=======
+    _count?: boolean | PokemonCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type PokemonIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type PokemonIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+>>>>>>> main
 
   export type $PokemonPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Pokemon"
@@ -3018,7 +3099,10 @@ export namespace Prisma {
       PokemonBattle1: Prisma.$PokemonBattlePayload<ExtArgs>[]
       PokemonBattle2: Prisma.$PokemonBattlePayload<ExtArgs>[]
       WinnerPokemonBattle: Prisma.$PokemonBattlePayload<ExtArgs>[]
+<<<<<<< HEAD
       dictionary: Prisma.$PokemonDictionaryPayload<ExtArgs> | null
+=======
+>>>>>>> main
     }
     scalars: $Extensions.GetPayloadResult<{
       pokemon_id: number
@@ -3033,7 +3117,10 @@ export namespace Prisma {
       hp_skills: string[]
       skills: string[]
       movesperformed: string[]
+<<<<<<< HEAD
       dictionary_id: number | null
+=======
+>>>>>>> main
     }, ExtArgs["result"]["pokemon"]>
     composites: {}
   }
@@ -3431,7 +3518,10 @@ export namespace Prisma {
     PokemonBattle1<T extends Pokemon$PokemonBattle1Args<ExtArgs> = {}>(args?: Subset<T, Pokemon$PokemonBattle1Args<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PokemonBattlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     PokemonBattle2<T extends Pokemon$PokemonBattle2Args<ExtArgs> = {}>(args?: Subset<T, Pokemon$PokemonBattle2Args<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PokemonBattlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     WinnerPokemonBattle<T extends Pokemon$WinnerPokemonBattleArgs<ExtArgs> = {}>(args?: Subset<T, Pokemon$WinnerPokemonBattleArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PokemonBattlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+<<<<<<< HEAD
     dictionary<T extends Pokemon$dictionaryArgs<ExtArgs> = {}>(args?: Subset<T, Pokemon$dictionaryArgs<ExtArgs>>): Prisma__PokemonDictionaryClient<$Result.GetResult<Prisma.$PokemonDictionaryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+=======
+>>>>>>> main
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3473,7 +3563,10 @@ export namespace Prisma {
     readonly hp_skills: FieldRef<"Pokemon", 'String[]'>
     readonly skills: FieldRef<"Pokemon", 'String[]'>
     readonly movesperformed: FieldRef<"Pokemon", 'String[]'>
+<<<<<<< HEAD
     readonly dictionary_id: FieldRef<"Pokemon", 'Int'>
+=======
+>>>>>>> main
   }
     
 
@@ -3723,10 +3816,13 @@ export namespace Prisma {
      */
     data: PokemonCreateManyInput | PokemonCreateManyInput[]
     skipDuplicates?: boolean
+<<<<<<< HEAD
     /**
      * Choose, which related nodes to fetch as well
      */
     include?: PokemonIncludeCreateManyAndReturn<ExtArgs> | null
+=======
+>>>>>>> main
   }
 
   /**
@@ -3797,10 +3893,13 @@ export namespace Prisma {
      * Limit how many Pokemon to update.
      */
     limit?: number
+<<<<<<< HEAD
     /**
      * Choose, which related nodes to fetch as well
      */
     include?: PokemonIncludeUpdateManyAndReturn<ExtArgs> | null
+=======
+>>>>>>> main
   }
 
   /**
@@ -3942,6 +4041,7 @@ export namespace Prisma {
   }
 
   /**
+<<<<<<< HEAD
    * Pokemon.dictionary
    */
   export type Pokemon$dictionaryArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3961,6 +4061,8 @@ export namespace Prisma {
   }
 
   /**
+=======
+>>>>>>> main
    * Pokemon without action
    */
   export type PokemonDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10284,6 +10386,7 @@ export namespace Prisma {
 
 
   /**
+<<<<<<< HEAD
    * Model PokemonDictionary
    */
 
@@ -11375,6 +11478,8 @@ export namespace Prisma {
 
 
   /**
+=======
+>>>>>>> main
    * Enums
    */
 
@@ -11408,8 +11513,12 @@ export namespace Prisma {
     image_url: 'image_url',
     hp_skills: 'hp_skills',
     skills: 'skills',
+<<<<<<< HEAD
     movesperformed: 'movesperformed',
     dictionary_id: 'dictionary_id'
+=======
+    movesperformed: 'movesperformed'
+>>>>>>> main
   };
 
   export type PokemonScalarFieldEnum = (typeof PokemonScalarFieldEnum)[keyof typeof PokemonScalarFieldEnum]
@@ -11481,6 +11590,7 @@ export namespace Prisma {
   export type PokemonBattleHistScalarFieldEnum = (typeof PokemonBattleHistScalarFieldEnum)[keyof typeof PokemonBattleHistScalarFieldEnum]
 
 
+<<<<<<< HEAD
   export const PokemonDictionaryScalarFieldEnum: {
     id: 'id',
     pokemon_name: 'pokemon_name',
@@ -11491,6 +11601,8 @@ export namespace Prisma {
   export type PokemonDictionaryScalarFieldEnum = (typeof PokemonDictionaryScalarFieldEnum)[keyof typeof PokemonDictionaryScalarFieldEnum]
 
 
+=======
+>>>>>>> main
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -11672,11 +11784,17 @@ export namespace Prisma {
     hp_skills?: StringNullableListFilter<"Pokemon">
     skills?: StringNullableListFilter<"Pokemon">
     movesperformed?: StringNullableListFilter<"Pokemon">
+<<<<<<< HEAD
     dictionary_id?: IntNullableFilter<"Pokemon"> | number | null
     PokemonBattle1?: PokemonBattleListRelationFilter
     PokemonBattle2?: PokemonBattleListRelationFilter
     WinnerPokemonBattle?: PokemonBattleListRelationFilter
     dictionary?: XOR<PokemonDictionaryNullableScalarRelationFilter, PokemonDictionaryWhereInput> | null
+=======
+    PokemonBattle1?: PokemonBattleListRelationFilter
+    PokemonBattle2?: PokemonBattleListRelationFilter
+    WinnerPokemonBattle?: PokemonBattleListRelationFilter
+>>>>>>> main
   }
 
   export type PokemonOrderByWithRelationInput = {
@@ -11692,11 +11810,17 @@ export namespace Prisma {
     hp_skills?: SortOrder
     skills?: SortOrder
     movesperformed?: SortOrder
+<<<<<<< HEAD
     dictionary_id?: SortOrderInput | SortOrder
     PokemonBattle1?: PokemonBattleOrderByRelationAggregateInput
     PokemonBattle2?: PokemonBattleOrderByRelationAggregateInput
     WinnerPokemonBattle?: PokemonBattleOrderByRelationAggregateInput
     dictionary?: PokemonDictionaryOrderByWithRelationInput
+=======
+    PokemonBattle1?: PokemonBattleOrderByRelationAggregateInput
+    PokemonBattle2?: PokemonBattleOrderByRelationAggregateInput
+    WinnerPokemonBattle?: PokemonBattleOrderByRelationAggregateInput
+>>>>>>> main
   }
 
   export type PokemonWhereUniqueInput = Prisma.AtLeast<{
@@ -11715,11 +11839,17 @@ export namespace Prisma {
     hp_skills?: StringNullableListFilter<"Pokemon">
     skills?: StringNullableListFilter<"Pokemon">
     movesperformed?: StringNullableListFilter<"Pokemon">
+<<<<<<< HEAD
     dictionary_id?: IntNullableFilter<"Pokemon"> | number | null
     PokemonBattle1?: PokemonBattleListRelationFilter
     PokemonBattle2?: PokemonBattleListRelationFilter
     WinnerPokemonBattle?: PokemonBattleListRelationFilter
     dictionary?: XOR<PokemonDictionaryNullableScalarRelationFilter, PokemonDictionaryWhereInput> | null
+=======
+    PokemonBattle1?: PokemonBattleListRelationFilter
+    PokemonBattle2?: PokemonBattleListRelationFilter
+    WinnerPokemonBattle?: PokemonBattleListRelationFilter
+>>>>>>> main
   }, "pokemon_id">
 
   export type PokemonOrderByWithAggregationInput = {
@@ -11735,7 +11865,10 @@ export namespace Prisma {
     hp_skills?: SortOrder
     skills?: SortOrder
     movesperformed?: SortOrder
+<<<<<<< HEAD
     dictionary_id?: SortOrderInput | SortOrder
+=======
+>>>>>>> main
     _count?: PokemonCountOrderByAggregateInput
     _avg?: PokemonAvgOrderByAggregateInput
     _max?: PokemonMaxOrderByAggregateInput
@@ -11759,7 +11892,10 @@ export namespace Prisma {
     hp_skills?: StringNullableListFilter<"Pokemon">
     skills?: StringNullableListFilter<"Pokemon">
     movesperformed?: StringNullableListFilter<"Pokemon">
+<<<<<<< HEAD
     dictionary_id?: IntNullableWithAggregatesFilter<"Pokemon"> | number | null
+=======
+>>>>>>> main
   }
 
   export type PokemonBattleWhereInput = {
@@ -12095,6 +12231,7 @@ export namespace Prisma {
     battle_log?: JsonWithAggregatesFilter<"PokemonBattleHist">
   }
 
+<<<<<<< HEAD
   export type PokemonDictionaryWhereInput = {
     AND?: PokemonDictionaryWhereInput | PokemonDictionaryWhereInput[]
     OR?: PokemonDictionaryWhereInput[]
@@ -12147,6 +12284,8 @@ export namespace Prisma {
     pokemon_type2?: StringNullableWithAggregatesFilter<"PokemonDictionary"> | string | null
   }
 
+=======
+>>>>>>> main
   export type TestCreateInput = {
     title: string
   }
@@ -12194,7 +12333,10 @@ export namespace Prisma {
     PokemonBattle1?: PokemonBattleCreateNestedManyWithoutPokemon1Input
     PokemonBattle2?: PokemonBattleCreateNestedManyWithoutPokemon2Input
     WinnerPokemonBattle?: PokemonBattleCreateNestedManyWithoutWinnerPokemonInput
+<<<<<<< HEAD
     dictionary?: PokemonDictionaryCreateNestedOneWithoutPokemonInput
+=======
+>>>>>>> main
   }
 
   export type PokemonUncheckedCreateInput = {
@@ -12210,7 +12352,10 @@ export namespace Prisma {
     hp_skills?: PokemonCreatehp_skillsInput | string[]
     skills?: PokemonCreateskillsInput | string[]
     movesperformed?: PokemonCreatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: number | null
+=======
+>>>>>>> main
     PokemonBattle1?: PokemonBattleUncheckedCreateNestedManyWithoutPokemon1Input
     PokemonBattle2?: PokemonBattleUncheckedCreateNestedManyWithoutPokemon2Input
     WinnerPokemonBattle?: PokemonBattleUncheckedCreateNestedManyWithoutWinnerPokemonInput
@@ -12231,7 +12376,10 @@ export namespace Prisma {
     PokemonBattle1?: PokemonBattleUpdateManyWithoutPokemon1NestedInput
     PokemonBattle2?: PokemonBattleUpdateManyWithoutPokemon2NestedInput
     WinnerPokemonBattle?: PokemonBattleUpdateManyWithoutWinnerPokemonNestedInput
+<<<<<<< HEAD
     dictionary?: PokemonDictionaryUpdateOneWithoutPokemonNestedInput
+=======
+>>>>>>> main
   }
 
   export type PokemonUncheckedUpdateInput = {
@@ -12247,7 +12395,10 @@ export namespace Prisma {
     hp_skills?: PokemonUpdatehp_skillsInput | string[]
     skills?: PokemonUpdateskillsInput | string[]
     movesperformed?: PokemonUpdatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: NullableIntFieldUpdateOperationsInput | number | null
+=======
+>>>>>>> main
     PokemonBattle1?: PokemonBattleUncheckedUpdateManyWithoutPokemon1NestedInput
     PokemonBattle2?: PokemonBattleUncheckedUpdateManyWithoutPokemon2NestedInput
     WinnerPokemonBattle?: PokemonBattleUncheckedUpdateManyWithoutWinnerPokemonNestedInput
@@ -12266,7 +12417,10 @@ export namespace Prisma {
     hp_skills?: PokemonCreatehp_skillsInput | string[]
     skills?: PokemonCreateskillsInput | string[]
     movesperformed?: PokemonCreatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: number | null
+=======
+>>>>>>> main
   }
 
   export type PokemonUpdateManyMutationInput = {
@@ -12296,7 +12450,10 @@ export namespace Prisma {
     hp_skills?: PokemonUpdatehp_skillsInput | string[]
     skills?: PokemonUpdateskillsInput | string[]
     movesperformed?: PokemonUpdatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: NullableIntFieldUpdateOperationsInput | number | null
+=======
+>>>>>>> main
   }
 
   export type PokemonBattleCreateInput = {
@@ -12617,6 +12774,7 @@ export namespace Prisma {
     battle_log?: JsonNullValueInput | InputJsonValue
   }
 
+<<<<<<< HEAD
   export type PokemonDictionaryCreateInput = {
     id: number
     pokemon_name: string
@@ -12670,6 +12828,8 @@ export namespace Prisma {
     pokemon_type2?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+=======
+>>>>>>> main
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -12776,6 +12936,7 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
+<<<<<<< HEAD
   export type IntNullableFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -12787,17 +12948,22 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+=======
+>>>>>>> main
   export type PokemonBattleListRelationFilter = {
     every?: PokemonBattleWhereInput
     some?: PokemonBattleWhereInput
     none?: PokemonBattleWhereInput
   }
 
+<<<<<<< HEAD
   export type PokemonDictionaryNullableScalarRelationFilter = {
     is?: PokemonDictionaryWhereInput | null
     isNot?: PokemonDictionaryWhereInput | null
   }
 
+=======
+>>>>>>> main
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -12820,7 +12986,10 @@ export namespace Prisma {
     hp_skills?: SortOrder
     skills?: SortOrder
     movesperformed?: SortOrder
+<<<<<<< HEAD
     dictionary_id?: SortOrder
+=======
+>>>>>>> main
   }
 
   export type PokemonAvgOrderByAggregateInput = {
@@ -12830,7 +12999,10 @@ export namespace Prisma {
     max_hit_points?: SortOrder
     battles_won?: SortOrder
     battles_lost?: SortOrder
+<<<<<<< HEAD
     dictionary_id?: SortOrder
+=======
+>>>>>>> main
   }
 
   export type PokemonMaxOrderByAggregateInput = {
@@ -12843,7 +13015,10 @@ export namespace Prisma {
     battles_won?: SortOrder
     battles_lost?: SortOrder
     image_url?: SortOrder
+<<<<<<< HEAD
     dictionary_id?: SortOrder
+=======
+>>>>>>> main
   }
 
   export type PokemonMinOrderByAggregateInput = {
@@ -12856,7 +13031,10 @@ export namespace Prisma {
     battles_won?: SortOrder
     battles_lost?: SortOrder
     image_url?: SortOrder
+<<<<<<< HEAD
     dictionary_id?: SortOrder
+=======
+>>>>>>> main
   }
 
   export type PokemonSumOrderByAggregateInput = {
@@ -12866,7 +13044,10 @@ export namespace Prisma {
     max_hit_points?: SortOrder
     battles_won?: SortOrder
     battles_lost?: SortOrder
+<<<<<<< HEAD
     dictionary_id?: SortOrder
+=======
+>>>>>>> main
   }
 
   export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -12887,6 +13068,7 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
+<<<<<<< HEAD
   export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -12903,6 +13085,8 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
+=======
+>>>>>>> main
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -12913,6 +13097,20 @@ export namespace Prisma {
     gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
+<<<<<<< HEAD
+=======
+
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+>>>>>>> main
   export type JsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -13002,6 +13200,25 @@ export namespace Prisma {
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
+<<<<<<< HEAD
+=======
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+>>>>>>> main
   export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
@@ -13244,6 +13461,7 @@ export namespace Prisma {
     _max?: NestedJsonFilter<$PrismaModel>
   }
 
+<<<<<<< HEAD
   export type PokemonListRelationFilter = {
     every?: PokemonWhereInput
     some?: PokemonWhereInput
@@ -13283,6 +13501,8 @@ export namespace Prisma {
     id?: SortOrder
   }
 
+=======
+>>>>>>> main
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -13328,12 +13548,15 @@ export namespace Prisma {
     connect?: PokemonBattleWhereUniqueInput | PokemonBattleWhereUniqueInput[]
   }
 
+<<<<<<< HEAD
   export type PokemonDictionaryCreateNestedOneWithoutPokemonInput = {
     create?: XOR<PokemonDictionaryCreateWithoutPokemonInput, PokemonDictionaryUncheckedCreateWithoutPokemonInput>
     connectOrCreate?: PokemonDictionaryCreateOrConnectWithoutPokemonInput
     connect?: PokemonDictionaryWhereUniqueInput
   }
 
+=======
+>>>>>>> main
   export type PokemonBattleUncheckedCreateNestedManyWithoutPokemon1Input = {
     create?: XOR<PokemonBattleCreateWithoutPokemon1Input, PokemonBattleUncheckedCreateWithoutPokemon1Input> | PokemonBattleCreateWithoutPokemon1Input[] | PokemonBattleUncheckedCreateWithoutPokemon1Input[]
     connectOrCreate?: PokemonBattleCreateOrConnectWithoutPokemon1Input | PokemonBattleCreateOrConnectWithoutPokemon1Input[]
@@ -13416,6 +13639,7 @@ export namespace Prisma {
     deleteMany?: PokemonBattleScalarWhereInput | PokemonBattleScalarWhereInput[]
   }
 
+<<<<<<< HEAD
   export type PokemonDictionaryUpdateOneWithoutPokemonNestedInput = {
     create?: XOR<PokemonDictionaryCreateWithoutPokemonInput, PokemonDictionaryUncheckedCreateWithoutPokemonInput>
     connectOrCreate?: PokemonDictionaryCreateOrConnectWithoutPokemonInput
@@ -13434,6 +13658,8 @@ export namespace Prisma {
     divide?: number
   }
 
+=======
+>>>>>>> main
   export type PokemonBattleUncheckedUpdateManyWithoutPokemon1NestedInput = {
     create?: XOR<PokemonBattleCreateWithoutPokemon1Input, PokemonBattleUncheckedCreateWithoutPokemon1Input> | PokemonBattleCreateWithoutPokemon1Input[] | PokemonBattleUncheckedCreateWithoutPokemon1Input[]
     connectOrCreate?: PokemonBattleCreateOrConnectWithoutPokemon1Input | PokemonBattleCreateOrConnectWithoutPokemon1Input[]
@@ -13524,6 +13750,7 @@ export namespace Prisma {
     update?: XOR<XOR<PokemonUpdateToOneWithWhereWithoutWinnerPokemonBattleInput, PokemonUpdateWithoutWinnerPokemonBattleInput>, PokemonUncheckedUpdateWithoutWinnerPokemonBattleInput>
   }
 
+<<<<<<< HEAD
   export type PokemonCreateNestedManyWithoutDictionaryInput = {
     create?: XOR<PokemonCreateWithoutDictionaryInput, PokemonUncheckedCreateWithoutDictionaryInput> | PokemonCreateWithoutDictionaryInput[] | PokemonUncheckedCreateWithoutDictionaryInput[]
     connectOrCreate?: PokemonCreateOrConnectWithoutDictionaryInput | PokemonCreateOrConnectWithoutDictionaryInput[]
@@ -13564,6 +13791,14 @@ export namespace Prisma {
     update?: PokemonUpdateWithWhereUniqueWithoutDictionaryInput | PokemonUpdateWithWhereUniqueWithoutDictionaryInput[]
     updateMany?: PokemonUpdateManyWithWhereWithoutDictionaryInput | PokemonUpdateManyWithWhereWithoutDictionaryInput[]
     deleteMany?: PokemonScalarWhereInput | PokemonScalarWhereInput[]
+=======
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+>>>>>>> main
   }
 
   export type NestedIntFilter<$PrismaModel = never> = {
@@ -13649,6 +13884,7 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
+<<<<<<< HEAD
   export type NestedIntNullableFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -13660,6 +13896,8 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+=======
+>>>>>>> main
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -13677,7 +13915,9 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
-  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+<<<<<<< HEAD
+=======
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
     notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -13685,23 +13925,7 @@ export namespace Prisma {
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
     gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
-  export type NestedFloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
   export type NestedDateTimeFilter<$PrismaModel = never> = {
@@ -13728,6 +13952,62 @@ export namespace Prisma {
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
+
+>>>>>>> main
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+<<<<<<< HEAD
+
+  export type NestedDateTimeFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeFilter<$PrismaModel> | Date | string
+  }
+
+  export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeWithAggregatesFilter<$PrismaModel> | Date | string
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedDateTimeFilter<$PrismaModel>
+    _max?: NestedDateTimeFilter<$PrismaModel>
+  }
+=======
+>>>>>>> main
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -13856,6 +14136,7 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+<<<<<<< HEAD
   export type PokemonDictionaryCreateWithoutPokemonInput = {
     id: number
     pokemon_name: string
@@ -13875,6 +14156,8 @@ export namespace Prisma {
     create: XOR<PokemonDictionaryCreateWithoutPokemonInput, PokemonDictionaryUncheckedCreateWithoutPokemonInput>
   }
 
+=======
+>>>>>>> main
   export type PokemonBattleUpsertWithWhereUniqueWithoutPokemon1Input = {
     where: PokemonBattleWhereUniqueInput
     update: XOR<PokemonBattleUpdateWithoutPokemon1Input, PokemonBattleUncheckedUpdateWithoutPokemon1Input>
@@ -13936,6 +14219,7 @@ export namespace Prisma {
     data: XOR<PokemonBattleUpdateManyMutationInput, PokemonBattleUncheckedUpdateManyWithoutWinnerPokemonInput>
   }
 
+<<<<<<< HEAD
   export type PokemonDictionaryUpsertWithoutPokemonInput = {
     update: XOR<PokemonDictionaryUpdateWithoutPokemonInput, PokemonDictionaryUncheckedUpdateWithoutPokemonInput>
     create: XOR<PokemonDictionaryCreateWithoutPokemonInput, PokemonDictionaryUncheckedCreateWithoutPokemonInput>
@@ -13961,6 +14245,8 @@ export namespace Prisma {
     pokemon_type2?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+=======
+>>>>>>> main
   export type PokemonCreateWithoutPokemonBattle1Input = {
     pokemon_name: string
     pokemon_type: string
@@ -13975,7 +14261,10 @@ export namespace Prisma {
     movesperformed?: PokemonCreatemovesperformedInput | string[]
     PokemonBattle2?: PokemonBattleCreateNestedManyWithoutPokemon2Input
     WinnerPokemonBattle?: PokemonBattleCreateNestedManyWithoutWinnerPokemonInput
+<<<<<<< HEAD
     dictionary?: PokemonDictionaryCreateNestedOneWithoutPokemonInput
+=======
+>>>>>>> main
   }
 
   export type PokemonUncheckedCreateWithoutPokemonBattle1Input = {
@@ -13991,7 +14280,10 @@ export namespace Prisma {
     hp_skills?: PokemonCreatehp_skillsInput | string[]
     skills?: PokemonCreateskillsInput | string[]
     movesperformed?: PokemonCreatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: number | null
+=======
+>>>>>>> main
     PokemonBattle2?: PokemonBattleUncheckedCreateNestedManyWithoutPokemon2Input
     WinnerPokemonBattle?: PokemonBattleUncheckedCreateNestedManyWithoutWinnerPokemonInput
   }
@@ -14015,7 +14307,10 @@ export namespace Prisma {
     movesperformed?: PokemonCreatemovesperformedInput | string[]
     PokemonBattle1?: PokemonBattleCreateNestedManyWithoutPokemon1Input
     WinnerPokemonBattle?: PokemonBattleCreateNestedManyWithoutWinnerPokemonInput
+<<<<<<< HEAD
     dictionary?: PokemonDictionaryCreateNestedOneWithoutPokemonInput
+=======
+>>>>>>> main
   }
 
   export type PokemonUncheckedCreateWithoutPokemonBattle2Input = {
@@ -14031,7 +14326,10 @@ export namespace Prisma {
     hp_skills?: PokemonCreatehp_skillsInput | string[]
     skills?: PokemonCreateskillsInput | string[]
     movesperformed?: PokemonCreatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: number | null
+=======
+>>>>>>> main
     PokemonBattle1?: PokemonBattleUncheckedCreateNestedManyWithoutPokemon1Input
     WinnerPokemonBattle?: PokemonBattleUncheckedCreateNestedManyWithoutWinnerPokemonInput
   }
@@ -14055,7 +14353,10 @@ export namespace Prisma {
     movesperformed?: PokemonCreatemovesperformedInput | string[]
     PokemonBattle1?: PokemonBattleCreateNestedManyWithoutPokemon1Input
     PokemonBattle2?: PokemonBattleCreateNestedManyWithoutPokemon2Input
+<<<<<<< HEAD
     dictionary?: PokemonDictionaryCreateNestedOneWithoutPokemonInput
+=======
+>>>>>>> main
   }
 
   export type PokemonUncheckedCreateWithoutWinnerPokemonBattleInput = {
@@ -14071,7 +14372,10 @@ export namespace Prisma {
     hp_skills?: PokemonCreatehp_skillsInput | string[]
     skills?: PokemonCreateskillsInput | string[]
     movesperformed?: PokemonCreatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: number | null
+=======
+>>>>>>> main
     PokemonBattle1?: PokemonBattleUncheckedCreateNestedManyWithoutPokemon1Input
     PokemonBattle2?: PokemonBattleUncheckedCreateNestedManyWithoutPokemon2Input
   }
@@ -14106,7 +14410,10 @@ export namespace Prisma {
     movesperformed?: PokemonUpdatemovesperformedInput | string[]
     PokemonBattle2?: PokemonBattleUpdateManyWithoutPokemon2NestedInput
     WinnerPokemonBattle?: PokemonBattleUpdateManyWithoutWinnerPokemonNestedInput
+<<<<<<< HEAD
     dictionary?: PokemonDictionaryUpdateOneWithoutPokemonNestedInput
+=======
+>>>>>>> main
   }
 
   export type PokemonUncheckedUpdateWithoutPokemonBattle1Input = {
@@ -14122,7 +14429,10 @@ export namespace Prisma {
     hp_skills?: PokemonUpdatehp_skillsInput | string[]
     skills?: PokemonUpdateskillsInput | string[]
     movesperformed?: PokemonUpdatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: NullableIntFieldUpdateOperationsInput | number | null
+=======
+>>>>>>> main
     PokemonBattle2?: PokemonBattleUncheckedUpdateManyWithoutPokemon2NestedInput
     WinnerPokemonBattle?: PokemonBattleUncheckedUpdateManyWithoutWinnerPokemonNestedInput
   }
@@ -14152,7 +14462,10 @@ export namespace Prisma {
     movesperformed?: PokemonUpdatemovesperformedInput | string[]
     PokemonBattle1?: PokemonBattleUpdateManyWithoutPokemon1NestedInput
     WinnerPokemonBattle?: PokemonBattleUpdateManyWithoutWinnerPokemonNestedInput
+<<<<<<< HEAD
     dictionary?: PokemonDictionaryUpdateOneWithoutPokemonNestedInput
+=======
+>>>>>>> main
   }
 
   export type PokemonUncheckedUpdateWithoutPokemonBattle2Input = {
@@ -14168,7 +14481,10 @@ export namespace Prisma {
     hp_skills?: PokemonUpdatehp_skillsInput | string[]
     skills?: PokemonUpdateskillsInput | string[]
     movesperformed?: PokemonUpdatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: NullableIntFieldUpdateOperationsInput | number | null
+=======
+>>>>>>> main
     PokemonBattle1?: PokemonBattleUncheckedUpdateManyWithoutPokemon1NestedInput
     WinnerPokemonBattle?: PokemonBattleUncheckedUpdateManyWithoutWinnerPokemonNestedInput
   }
@@ -14198,7 +14514,10 @@ export namespace Prisma {
     movesperformed?: PokemonUpdatemovesperformedInput | string[]
     PokemonBattle1?: PokemonBattleUpdateManyWithoutPokemon1NestedInput
     PokemonBattle2?: PokemonBattleUpdateManyWithoutPokemon2NestedInput
+<<<<<<< HEAD
     dictionary?: PokemonDictionaryUpdateOneWithoutPokemonNestedInput
+=======
+>>>>>>> main
   }
 
   export type PokemonUncheckedUpdateWithoutWinnerPokemonBattleInput = {
@@ -14214,11 +14533,15 @@ export namespace Prisma {
     hp_skills?: PokemonUpdatehp_skillsInput | string[]
     skills?: PokemonUpdateskillsInput | string[]
     movesperformed?: PokemonUpdatemovesperformedInput | string[]
+<<<<<<< HEAD
     dictionary_id?: NullableIntFieldUpdateOperationsInput | number | null
+=======
+>>>>>>> main
     PokemonBattle1?: PokemonBattleUncheckedUpdateManyWithoutPokemon1NestedInput
     PokemonBattle2?: PokemonBattleUncheckedUpdateManyWithoutPokemon2NestedInput
   }
 
+<<<<<<< HEAD
   export type PokemonCreateWithoutDictionaryInput = {
     pokemon_name: string
     pokemon_type: string
@@ -14299,6 +14622,8 @@ export namespace Prisma {
     dictionary_id?: IntNullableFilter<"Pokemon"> | number | null
   }
 
+=======
+>>>>>>> main
   export type PokemonBattleCreateManyPokemon1Input = {
     battle_id?: number
     pokemon_2_id: number
@@ -14404,6 +14729,7 @@ export namespace Prisma {
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
+<<<<<<< HEAD
   export type PokemonCreateManyDictionaryInput = {
     pokemon_id?: number
     pokemon_name: string
@@ -14469,6 +14795,8 @@ export namespace Prisma {
     movesperformed?: PokemonUpdatemovesperformedInput | string[]
   }
 
+=======
+>>>>>>> main
 
 
   /**

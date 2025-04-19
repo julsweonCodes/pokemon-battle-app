@@ -134,8 +134,12 @@ exports.Prisma.PokemonScalarFieldEnum = {
   image_url: 'image_url',
   hp_skills: 'hp_skills',
   skills: 'skills',
+<<<<<<< HEAD
   movesperformed: 'movesperformed',
   dictionary_id: 'dictionary_id'
+=======
+  movesperformed: 'movesperformed'
+>>>>>>> main
 };
 
 exports.Prisma.PokemonBattleScalarFieldEnum = {
@@ -186,6 +190,7 @@ exports.Prisma.PokemonBattleHistScalarFieldEnum = {
   battle_log: 'battle_log'
 };
 
+<<<<<<< HEAD
 exports.Prisma.PokemonDictionaryScalarFieldEnum = {
   id: 'id',
   pokemon_name: 'pokemon_name',
@@ -193,6 +198,8 @@ exports.Prisma.PokemonDictionaryScalarFieldEnum = {
   pokemon_type2: 'pokemon_type2'
 };
 
+=======
+>>>>>>> main
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -232,8 +239,12 @@ exports.Prisma.ModelName = {
   PokemonSkill: 'PokemonSkill',
   PokemonType: 'PokemonType',
   PokemonHPSkill: 'PokemonHPSkill',
+<<<<<<< HEAD
   PokemonBattleHist: 'PokemonBattleHist',
   PokemonDictionary: 'PokemonDictionary'
+=======
+  PokemonBattleHist: 'PokemonBattleHist'
+>>>>>>> main
 };
 
 /**
