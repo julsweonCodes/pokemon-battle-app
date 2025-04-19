@@ -30,6 +30,13 @@ model Pokemon {
   PokemonBattle1      PokemonBattle[] @relation("Pokemon1") // Relationship to battles as Pokemon 1
   PokemonBattle2      PokemonBattle[] @relation("Pokemon2") // Relationship to battles as Pokemon 2
   WinnerPokemonBattle PokemonBattle[] @relation("Winner") // Relationship to battles as winner
+<<<<<<< HEAD
+
+  dictionary_id Int?
+  dictionary    PokemonDictionary? @relation(fields: [dictionary_id], references: [id])
+
+=======
+>>>>>>> main
   /**
    * @@check(pokemon_name.length >= 3)                      // Name must be at least 3 characters
    * @@check(level >= 1 && level <= 100)                   // Level between 1 and 100
@@ -94,3 +101,15 @@ model PokemonBattleHist {
   battle_duration   String
   battle_log        Json
 }
+<<<<<<< HEAD
+
+model PokemonDictionary {
+  id            Int     @id
+  pokemon_name  String
+  pokemon_type1 String?
+  pokemon_type2 String?
+
+  Pokemon Pokemon[]
+}
+=======
+>>>>>>> main

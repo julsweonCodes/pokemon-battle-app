@@ -8,15 +8,18 @@ export async function GET() {
     return Response.json({ pokemons })
 }
 
+
+
 export async function POST(req: Request) {
     const body = await req.json();
-    const { name, type, level } = body;
+    const { name, pokemonDict, level, type } = body;
 
     const newPokemon = await prisma.pokemon.create({
         data: {
             pokemon_name: name,
-            pokemon_type: type,
-            level : parseInt(level)
+            level: Number(level),
+            dictionary_id: Number(pokemonDict),
+            pokemon_type: type
         },
     });
 

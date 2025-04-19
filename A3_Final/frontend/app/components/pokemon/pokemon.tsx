@@ -1,6 +1,8 @@
 'use client';
 import { Card, Image, Stack, Tooltip } from '@mantine/core';
 import { useRouter } from 'next/navigation';
+import { FullPokemon } from '@/app/battle/page';
+
 export default function Pokemon({
   name,
   number,
@@ -18,7 +20,7 @@ export default function Pokemon({
       <Card withBorder p="lg">
         <Stack align="center">
           <Card.Section>
-            <Image src={pokemonImageURL} w="100px" h="auto" />
+            <Image src={pokemonImageURL} w="100px" h="auto" alt={`Image of ${name}`} />
           </Card.Section>
           <Card.Section>{name}</Card.Section>
         </Stack>
@@ -47,10 +49,12 @@ export function pokemonFactory({
   number: string;
 }) {
   const imageLink = getImageLink(number);
-  const constructedPokemon: PokemonType = {
+  const constructedPokemon: FullPokemon = {
     name: name,
-    number: number,
     imageLink: imageLink,
+    hp: 100, // Default HP value
+    attackSkills: [{ name: 'Tackle', damage: 10 }], // Default attack skills with damage
+    defenseSkills: [{ name: 'Shield', damage: 5 }], // Default defense skills with damage
   };
   return constructedPokemon;
 }

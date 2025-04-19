@@ -30,13 +30,19 @@ model Pokemon {
   PokemonBattle1   PokemonBattle[] @relation("Pokemon1") // Relationship to battles as Pokemon 1
   PokemonBattle2   PokemonBattle[] @relation("Pokemon2") // Relationship to battles as Pokemon 2
   WinnerPokemonBattle PokemonBattle[] @relation("Winner") // Relationship to battles as winner
-/*
+
+  dictionary_id    Int?
+  dictionary       PokemonDictionary? @relation(fields: [dictionary_id], references: [id])
+
+
+  /*
   @@check(pokemon_name.length >= 3)                      // Name must be at least 3 characters
   @@check(level >= 1 && level <= 100)                   // Level between 1 and 100
   @@check(hit_points >= 1 && hit_points <= 255)         // Hit points between 1 and 255
   @@check(max_hit_points >= 1 && max_hit_points <= 255) // Max hit points between 1 and 255
   @@check(battles_won >= 0)                             // Battles won cannot be negative
   @@check(battles_lost >= 0)                            // Battles lost cannot be negative*/
+
 }
 
 model PokemonBattle {
@@ -77,7 +83,7 @@ model PokemonType {
 
 model PokemonHPSkill {
   skill_id        Int      @id @default(autoincrement()) // Primary key
-  skill_name      String   @db.VarChar(100) @unique      // Skill name
+  skill_name      String   @db.VarChar(100) @unique       // Skill name
   description     String   @db.VarChar(255)              // Skill description
 
   //@@check(skill_name in ["STURDY", "REGENERATOR", "OVERGROW", "BLAZE", "TORRENT", "SOLAR_POWER", "SPEED_BOOST", "WONDER_GUARD"])
@@ -92,4 +98,13 @@ model PokemonBattleHist {
   winner_pokemon_id Int                    
   battle_duration   String                
   battle_log        Json                  
+}
+
+model PokemonDictionary {
+  id             Int    @id
+  pokemon_name   String
+  pokemon_type1  String?
+  pokemon_type2  String?
+
+  Pokemon Pokemon[]
 }
