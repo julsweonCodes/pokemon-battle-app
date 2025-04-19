@@ -10,7 +10,7 @@ export async function GET(req: Request) {
 
     const thisPokemon = await prisma.pokemon.findUnique({
         where: {
-            pokemon_id: pokemonID,
+            id: pokemonID,
         },
     });
     if (!thisPokemon) {
