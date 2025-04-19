@@ -122,9 +122,81 @@ exports.Prisma.TestScalarFieldEnum = {
   title: 'title'
 };
 
+exports.Prisma.PokemonScalarFieldEnum = {
+  pokemon_id: 'pokemon_id',
+  pokemon_name: 'pokemon_name',
+  pokemon_type: 'pokemon_type',
+  level: 'level',
+  hit_points: 'hit_points',
+  max_hit_points: 'max_hit_points',
+  battles_won: 'battles_won',
+  battles_lost: 'battles_lost',
+  image_url: 'image_url',
+  hp_skills: 'hp_skills',
+  skills: 'skills',
+  movesperformed: 'movesperformed'
+};
+
+exports.Prisma.PokemonBattleScalarFieldEnum = {
+  battle_id: 'battle_id',
+  pokemon_1_id: 'pokemon_1_id',
+  pokemon_2_id: 'pokemon_2_id',
+  battle_date: 'battle_date',
+  winner_pokemon_id: 'winner_pokemon_id',
+  battle_duration: 'battle_duration',
+  battle_log: 'battle_log'
+};
+
+exports.Prisma.ArchivedBattlesScalarFieldEnum = {
+  battle_id: 'battle_id',
+  pokemon_1_id: 'pokemon_1_id',
+  pokemon_2_id: 'pokemon_2_id',
+  battle_date: 'battle_date',
+  archive_date: 'archive_date'
+};
+
+exports.Prisma.PokemonSkillScalarFieldEnum = {
+  pokemon_skill_id: 'pokemon_skill_id',
+  skilltype: 'skilltype',
+  skilltype_name: 'skilltype_name',
+  damage: 'damage'
+};
+
+exports.Prisma.PokemonTypeScalarFieldEnum = {
+  pokemon_type_id: 'pokemon_type_id',
+  pokemontype: 'pokemontype',
+  pokemontype_descr: 'pokemontype_descr'
+};
+
+exports.Prisma.PokemonHPSkillScalarFieldEnum = {
+  skill_id: 'skill_id',
+  skill_name: 'skill_name',
+  description: 'description'
+};
+
+exports.Prisma.PokemonBattleHistScalarFieldEnum = {
+  battlehist_id: 'battlehist_id',
+  battle_id: 'battle_id',
+  pokemon_1_id: 'pokemon_1_id',
+  pokemon_2_id: 'pokemon_2_id',
+  battle_date: 'battle_date',
+  winner_pokemon_id: 'winner_pokemon_id',
+  battle_duration: 'battle_duration',
+  battle_log: 'battle_log'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -132,9 +204,27 @@ exports.Prisma.QueryMode = {
   insensitive: 'insensitive'
 };
 
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+
 
 exports.Prisma.ModelName = {
-  Test: 'Test'
+  Test: 'Test',
+  Pokemon: 'Pokemon',
+  PokemonBattle: 'PokemonBattle',
+  ArchivedBattles: 'ArchivedBattles',
+  PokemonSkill: 'PokemonSkill',
+  PokemonType: 'PokemonType',
+  PokemonHPSkill: 'PokemonHPSkill',
+  PokemonBattleHist: 'PokemonBattleHist'
 };
 
 /**
