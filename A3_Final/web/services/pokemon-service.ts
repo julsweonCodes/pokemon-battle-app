@@ -1,4 +1,4 @@
-import { db, Pokemon } from '../../cache';
+import { db, Pokemon } from './cache';
 
 export class PokemonService {
   static async createPokemon(pokemon: Omit<Pokemon, 'id' | 'createdAt' | 'updatedAt'>) {
