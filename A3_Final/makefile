@@ -1,6 +1,6 @@
 .PHONY: compilePrisma
 compilePrisma:
-	cd frontend && npm run compilePrisma
+	cd web && npm run compilePrisma
 
 .PHONY: runApp
 runApp:

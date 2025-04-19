@@ -1,110 +1,109 @@
 generator client {
-  provider = "prisma-client-js"
-  output   = "../../frontend/prisma/generated"
-  binaryTargets = ["linux-musl-openssl-3.0.x","windows","linux-musl-arm64-openssl-3.0.x","darwin-arm64"]
+  provider= "prisma-client-js"
+  output= "../../web/prisma/generated"
+  binaryTargets= ["linux-musl-openssl-3.0.x","windows","linux-musl-arm64-openssl-3.0.x","darwin-arm64"]
 }
-
+ 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
 
-model Test {
-  id        Int     @id @default(autoincrement())
-  title     String
-}
+  provider= "postgresql"
 
+  url= env("DATABASE_URL")
+
+}
+ 
 model Pokemon {
-  pokemon_id       Int      @id @default(autoincrement()) // Primary key
+
+  id       Int      @id @default(autoincrement()) // Primary key
+
   pokemon_name     String   @db.VarChar(100)             // Name of the Pokémon
+
   pokemon_type     String   @db.VarChar(50)              // Pokémon type (required)
+
   level            Int      @default(1)                  // Level (1-100)
+
   hit_points       Int      @default(100)                // Current hit points
+
   max_hit_points   Int      @default(100)                // Maximum hit points
+
   battles_won      Int      @default(0)                  // Number of battles won
+
   battles_lost     Int      @default(0)                  // Number of battles lost
+
   image_url        String?  @db.VarChar(255)             // URL to Pokémon image
-  hp_skills        String[] @default([])                 // Array of HP-related skills
+
   skills           String[] @default([])                 // Array of general skills
-  movesperformed   String[] @default([])                 // Array of moves performed
-  PokemonBattle1   PokemonBattle[] @relation("Pokemon1") // Relationship to battles as Pokemon 1
-  PokemonBattle2   PokemonBattle[] @relation("Pokemon2") // Relationship to battles as Pokemon 2
-  WinnerPokemonBattle PokemonBattle[] @relation("Winner") // Relationship to battles as winner
-
-  dictionary_id    Int?
-  dictionary       PokemonDictionary? @relation(fields: [dictionary_id], references: [id])
-
-
-  /*
-  @@check(pokemon_name.length >= 3)                      // Name must be at least 3 characters
-  @@check(level >= 1 && level <= 100)                   // Level between 1 and 100
-  @@check(hit_points >= 1 && hit_points <= 255)         // Hit points between 1 and 255
-  @@check(max_hit_points >= 1 && max_hit_points <= 255) // Max hit points between 1 and 255
-  @@check(battles_won >= 0)                             // Battles won cannot be negative
-  @@check(battles_lost >= 0)                            // Battles lost cannot be negative*/
 
 }
-
+ 
 model PokemonBattle {
-  battle_id          Int      @id @default(autoincrement()) // Primary key
-  pokemon_1_id       Int                                       // Foreign key for Pokémon 1
-  pokemon_2_id       Int                                       // Foreign key for Pokémon 2
+
+  id          Int      @id @default(autoincrement())   // Primary key
+
+  pokemon_1_id       Int                                      // Foreign key for Pokémon 1
+
+  pokemon_2_id       Int                                      // Foreign key for Pokémon 2
+
   battle_date        DateTime @default(now())                 // Timestamp for the battle date
+
   winner_pokemon_id  Int?                                     // Foreign key for the winner
+
   battle_duration    String?                                  // Duration of the battle (INTERVAL is treated as String)
+
   battle_log         Json?                                    // Battle log in JSON format
-  Pokemon1           Pokemon  @relation("Pokemon1", fields: [pokemon_1_id], references: [pokemon_id])
-  Pokemon2           Pokemon  @relation("Pokemon2", fields: [pokemon_2_id], references: [pokemon_id])
-  WinnerPokemon      Pokemon? @relation("Winner", fields: [winner_pokemon_id], references: [pokemon_id])
+
+}
+ 
+model PokemonTournament {
+
+  id          Int      @id @default(autoincrement())   // Primary key
+
+  name String
+
 }
 
 model ArchivedBattles {
-  battle_id      Int      @id                                // Primary key
-  pokemon_1_id   Int?                                        // Foreign key for Pokémon 1
-  pokemon_2_id   Int?                                        // Foreign key for Pokémon 2
-  battle_date    DateTime                                   // Timestamp for the battle date
-  archive_date   DateTime @default(now())                  // Timestamp for archiving
-}
 
+  id Int @id @default(autoincrement()) // Primary key
+
+  battle_history_id      Int  // Foreign key to battle history                                 
+
+  archive_date   DateTime @default(now())   // Timestamp for archiving
+
+}
+ 
 model PokemonSkill {
-  pokemon_skill_id Int      @id @default(autoincrement()) // Primary key
-  skilltype        String   @db.VarChar(100)             // Skill type Attack or Defend
-  skilltype_name   String   @db.VarChar(200)             // Skill type name
-  damage           Int                                   // Damage value
+
+  id Int      @id @default(autoincrement()) // Primary key
+
+  is_attack   Boolean // Skill type Attack or Defend
+
+  name        String  @db.VarChar(200) // Skill type name
+
+  pokemon_type String @db.VarChar(200) // Pokemon Skill Type (ELECTRIC, FIRE, WATER, GHOST etc.)
+
+  damage      Int // Damage value
+
 }
+ 
+model PokemonBattleHistory {
 
-model PokemonType {
-  pokemon_type_id Int      @id @default(autoincrement()) // Primary key
-  pokemontype     String   @db.VarChar(100) @unique      // Pokemon type
-  pokemontype_descr String @db.VarChar(200)             // Pokemon type Description
+  id     Int @id @default(autoincrement())             
 
-  //@@check(pokemontype in ["NORMAL", "FIRE", "WATER", "GRASS", "ROCK", "FIGHTING", "PSYCHIC", "GHOST", "BUG", "POISON", "FLYING", "ELECTRIC", "GROUND", "ICE", "DRAGON", "DARK", "STEEL", "FAIRY", "STELLAR"])
-}
+  battle_id         Int                
 
-model PokemonHPSkill {
-  skill_id        Int      @id @default(autoincrement()) // Primary key
-  skill_name      String   @db.VarChar(100) @unique       // Skill name
-  description     String   @db.VarChar(255)              // Skill description
-
-  //@@check(skill_name in ["STURDY", "REGENERATOR", "OVERGROW", "BLAZE", "TORRENT", "SOLAR_POWER", "SPEED_BOOST", "WONDER_GUARD"])
-}
-
-model PokemonBattleHist {
-  battlehist_id         Int @id @default(autoincrement()) // Primary key for the Archived History Battle table             
-  battle_id         Int                     
   pokemon_1_id      Int                     
+
   pokemon_2_id      Int                     
+
   battle_date       DateTime
+
   winner_pokemon_id Int                    
+
   battle_duration   String                
+
   battle_log        Json                  
-}
 
-model PokemonDictionary {
-  id             Int    @id
-  pokemon_name   String
-  pokemon_type1  String?
-  pokemon_type2  String?
-
-  Pokemon Pokemon[]
 }
+ 
+ 
