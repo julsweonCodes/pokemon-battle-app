@@ -1,18 +1,14 @@
 generator client {
-
-  provider = "prisma-client-js"
-
-  output   = "../../web/prisma/generated"
-
-  binaryTargets = ["linux-musl-openssl-3.0.x","windows","linux-musl-arm64-openssl-3.0.x","darwin-arm64"]
-
+  provider= "prisma-client-js"
+  output= "../../web/prisma/generated"
+  binaryTargets= ["linux-musl-openssl-3.0.x","windows","linux-musl-arm64-openssl-3.0.x","darwin-arm64"]
 }
  
 datasource db {
 
-  provider = "postgresql"
+  provider= "postgresql"
 
-  url      = env("DATABASE_URL")
+  url= env("DATABASE_URL")
 
 }
  

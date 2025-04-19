@@ -1,0 +1,93 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../../web/prisma/generated"
+  binaryTargets = ["linux-musl-openssl-3.0.x", "windows", "linux-musl-arm64-openssl-3.0.x", "darwin-arm64"]
+}
+
+datasource db {
+  provider = "postgresql"
+
+  url = env("DATABASE_URL")
+}
+
+model Pokemon {
+  id Int @id @default(autoincrement()) // Primary key
+
+  pokemon_name String @db.VarChar(100) // Name of the Pokémon
+
+  pokemon_type String @db.VarChar(50) // Pokémon type (required)
+
+  level Int @default(1) // Level (1-100)
+
+  hit_points Int @default(100) // Current hit points
+
+  max_hit_points Int @default(100) // Maximum hit points
+
+  battles_won Int @default(0) // Number of battles won
+
+  battles_lost Int @default(0) // Number of battles lost
+
+  image_url String? @db.VarChar(255) // URL to Pokémon image
+
+  skills String[] @default([]) // Array of general skills
+}
+
+model PokemonBattle {
+  id Int @id @default(autoincrement()) // Primary key
+
+  pokemon_1_id Int // Foreign key for Pokémon 1
+
+  pokemon_2_id Int // Foreign key for Pokémon 2
+
+  battle_date DateTime @default(now()) // Timestamp for the battle date
+
+  winner_pokemon_id Int? // Foreign key for the winner
+
+  battle_duration String? // Duration of the battle (INTERVAL is treated as String)
+
+  battle_log Json? // Battle log in JSON format
+}
+
+model PokemonTournament {
+  id Int @id @default(autoincrement()) // Primary key
+
+  name String
+}
+
+model ArchivedBattles {
+  id Int @id @default(autoincrement()) // Primary key
+
+  battle_history_id Int // Foreign key to battle history                                 
+
+  archive_date DateTime @default(now()) // Timestamp for archiving
+}
+
+model PokemonSkill {
+  id Int @id @default(autoincrement()) // Primary key
+
+  is_attack Boolean // Skill type Attack or Defend
+
+  name String @db.VarChar(200) // Skill type name
+
+  pokemon_type String @db.VarChar(200) // Pokemon Skill Type (ELECTRIC, FIRE, WATER, GHOST etc.)
+
+  damage Int // Damage value
+}
+
+model PokemonBattleHistory {
+  id Int @id @default(autoincrement())
+
+  battle_id Int
+
+  pokemon_1_id Int
+
+  pokemon_2_id Int
+
+  battle_date DateTime
+
+  winner_pokemon_id Int
+
+  battle_duration String
+
+  battle_log Json
+}

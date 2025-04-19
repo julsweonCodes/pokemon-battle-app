@@ -117,13 +117,8 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
   Serializable: 'Serializable'
 });
 
-exports.Prisma.TestScalarFieldEnum = {
-  id: 'id',
-  title: 'title'
-};
-
 exports.Prisma.PokemonScalarFieldEnum = {
-  pokemon_id: 'pokemon_id',
+  id: 'id',
   pokemon_name: 'pokemon_name',
   pokemon_type: 'pokemon_type',
   level: 'level',
@@ -132,18 +127,11 @@ exports.Prisma.PokemonScalarFieldEnum = {
   battles_won: 'battles_won',
   battles_lost: 'battles_lost',
   image_url: 'image_url',
-  hp_skills: 'hp_skills',
-  skills: 'skills',
-<<<<<<< HEAD
-  movesperformed: 'movesperformed',
-  dictionary_id: 'dictionary_id'
-=======
-  movesperformed: 'movesperformed'
->>>>>>> main
+  skills: 'skills'
 };
 
 exports.Prisma.PokemonBattleScalarFieldEnum = {
-  battle_id: 'battle_id',
+  id: 'id',
   pokemon_1_id: 'pokemon_1_id',
   pokemon_2_id: 'pokemon_2_id',
   battle_date: 'battle_date',
@@ -152,35 +140,27 @@ exports.Prisma.PokemonBattleScalarFieldEnum = {
   battle_log: 'battle_log'
 };
 
+exports.Prisma.PokemonTournamentScalarFieldEnum = {
+  id: 'id',
+  name: 'name'
+};
+
 exports.Prisma.ArchivedBattlesScalarFieldEnum = {
-  battle_id: 'battle_id',
-  pokemon_1_id: 'pokemon_1_id',
-  pokemon_2_id: 'pokemon_2_id',
-  battle_date: 'battle_date',
+  id: 'id',
+  battle_history_id: 'battle_history_id',
   archive_date: 'archive_date'
 };
 
 exports.Prisma.PokemonSkillScalarFieldEnum = {
-  pokemon_skill_id: 'pokemon_skill_id',
-  skilltype: 'skilltype',
-  skilltype_name: 'skilltype_name',
+  id: 'id',
+  is_attack: 'is_attack',
+  name: 'name',
+  pokemon_type: 'pokemon_type',
   damage: 'damage'
 };
 
-exports.Prisma.PokemonTypeScalarFieldEnum = {
-  pokemon_type_id: 'pokemon_type_id',
-  pokemontype: 'pokemontype',
-  pokemontype_descr: 'pokemontype_descr'
-};
-
-exports.Prisma.PokemonHPSkillScalarFieldEnum = {
-  skill_id: 'skill_id',
-  skill_name: 'skill_name',
-  description: 'description'
-};
-
-exports.Prisma.PokemonBattleHistScalarFieldEnum = {
-  battlehist_id: 'battlehist_id',
+exports.Prisma.PokemonBattleHistoryScalarFieldEnum = {
+  id: 'id',
   battle_id: 'battle_id',
   pokemon_1_id: 'pokemon_1_id',
   pokemon_2_id: 'pokemon_2_id',
@@ -190,16 +170,6 @@ exports.Prisma.PokemonBattleHistScalarFieldEnum = {
   battle_log: 'battle_log'
 };
 
-<<<<<<< HEAD
-exports.Prisma.PokemonDictionaryScalarFieldEnum = {
-  id: 'id',
-  pokemon_name: 'pokemon_name',
-  pokemon_type1: 'pokemon_type1',
-  pokemon_type2: 'pokemon_type2'
-};
-
-=======
->>>>>>> main
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -232,19 +202,12 @@ exports.Prisma.JsonNullValueFilter = {
 
 
 exports.Prisma.ModelName = {
-  Test: 'Test',
   Pokemon: 'Pokemon',
   PokemonBattle: 'PokemonBattle',
+  PokemonTournament: 'PokemonTournament',
   ArchivedBattles: 'ArchivedBattles',
   PokemonSkill: 'PokemonSkill',
-  PokemonType: 'PokemonType',
-  PokemonHPSkill: 'PokemonHPSkill',
-<<<<<<< HEAD
-  PokemonBattleHist: 'PokemonBattleHist',
-  PokemonDictionary: 'PokemonDictionary'
-=======
-  PokemonBattleHist: 'PokemonBattleHist'
->>>>>>> main
+  PokemonBattleHistory: 'PokemonBattleHistory'
 };
 
 /**
