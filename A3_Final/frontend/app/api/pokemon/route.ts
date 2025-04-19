@@ -17,8 +17,8 @@ export async function POST(req: Request) {
     const newPokemon = await prisma.pokemon.create({
         data: {
             pokemon_name: name,
-            level: level,
-            dictionary_id: pokemonDict,
+            level: Number(level),
+            dictionary_id: Number(pokemonDict),
             pokemon_type: type
         },
     });

@@ -58,11 +58,7 @@ export default function Page() {
         label: dict.pokemon_name,
     }));
     const handleAddPokemon = async () => {
-        const newPokemon = {
-            name,
-            type,
-            level,
-        };
+        const newPokemon = { name, pokemonDict, level, type };
 
         console.log(newPokemon);
 
