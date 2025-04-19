@@ -95,9 +95,89 @@ exports.Prisma.TestScalarFieldEnum = {
   title: 'title'
 };
 
+exports.Prisma.PokemonScalarFieldEnum = {
+  pokemon_id: 'pokemon_id',
+  pokemon_name: 'pokemon_name',
+  pokemon_type: 'pokemon_type',
+  level: 'level',
+  hit_points: 'hit_points',
+  max_hit_points: 'max_hit_points',
+  battles_won: 'battles_won',
+  battles_lost: 'battles_lost',
+  image_url: 'image_url',
+  hp_skills: 'hp_skills',
+  skills: 'skills',
+  movesperformed: 'movesperformed',
+  dictionary_id: 'dictionary_id'
+};
+
+exports.Prisma.PokemonBattleScalarFieldEnum = {
+  battle_id: 'battle_id',
+  pokemon_1_id: 'pokemon_1_id',
+  pokemon_2_id: 'pokemon_2_id',
+  battle_date: 'battle_date',
+  winner_pokemon_id: 'winner_pokemon_id',
+  battle_duration: 'battle_duration',
+  battle_log: 'battle_log'
+};
+
+exports.Prisma.ArchivedBattlesScalarFieldEnum = {
+  battle_id: 'battle_id',
+  pokemon_1_id: 'pokemon_1_id',
+  pokemon_2_id: 'pokemon_2_id',
+  battle_date: 'battle_date',
+  archive_date: 'archive_date'
+};
+
+exports.Prisma.PokemonSkillScalarFieldEnum = {
+  pokemon_skill_id: 'pokemon_skill_id',
+  skilltype: 'skilltype',
+  skilltype_name: 'skilltype_name',
+  damage: 'damage'
+};
+
+exports.Prisma.PokemonTypeScalarFieldEnum = {
+  pokemon_type_id: 'pokemon_type_id',
+  pokemontype: 'pokemontype',
+  pokemontype_descr: 'pokemontype_descr'
+};
+
+exports.Prisma.PokemonHPSkillScalarFieldEnum = {
+  skill_id: 'skill_id',
+  skill_name: 'skill_name',
+  description: 'description'
+};
+
+exports.Prisma.PokemonBattleHistScalarFieldEnum = {
+  battlehist_id: 'battlehist_id',
+  battle_id: 'battle_id',
+  pokemon_1_id: 'pokemon_1_id',
+  pokemon_2_id: 'pokemon_2_id',
+  battle_date: 'battle_date',
+  winner_pokemon_id: 'winner_pokemon_id',
+  battle_duration: 'battle_duration',
+  battle_log: 'battle_log'
+};
+
+exports.Prisma.PokemonDictionaryScalarFieldEnum = {
+  id: 'id',
+  pokemon_name: 'pokemon_name',
+  pokemon_type1: 'pokemon_type1',
+  pokemon_type2: 'pokemon_type2'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -105,9 +185,28 @@ exports.Prisma.QueryMode = {
   insensitive: 'insensitive'
 };
 
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+
 
 exports.Prisma.ModelName = {
-  Test: 'Test'
+  Test: 'Test',
+  Pokemon: 'Pokemon',
+  PokemonBattle: 'PokemonBattle',
+  ArchivedBattles: 'ArchivedBattles',
+  PokemonSkill: 'PokemonSkill',
+  PokemonType: 'PokemonType',
+  PokemonHPSkill: 'PokemonHPSkill',
+  PokemonBattleHist: 'PokemonBattleHist',
+  PokemonDictionary: 'PokemonDictionary'
 };
 /**
  * Create the Client
@@ -120,7 +219,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/hughgorman/Documents/GitHub/psychic-eureka/A3_Final/frontend/prisma/generated",
+      "value": "C:\\Users\\hongs\\Workspace\\psychic-eureka\\A3_Final\\frontend\\prisma\\generated",
       "fromEnvVar": null
     },
     "config": {
@@ -145,12 +244,11 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/hughgorman/Documents/GitHub/psychic-eureka/A3_Final/shared/prisma/schema.prisma",
+    "sourceFilePath": "C:\\Users\\hongs\\Workspace\\psychic-eureka\\A3_Final\\shared\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null,
-    "schemaEnvPath": "../../.env"
+    "rootEnvPath": null
   },
   "relativePath": "../../../shared/prisma",
   "clientVersion": "6.6.0",
@@ -168,8 +266,8 @@ const config = {
       }
     }
   },
-  "inlineSchema": "generator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../../frontend/prisma/generated\"\n  binaryTargets = [\"linux-musl-openssl-3.0.x\", \"windows\", \"linux-musl-arm64-openssl-3.0.x\", \"darwin-arm64\"]\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Test {\n  id    Int    @id @default(autoincrement())\n  title String\n}\n",
-  "inlineSchemaHash": "8bc456ced0db3573e4cfd687be4c8c0ec5123df3c45d70605515b67ffa596296",
+  "inlineSchema": "generator client {\n  provider      = \"prisma-client-js\"\n  output        = \"../../frontend/prisma/generated\"\n  binaryTargets = [\"linux-musl-openssl-3.0.x\", \"windows\", \"linux-musl-arm64-openssl-3.0.x\", \"darwin-arm64\"]\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Test {\n  id    Int    @id @default(autoincrement())\n  title String\n}\n\nmodel Pokemon {\n  pokemon_id          Int             @id @default(autoincrement()) // Primary key\n  pokemon_name        String          @db.VarChar(100) // Name of the Pokémon\n  pokemon_type        String          @db.VarChar(50) // Pokémon type (required)\n  level               Int             @default(1) // Level (1-100)\n  hit_points          Int             @default(100) // Current hit points\n  max_hit_points      Int             @default(100) // Maximum hit points\n  battles_won         Int             @default(0) // Number of battles won\n  battles_lost        Int             @default(0) // Number of battles lost\n  image_url           String?         @db.VarChar(255) // URL to Pokémon image\n  hp_skills           String[]        @default([]) // Array of HP-related skills\n  skills              String[]        @default([]) // Array of general skills\n  movesperformed      String[]        @default([]) // Array of moves performed\n  PokemonBattle1      PokemonBattle[] @relation(\"Pokemon1\") // Relationship to battles as Pokemon 1\n  PokemonBattle2      PokemonBattle[] @relation(\"Pokemon2\") // Relationship to battles as Pokemon 2\n  WinnerPokemonBattle PokemonBattle[] @relation(\"Winner\") // Relationship to battles as winner\n\n  dictionary_id Int?\n  dictionary    PokemonDictionary? @relation(fields: [dictionary_id], references: [id])\n\n  /**\n   * @@check(pokemon_name.length >= 3)                      // Name must be at least 3 characters\n   * @@check(level >= 1 && level <= 100)                   // Level between 1 and 100\n   * @@check(hit_points >= 1 && hit_points <= 255)         // Hit points between 1 and 255\n   * @@check(max_hit_points >= 1 && max_hit_points <= 255) // Max hit points between 1 and 255\n   * @@check(battles_won >= 0)                             // Battles won cannot be negative\n   * @@check(battles_lost >= 0)                            // Battles lost cannot be negative\n   */\n}\n\nmodel PokemonBattle {\n  battle_id         Int      @id @default(autoincrement()) // Primary key\n  pokemon_1_id      Int // Foreign key for Pokémon 1\n  pokemon_2_id      Int // Foreign key for Pokémon 2\n  battle_date       DateTime @default(now()) // Timestamp for the battle date\n  winner_pokemon_id Int? // Foreign key for the winner\n  battle_duration   String? // Duration of the battle (INTERVAL is treated as String)\n  battle_log        Json? // Battle log in JSON format\n  Pokemon1          Pokemon  @relation(\"Pokemon1\", fields: [pokemon_1_id], references: [pokemon_id])\n  Pokemon2          Pokemon  @relation(\"Pokemon2\", fields: [pokemon_2_id], references: [pokemon_id])\n  WinnerPokemon     Pokemon? @relation(\"Winner\", fields: [winner_pokemon_id], references: [pokemon_id])\n}\n\nmodel ArchivedBattles {\n  battle_id    Int      @id // Primary key\n  pokemon_1_id Int? // Foreign key for Pokémon 1\n  pokemon_2_id Int? // Foreign key for Pokémon 2\n  battle_date  DateTime // Timestamp for the battle date\n  archive_date DateTime @default(now()) // Timestamp for archiving\n}\n\nmodel PokemonSkill {\n  pokemon_skill_id Int    @id @default(autoincrement()) // Primary key\n  skilltype        String @db.VarChar(100) // Skill type Attack or Defend\n  skilltype_name   String @db.VarChar(200) // Skill type name\n  damage           Int // Damage value\n}\n\nmodel PokemonType {\n  pokemon_type_id   Int    @id @default(autoincrement()) // Primary key\n  pokemontype       String @unique @db.VarChar(100) // Pokemon type\n  pokemontype_descr String @db.VarChar(200) // Pokemon type Description\n\n  //@@check(pokemontype in [\"NORMAL\", \"FIRE\", \"WATER\", \"GRASS\", \"ROCK\", \"FIGHTING\", \"PSYCHIC\", \"GHOST\", \"BUG\", \"POISON\", \"FLYING\", \"ELECTRIC\", \"GROUND\", \"ICE\", \"DRAGON\", \"DARK\", \"STEEL\", \"FAIRY\", \"STELLAR\"])\n}\n\nmodel PokemonHPSkill {\n  skill_id    Int    @id @default(autoincrement()) // Primary key\n  skill_name  String @unique @db.VarChar(100) // Skill name\n  description String @db.VarChar(255) // Skill description\n\n  //@@check(skill_name in [\"STURDY\", \"REGENERATOR\", \"OVERGROW\", \"BLAZE\", \"TORRENT\", \"SOLAR_POWER\", \"SPEED_BOOST\", \"WONDER_GUARD\"])\n}\n\nmodel PokemonBattleHist {\n  battlehist_id     Int      @id @default(autoincrement()) // Primary key for the Archived History Battle table             \n  battle_id         Int\n  pokemon_1_id      Int\n  pokemon_2_id      Int\n  battle_date       DateTime\n  winner_pokemon_id Int\n  battle_duration   String\n  battle_log        Json\n}\n\nmodel PokemonDictionary {\n  id            Int     @id\n  pokemon_name  String\n  pokemon_type1 String?\n  pokemon_type2 String?\n\n  Pokemon Pokemon[]\n}\n",
+  "inlineSchemaHash": "51e1caae73cbc5bb6f67fc013c92c52bdd0184329ace71a1d3e26e51f38c6790",
   "copyEngine": true
 }
 
@@ -190,7 +288,7 @@ if (!fs.existsSync(path.join(__dirname, 'schema.prisma'))) {
   config.isBundled = true
 }
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"Test\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"title\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"Test\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"title\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"Pokemon\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"pokemon_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":[\"VarChar\",[\"100\"]],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_type\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":[\"VarChar\",[\"50\"]],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"level\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":1,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"hit_points\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":100,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"max_hit_points\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":100,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battles_won\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":0,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battles_lost\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":0,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"image_url\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":[\"VarChar\",[\"255\"]],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"hp_skills\",\"kind\":\"scalar\",\"isList\":true,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"String\",\"nativeType\":null,\"default\":[],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"skills\",\"kind\":\"scalar\",\"isList\":true,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"String\",\"nativeType\":null,\"default\":[],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"movesperformed\",\"kind\":\"scalar\",\"isList\":true,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"String\",\"nativeType\":null,\"default\":[],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"PokemonBattle1\",\"kind\":\"object\",\"isList\":true,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"PokemonBattle\",\"nativeType\":null,\"relationName\":\"Pokemon1\",\"relationFromFields\":[],\"relationToFields\":[],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"PokemonBattle2\",\"kind\":\"object\",\"isList\":true,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"PokemonBattle\",\"nativeType\":null,\"relationName\":\"Pokemon2\",\"relationFromFields\":[],\"relationToFields\":[],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"WinnerPokemonBattle\",\"kind\":\"object\",\"isList\":true,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"PokemonBattle\",\"nativeType\":null,\"relationName\":\"Winner\",\"relationFromFields\":[],\"relationToFields\":[],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"dictionary_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":true,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"dictionary\",\"kind\":\"object\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"PokemonDictionary\",\"nativeType\":null,\"relationName\":\"PokemonToPokemonDictionary\",\"relationFromFields\":[\"dictionary_id\"],\"relationToFields\":[\"id\"],\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"PokemonBattle\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"battle_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_1_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":true,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_2_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":true,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battle_date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"DateTime\",\"nativeType\":null,\"default\":{\"name\":\"now\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"winner_pokemon_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":true,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battle_duration\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battle_log\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Json\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"Pokemon1\",\"kind\":\"object\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Pokemon\",\"nativeType\":null,\"relationName\":\"Pokemon1\",\"relationFromFields\":[\"pokemon_1_id\"],\"relationToFields\":[\"pokemon_id\"],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"Pokemon2\",\"kind\":\"object\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Pokemon\",\"nativeType\":null,\"relationName\":\"Pokemon2\",\"relationFromFields\":[\"pokemon_2_id\"],\"relationToFields\":[\"pokemon_id\"],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"WinnerPokemon\",\"kind\":\"object\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Pokemon\",\"nativeType\":null,\"relationName\":\"Winner\",\"relationFromFields\":[\"winner_pokemon_id\"],\"relationToFields\":[\"pokemon_id\"],\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"ArchivedBattles\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"battle_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_1_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_2_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battle_date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"archive_date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"DateTime\",\"nativeType\":null,\"default\":{\"name\":\"now\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"PokemonSkill\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"pokemon_skill_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"skilltype\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":[\"VarChar\",[\"100\"]],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"skilltype_name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":[\"VarChar\",[\"200\"]],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"damage\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"PokemonType\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"pokemon_type_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemontype\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":true,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":[\"VarChar\",[\"100\"]],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemontype_descr\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":[\"VarChar\",[\"200\"]],\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"PokemonHPSkill\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"skill_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"skill_name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":true,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":[\"VarChar\",[\"100\"]],\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"description\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":[\"VarChar\",[\"255\"]],\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"PokemonBattleHist\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"battlehist_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":true,\"type\":\"Int\",\"nativeType\":null,\"default\":{\"name\":\"autoincrement\",\"args\":[]},\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battle_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_1_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_2_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battle_date\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"DateTime\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"winner_pokemon_id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battle_duration\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"battle_log\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Json\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false},\"PokemonDictionary\":{\"dbName\":null,\"schema\":null,\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":true,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Int\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_name\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_type1\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"pokemon_type2\",\"kind\":\"scalar\",\"isList\":false,\"isRequired\":false,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"String\",\"nativeType\":null,\"isGenerated\":false,\"isUpdatedAt\":false},{\"name\":\"Pokemon\",\"kind\":\"object\",\"isList\":true,\"isRequired\":true,\"isUnique\":false,\"isId\":false,\"isReadOnly\":false,\"hasDefaultValue\":false,\"type\":\"Pokemon\",\"nativeType\":null,\"relationName\":\"PokemonToPokemonDictionary\",\"relationFromFields\":[],\"relationToFields\":[],\"isGenerated\":false,\"isUpdatedAt\":false}],\"primaryKey\":null,\"uniqueFields\":[],\"uniqueIndexes\":[],\"isGenerated\":false}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = undefined
 config.compilerWasm = undefined

@@ -34,7 +34,7 @@ export default function Page() {
           };
           setPokemon(updatedPokemon);
         });
-  }, []);
+  }, [pokemonID]);
   if (!pokemon) return <Text>Loading...</Text>;
   return (
       <><Flex align="center" justify="center" gap="xl" p="lg">

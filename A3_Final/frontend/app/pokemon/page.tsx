@@ -8,7 +8,8 @@ import {
     Button,
     TextInput,
     Modal,
-    Select} from '@mantine/core';
+    Select
+} from '@mantine/core';
 import Pokemon from '@/app/components/pokemon/pokemon';
 /*
 function getImageLink(pokemonID: number) {
@@ -44,8 +45,8 @@ export default function Page() {
 
     useEffect(() => {
         fetch('/api/pokemon/dict')
-            .then((res)=>res.json())
-            .then((data)=> setDictList(data.dictionary))
+            .then((res) => res.json())
+            .then((data) => setDictList(data.dictionary))
     }, []);
     // const addSkill = () => {
     //   if (skillInput.trim()) {
@@ -76,7 +77,6 @@ export default function Page() {
         setName('');
         setType('');
         setLevel('');
-        // setSkills([]);
         setModalOpen(false);
     };
     return (
@@ -110,10 +110,10 @@ export default function Page() {
                         placeholder="Pick one"
                         data={selectDict}
                         value={pokemonDict}
-                        onChange={(pokemonDict)=> {
+                        onChange={(pokemonDict) => {
                             setPokemonDict(pokemonDict || '');
                             console.log(pokemonDict);
-                            }
+                        }
                         }
                         searchable
                         clearable
@@ -124,7 +124,7 @@ export default function Page() {
                         placeholder="Pick one"
                         data={typeOptions}
                         value={type}
-                        onChange={(value)=> setType(value||'')}
+                        onChange={(value) => setType(value || '')}
                         searchable
                         clearable
                     />
