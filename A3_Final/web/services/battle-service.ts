@@ -15,6 +15,7 @@ async function createBattle(pokemon_1_id: number, pokemon_2_id: number) {
 }
 
 async function conductPokemonBattle(battle: PokemonBattle) {
+  const battleStart = Date.now();
   const pokemon1 = await prismaInstance.pokemon.findUnique({
     where: { id: battle.pokemon_1_id },
   });
@@ -65,6 +66,38 @@ async function conductPokemonBattle(battle: PokemonBattle) {
     }
     currentTurn++;
   }
+  const battleDuration = Date.now() - battleStart;
+  if (pokemon1.hit_points <= 0) {
+    battle.winner_pokemon_id = pokemon2.id;
+    await prismaInstance.pokemon.update({
+      where: { id: pokemon2.id },
+      data: { battles_won: { increment: 1 } },
+    });
+    await prismaInstance.pokemon.update({
+      where: { id: pokemon1.id },
+      data: { battles_lost: { increment: 1 } },
+    });
+  } else {
+    battle.winner_pokemon_id = pokemon1.id;
+    await prismaInstance.pokemon.update({
+      where: { id: pokemon1.id },
+      data: { battles_won: { increment: 1 } },
+    });
+    await prismaInstance.pokemon.update({
+      where: { id: pokemon2.id },
+      data: { battles_lost: { increment: 1 } },
+    });
+  }
+
+  await prismaInstance.pokemonBattle.update({
+    where: {
+      id: battle.id,
+    },
+    data: {
+      winner_pokemon_id: battle.winner_pokemon_id,
+      battle_duration: battleDuration.toString(),
+    },
+  });
 }
 function pickRandomNumber(outOf: number, randomSeed: seedrandom.PRNG) {
   // Out of x-1 (inclusive)
