@@ -10,7 +10,7 @@ services:
   database:
     image: postgres:15
     ports:
-      - "5432:5432"
+      - "5431:5431"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: p0k3m0n6310

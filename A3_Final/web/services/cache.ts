@@ -11,6 +11,7 @@ export interface Pokemon {
   battles_lost: number;
   image_url?: string;
   skills: string[];
+  createdAt?: Date;
 }
 
 export interface PokemonSkill {
@@ -39,9 +40,9 @@ export class PokemonDatabase extends Dexie {
   battles!: Table<PokemonBattle>;
 
   constructor() {
-    super('PokemonDB');
+    super('PokemonDB_v2');
     this.version(1).stores({
-      pokemons: '++id, pokemon_name, pokemon_type, level, hit_points, max_hit_points, battles_won, battles_lost, image_url',
+      pokemons: '++id, pokemon_name, pokemon_type, level, hit_points, max_hit_points, battles_won, battles_lost, image_url, skills, createdAt',
       skills: '++id, is_attack, name, pokemon_type, damage',
       battles: '++id, pokemon_1_id, pokemon_2_id, pokemon_1_seed, pokemon_2_seed, battle_date, winner_pokemon_id'
     });
@@ -54,6 +55,7 @@ export async function initDB() {
   try {
     await db.open();
   } catch (error) {
+    console.error('Error initializing database:', error);
     throw error;
   }
 } 
