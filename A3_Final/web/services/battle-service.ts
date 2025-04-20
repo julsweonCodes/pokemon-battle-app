@@ -9,7 +9,7 @@ export type BattleLogEntry = {
   damageDealt: number;
 };
 export async function createBattle(pokemon_1_id: number, pokemon_2_id: number) {
-  const randomSeed = Math.random();
+  const randomSeed = Math.floor(Math.random() * 100000) + 1;
 
   return await prismaInstance.pokemonBattle.create({
     data: {

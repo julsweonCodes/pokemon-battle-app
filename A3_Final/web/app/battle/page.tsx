@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Text, Stack, Group, Button, SimpleGrid, Alert, Card, ActionIcon, Box, ScrollArea, Table } from '@mantine/core';
 import { IconArchive } from '@tabler/icons-react';
 import { POKEMON_SKILLS } from '../../constants/pokemon';
@@ -126,7 +126,10 @@ export default function Battle() {
     toggleSimulation,
     resetBattle
   } = useBattleStore();
-
+  const simRef = useRef(false)
+  useEffect(() => {
+    simRef.current = isSimulating
+  }, [isSimulating])
   useEffect(() => {
     const loadPokemons = async () => {
       try {
@@ -198,7 +201,7 @@ export default function Battle() {
     setBattleLog([]);
 
     try {
-      while (isSimulating) {
+      while (simRef.current) {
 
         const response = await fetch("/api/battle", {
           method: "POST",
