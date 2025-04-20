@@ -1,15 +1,28 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { POKEMON_SKILLS } from '@/constants/pokemon';
+
+import { prismaInstance } from '@/app/api/lib/prisma/prisma-singleton';
+
+
+export const dynamic = 'force-dynamic';
+
+// GET /api/pokemon - Fetches all non-archived Pokemon
 export async function GET() {
   try {
+    const prisma = prismaInstance;
     const pokemons = await prisma.pokemon.findMany({
-      orderBy: { id: 'desc' }
+      where: {
+        is_archived: false // Only fetch non-archived Pokemon
+      },
+      orderBy: {
+        id: 'desc' 
+      }
     });
     return NextResponse.json(pokemons);
   } catch (error) {
-    console.error('Error fetching Pokemon:', error);
-    return NextResponse.json({ error: 'Failed to fetch Pokemon' }, { status: 500 });
+    console.error("Failed to fetch Pokemon:", error);
+    return NextResponse.json({ error: "Failed to fetch Pokemon" }, { status: 500 });
   }
 }
 
@@ -39,7 +52,7 @@ export async function POST(request: Request) {
       skipDuplicates: true
     })
 
-    const pokemon = await prisma.pokemon.create({
+    const pokemon = await prismaInstance.pokemon.create({
       data: {
         ...data,
         skills: data.skills || []
