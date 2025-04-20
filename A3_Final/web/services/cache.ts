@@ -11,7 +11,7 @@ export interface Pokemon {
   battles_won: number;
   battles_lost: number;
   image_url?: string;
-  skills: string[];
+  skills: number[];
   createdAt?: Date;
   is_archived?: boolean;
   instance_name?: string;

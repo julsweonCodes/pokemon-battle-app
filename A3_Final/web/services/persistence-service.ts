@@ -1,10 +1,5 @@
 import { POKEMON_SKILLS } from '../constants/pokemon';
-import { PrismaClient } from '../prisma/generated';
 import type { PokemonSkill } from './cache';
-
-declare global {
-  var prisma: PrismaClient | undefined;
-}
 
 export interface PokemonData {
   name: any;
@@ -19,88 +14,107 @@ export interface PokemonData {
   battles_won: number;
   battles_lost: number;
   image_url: string | null;
-  skills: number[]; 
-  seed?: number | null; 
+  skills: number[];
+  seed?: number | null;
   dbId?: number;
 }
 
-async function getPrismaClient(): Promise<PrismaClient> {
-  if (!global.prisma) {
-     global.prisma = new PrismaClient();
-     await global.prisma.$connect();
-  }
-  try {
-     await global.prisma.$queryRaw`SELECT 1`;
-  } catch (e) {
-     await global.prisma.$connect(); 
-  }
-  return global.prisma;
-}
-
 export class PersistenceService {
-
   static async getAllPokemons(forceRefresh: boolean): Promise<PokemonData[]> {
-      try {
-        const client = await getPrismaClient();
-        const dbPokemons = await client.pokemon.findMany({
-             orderBy: { id: 'desc' } 
-         });
-        return dbPokemons as unknown as PokemonData[]; 
-      } catch (error) {
-        console.error('Error fetching from PostgreSQL:', error);
-        throw error; 
+    try {
+      const timestamp = new Date().getTime();
+      const response = await fetch(`/api/pokemon?_t=${timestamp}`, {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`API responded with status: ${response.status}`);
       }
+
+      const data = await response.json();
+      return Array.isArray(data) ? data : [];
+    } catch (error) {
+      console.error('Error fetching Pokemon:', error);
+      return [];
+    }
   }
 
   static async createPokemon(pokemon: Omit<PokemonData, 'id' | 'dbId'>): Promise<PokemonData> {
-      try {
-        const client = await getPrismaClient();
-        const newPokemon = await client.pokemon.create({ 
-           data: pokemon as any 
-         });
-        return newPokemon as unknown as PokemonData;
-      } catch (error) {
-        console.error('Error creating Pokemon in PostgreSQL:', error);
-        throw error;
+    try {
+      const response = await fetch('/api/pokemon', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(pokemon)
+      });
+
+      if (!response.ok) {
+        throw new Error(`API responded with status: ${response.status}`);
       }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error creating Pokemon:', error);
+      throw error;
+    }
   }
 
   static async getPokemon(id: number): Promise<PokemonData | null> {
-      try {
-        const client = await getPrismaClient();
-        const dbPokemon = await client.pokemon.findUnique({ where: { id } });
-        if (!dbPokemon) return null;
-        return dbPokemon as unknown as PokemonData;
-      } catch (error) {
-        console.error('Error fetching from PostgreSQL:', error);
-        throw error;
+    try {
+      const response = await fetch(`/api/pokemon/${id}`);
+      if (!response.ok) {
+        if (response.status === 404) return null;
+        throw new Error(`API responded with status: ${response.status}`);
       }
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching Pokemon:', error);
+      throw error;
     }
+  }
 
   static async updatePokemon(id: number, updates: Partial<PokemonData>): Promise<boolean> {
-       try {
-        const client = await getPrismaClient();
-        const { id: updatesId, dbId, ...restUpdates } = updates;
-        const dataToUpdate: any = restUpdates; 
-        Object.keys(dataToUpdate).forEach(key => dataToUpdate[key] === undefined && delete dataToUpdate[key]);
+    try {
+      const response = await fetch(`/api/pokemon/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updates)
+      });
 
-        const result = await client.pokemon.update({ where: { id }, data: dataToUpdate });
-        return !!result;
-      } catch (error) {
-        console.error('Error updating in PostgreSQL:', error);
-        throw error;
+      if (!response.ok) {
+        throw new Error(`API responded with status: ${response.status}`);
       }
+
+      return true;
+    } catch (error) {
+      console.error('Error updating Pokemon:', error);
+      throw error;
+    }
   }
 
   static async deletePokemon(id: number): Promise<boolean> {
-       try {
-        const client = await getPrismaClient();
-        const result = await client.pokemon.delete({ where: { id } });
-        return !!result;
-      } catch (error) {
-        console.error('Error deleting from PostgreSQL:', error);
-        throw error;
+    try {
+      const response = await fetch(`/api/pokemon/${id}`, {
+        method: 'DELETE'
+      });
+
+      if (!response.ok) {
+        throw new Error(`API responded with status: ${response.status}`);
       }
+
+      return true;
+    } catch (error) {
+      console.error('Error deleting Pokemon:', error);
+      throw error;
+    }
   }
 
   // Kept skill methods

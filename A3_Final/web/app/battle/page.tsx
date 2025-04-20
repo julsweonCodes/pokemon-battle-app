@@ -312,7 +312,7 @@ export default function Battle() {
       setPokemons(updatedPokemon);
     } catch (error) {
       console.error('[Battle] Error updating battle stats:', error);
-      setError(error instanceof Error ? error.message : 'Failed to update battle stats');
+      throw error; // Re-throw to be handled by the caller
     }
   };
 
