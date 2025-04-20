@@ -7,6 +7,9 @@ services:
       DATABASE_URL: postgresql://postgres:p0k3m0n6310@database:5432/team38?schema=public
     networks:
       - pokemon-network
+    depends_on:
+      database:
+        condition: service_healthy
   database:
     image: postgres:15
     ports:
