@@ -169,10 +169,16 @@ export default function Page() {
 
     const getAvailableSkills = () => {
         if (!type) return [];
+        // We need to capture the original indices of the skills and use a map to map it back to the value below
+        const skillToNameIndex: Record<string, number> = {}
+        POKEMON_SKILLS.forEach((skill, index) => {
+            skillToNameIndex[skill.name] = index + 1
+        })
+
         return POKEMON_SKILLS
             .filter((skill, index) => skill.type === type || skill.type === 'NORMAL')
             .map((skill, index) => ({
-                value: (index + 1).toString(),
+                value: skillToNameIndex[skill.name].toString(),
                 label: `${skill.name} (${skill.is_attack ? 'Attack' : 'Defense'})`
             }));
     };
