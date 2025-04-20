@@ -2,6 +2,7 @@ import Dexie, { Table } from 'dexie';
 
 export interface Pokemon {
   id?: number;
+  dbId?: number;
   pokemon_name: string;
   pokemon_type: string;
   level: number;
@@ -12,14 +13,18 @@ export interface Pokemon {
   image_url?: string;
   skills: string[];
   createdAt?: Date;
+  is_archived?: boolean;
+  instance_name?: string;
 }
 
 export interface PokemonSkill {
   id?: number;
-  is_attack: boolean;
   name: string;
-  pokemon_type: string;
-  damage: number;
+  type: string;
+  power: number;
+  accuracy: number;
+  pp: number;
+  description: string;
 }
 
 export interface PokemonBattle {
@@ -34,17 +39,17 @@ export interface PokemonBattle {
   battle_log?: any;
 }
 
-export class PokemonDatabase extends Dexie {
-  pokemons!: Table<Pokemon>;
-  skills!: Table<PokemonSkill>;
-  battles!: Table<PokemonBattle>;
+class PokemonDatabase extends Dexie {
+  pokemons!: Table<Pokemon, number>;
+  skills!: Table<PokemonSkill, number>;
+  battles!: Table<PokemonBattle, number>;
 
   constructor() {
-    super('PokemonDB_v2');
+    super('PokemonDatabase');
     this.version(1).stores({
-      pokemons: '++id, pokemon_name, pokemon_type, level, hit_points, max_hit_points, battles_won, battles_lost, image_url, skills, createdAt',
-      skills: '++id, is_attack, name, pokemon_type, damage',
-      battles: '++id, pokemon_1_id, pokemon_2_id, pokemon_1_seed, pokemon_2_seed, battle_date, winner_pokemon_id'
+      pokemons: '++id, dbId, pokemon_name, pokemon_type, level, hit_points, max_hit_points, battles_won, battles_lost, image_url, skills, createdAt, is_archived, instance_name',
+      skills: '++id, name, type, power, accuracy, pp, description',
+      battles: '++id, pokemon_1_id, pokemon_2_id, pokemon_1_seed, pokemon_2_seed, battle_date, winner_pokemon_id, battle_duration, battle_log'
     });
   }
 }
@@ -52,10 +57,17 @@ export class PokemonDatabase extends Dexie {
 export const db = new PokemonDatabase();
 
 export async function initDB() {
+  console.log('[cache.ts] initDB called.');
   try {
-    await db.open();
+    if (!db.isOpen()) {
+      console.log('[cache.ts] Database is not open. Calling db.open()...');
+      await db.open();
+      console.log('[cache.ts] db.open() completed. db.isOpen():', db.isOpen());
+    } else {
+      console.log('[cache.ts] Database already open.');
+    }
   } catch (error) {
-    console.error('Error initializing database:', error);
+    console.error('[cache.ts] Failed to open Dexie database:', error);
     throw error;
   }
 } 

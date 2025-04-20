@@ -6,6 +6,8 @@ import {
   IconSwords,
   IconPokeball,
   IconHome,
+  IconTrophy,
+  IconTestPipe,
 } from '@tabler/icons-react';
 
 import Link from 'next/link';
@@ -35,8 +37,8 @@ export default function MainAppShell({
       >
         <Stack
           gap="lg"
-          h="70vh"
-          mt="10vh"
+          h="80vh"
+          mt="5vh"
           justify="space-between"
           align="center"
         >
@@ -51,6 +53,16 @@ export default function MainAppShell({
             label="View Statistics"
             link="/statistics"
             icon={IconChartScatter}
+          />
+          <NavBarLink
+            label="View Tournaments"
+            link="/tournaments"
+            icon={IconTrophy}
+          />
+          <NavBarLink
+            label="View Performance Tests"
+            link="/admin/performance"
+            icon={IconTestPipe}
           />
           <NavBarLink
             label="View Our Github"

@@ -29,7 +29,13 @@ model Pokemon {
 
   image_url String? @db.VarChar(255) // URL to Pokémon image
 
-  skills Int[] @default([]) // Array of general skills
+  skills String[] @default([]) // Array of skill names
+
+  is_archived Boolean @default(false) // Whether this Pokémon is archived
+
+  instance_name String? @db.VarChar(255) // Instance name for the Pokemon
+
+  createdAt DateTime @default(now()) // Creation timestamp
 }
 
 model PokemonBattle {
@@ -50,12 +56,24 @@ model PokemonBattle {
   battle_duration String? // Duration of the battle (INTERVAL is treated as String)
 
   battle_log Json? // Battle log in JSON format
+
+  tournamentId Int? // Foreign key for tournament
+
+  tournament PokemonTournament? @relation(fields: [tournamentId], references: [id])
 }
 
 model PokemonTournament {
   id Int @id @default(autoincrement()) // Primary key
 
   name String
+
+  venue String @default("Default Arena")
+
+  seed Int @default(0)
+
+  createdAt DateTime @default(now())
+
+  battles PokemonBattle[]
 }
 
 model ArchivedBattles {

@@ -127,7 +127,10 @@ exports.Prisma.PokemonScalarFieldEnum = {
   battles_won: 'battles_won',
   battles_lost: 'battles_lost',
   image_url: 'image_url',
-  skills: 'skills'
+  skills: 'skills',
+  is_archived: 'is_archived',
+  instance_name: 'instance_name',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.PokemonBattleScalarFieldEnum = {
@@ -139,12 +142,16 @@ exports.Prisma.PokemonBattleScalarFieldEnum = {
   battle_date: 'battle_date',
   winner_pokemon_id: 'winner_pokemon_id',
   battle_duration: 'battle_duration',
-  battle_log: 'battle_log'
+  battle_log: 'battle_log',
+  tournamentId: 'tournamentId'
 };
 
 exports.Prisma.PokemonTournamentScalarFieldEnum = {
   id: 'id',
-  name: 'name'
+  name: 'name',
+  venue: 'venue',
+  seed: 'seed',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.ArchivedBattlesScalarFieldEnum = {
