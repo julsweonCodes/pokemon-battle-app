@@ -2453,6 +2453,7 @@ export namespace Prisma {
     pokemon_1_seed: number | null
     pokemon_2_seed: number | null
     winner_pokemon_id: number | null
+    battle_duration: number | null
   }
 
   export type PokemonBattleSumAggregateOutputType = {
@@ -2462,6 +2463,7 @@ export namespace Prisma {
     pokemon_1_seed: number | null
     pokemon_2_seed: number | null
     winner_pokemon_id: number | null
+    battle_duration: number | null
   }
 
   export type PokemonBattleMinAggregateOutputType = {
@@ -2472,7 +2474,7 @@ export namespace Prisma {
     pokemon_2_seed: number | null
     battle_date: Date | null
     winner_pokemon_id: number | null
-    battle_duration: string | null
+    battle_duration: number | null
   }
 
   export type PokemonBattleMaxAggregateOutputType = {
@@ -2483,7 +2485,7 @@ export namespace Prisma {
     pokemon_2_seed: number | null
     battle_date: Date | null
     winner_pokemon_id: number | null
-    battle_duration: string | null
+    battle_duration: number | null
   }
 
   export type PokemonBattleCountAggregateOutputType = {
@@ -2507,6 +2509,7 @@ export namespace Prisma {
     pokemon_1_seed?: true
     pokemon_2_seed?: true
     winner_pokemon_id?: true
+    battle_duration?: true
   }
 
   export type PokemonBattleSumAggregateInputType = {
@@ -2516,6 +2519,7 @@ export namespace Prisma {
     pokemon_1_seed?: true
     pokemon_2_seed?: true
     winner_pokemon_id?: true
+    battle_duration?: true
   }
 
   export type PokemonBattleMinAggregateInputType = {
@@ -2647,7 +2651,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date: Date
     winner_pokemon_id: number | null
-    battle_duration: string | null
+    battle_duration: number | null
     battle_log: JsonValue | null
     _count: PokemonBattleCountAggregateOutputType | null
     _avg: PokemonBattleAvgAggregateOutputType | null
@@ -2731,7 +2735,7 @@ export namespace Prisma {
       pokemon_2_seed: number
       battle_date: Date
       winner_pokemon_id: number | null
-      battle_duration: string | null
+      battle_duration: number | null
       battle_log: Prisma.JsonValue | null
     }, ExtArgs["result"]["pokemonBattle"]>
     composites: {}
@@ -3163,7 +3167,7 @@ export namespace Prisma {
     readonly pokemon_2_seed: FieldRef<"PokemonBattle", 'Int'>
     readonly battle_date: FieldRef<"PokemonBattle", 'DateTime'>
     readonly winner_pokemon_id: FieldRef<"PokemonBattle", 'Int'>
-    readonly battle_duration: FieldRef<"PokemonBattle", 'String'>
+    readonly battle_duration: FieldRef<"PokemonBattle", 'Int'>
     readonly battle_log: FieldRef<"PokemonBattle", 'Json'>
   }
     
@@ -6581,6 +6585,7 @@ export namespace Prisma {
     pokemon_1_seed: number | null
     pokemon_2_seed: number | null
     winner_pokemon_id: number | null
+    battle_duration: number | null
   }
 
   export type PokemonBattleHistorySumAggregateOutputType = {
@@ -6591,6 +6596,7 @@ export namespace Prisma {
     pokemon_1_seed: number | null
     pokemon_2_seed: number | null
     winner_pokemon_id: number | null
+    battle_duration: number | null
   }
 
   export type PokemonBattleHistoryMinAggregateOutputType = {
@@ -6602,7 +6608,7 @@ export namespace Prisma {
     pokemon_2_seed: number | null
     battle_date: Date | null
     winner_pokemon_id: number | null
-    battle_duration: string | null
+    battle_duration: number | null
   }
 
   export type PokemonBattleHistoryMaxAggregateOutputType = {
@@ -6614,7 +6620,7 @@ export namespace Prisma {
     pokemon_2_seed: number | null
     battle_date: Date | null
     winner_pokemon_id: number | null
-    battle_duration: string | null
+    battle_duration: number | null
   }
 
   export type PokemonBattleHistoryCountAggregateOutputType = {
@@ -6640,6 +6646,7 @@ export namespace Prisma {
     pokemon_1_seed?: true
     pokemon_2_seed?: true
     winner_pokemon_id?: true
+    battle_duration?: true
   }
 
   export type PokemonBattleHistorySumAggregateInputType = {
@@ -6650,6 +6657,7 @@ export namespace Prisma {
     pokemon_1_seed?: true
     pokemon_2_seed?: true
     winner_pokemon_id?: true
+    battle_duration?: true
   }
 
   export type PokemonBattleHistoryMinAggregateInputType = {
@@ -6785,7 +6793,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date: Date
     winner_pokemon_id: number
-    battle_duration: string
+    battle_duration: number
     battle_log: JsonValue
     _count: PokemonBattleHistoryCountAggregateOutputType | null
     _avg: PokemonBattleHistoryAvgAggregateOutputType | null
@@ -6874,7 +6882,7 @@ export namespace Prisma {
       pokemon_2_seed: number
       battle_date: Date
       winner_pokemon_id: number
-      battle_duration: string
+      battle_duration: number
       battle_log: Prisma.JsonValue
     }, ExtArgs["result"]["pokemonBattleHistory"]>
     composites: {}
@@ -7307,7 +7315,7 @@ export namespace Prisma {
     readonly pokemon_2_seed: FieldRef<"PokemonBattleHistory", 'Int'>
     readonly battle_date: FieldRef<"PokemonBattleHistory", 'DateTime'>
     readonly winner_pokemon_id: FieldRef<"PokemonBattleHistory", 'Int'>
-    readonly battle_duration: FieldRef<"PokemonBattleHistory", 'String'>
+    readonly battle_duration: FieldRef<"PokemonBattleHistory", 'Int'>
     readonly battle_log: FieldRef<"PokemonBattleHistory", 'Json'>
   }
     
@@ -7987,7 +7995,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFilter<"PokemonBattle"> | number
     battle_date?: DateTimeFilter<"PokemonBattle"> | Date | string
     winner_pokemon_id?: IntNullableFilter<"PokemonBattle"> | number | null
-    battle_duration?: StringNullableFilter<"PokemonBattle"> | string | null
+    battle_duration?: IntNullableFilter<"PokemonBattle"> | number | null
     battle_log?: JsonNullableFilter<"PokemonBattle">
   }
 
@@ -8014,7 +8022,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFilter<"PokemonBattle"> | number
     battle_date?: DateTimeFilter<"PokemonBattle"> | Date | string
     winner_pokemon_id?: IntNullableFilter<"PokemonBattle"> | number | null
-    battle_duration?: StringNullableFilter<"PokemonBattle"> | string | null
+    battle_duration?: IntNullableFilter<"PokemonBattle"> | number | null
     battle_log?: JsonNullableFilter<"PokemonBattle">
   }, "id">
 
@@ -8046,7 +8054,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntWithAggregatesFilter<"PokemonBattle"> | number
     battle_date?: DateTimeWithAggregatesFilter<"PokemonBattle"> | Date | string
     winner_pokemon_id?: IntNullableWithAggregatesFilter<"PokemonBattle"> | number | null
-    battle_duration?: StringNullableWithAggregatesFilter<"PokemonBattle"> | string | null
+    battle_duration?: IntNullableWithAggregatesFilter<"PokemonBattle"> | number | null
     battle_log?: JsonNullableWithAggregatesFilter<"PokemonBattle">
   }
 
@@ -8199,7 +8207,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFilter<"PokemonBattleHistory"> | number
     battle_date?: DateTimeFilter<"PokemonBattleHistory"> | Date | string
     winner_pokemon_id?: IntFilter<"PokemonBattleHistory"> | number
-    battle_duration?: StringFilter<"PokemonBattleHistory"> | string
+    battle_duration?: IntFilter<"PokemonBattleHistory"> | number
     battle_log?: JsonFilter<"PokemonBattleHistory">
   }
 
@@ -8228,7 +8236,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFilter<"PokemonBattleHistory"> | number
     battle_date?: DateTimeFilter<"PokemonBattleHistory"> | Date | string
     winner_pokemon_id?: IntFilter<"PokemonBattleHistory"> | number
-    battle_duration?: StringFilter<"PokemonBattleHistory"> | string
+    battle_duration?: IntFilter<"PokemonBattleHistory"> | number
     battle_log?: JsonFilter<"PokemonBattleHistory">
   }, "id">
 
@@ -8262,7 +8270,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntWithAggregatesFilter<"PokemonBattleHistory"> | number
     battle_date?: DateTimeWithAggregatesFilter<"PokemonBattleHistory"> | Date | string
     winner_pokemon_id?: IntWithAggregatesFilter<"PokemonBattleHistory"> | number
-    battle_duration?: StringWithAggregatesFilter<"PokemonBattleHistory"> | string
+    battle_duration?: IntWithAggregatesFilter<"PokemonBattleHistory"> | number
     battle_log?: JsonWithAggregatesFilter<"PokemonBattleHistory">
   }
 
@@ -8361,7 +8369,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date?: Date | string
     winner_pokemon_id?: number | null
-    battle_duration?: string | null
+    battle_duration?: number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -8373,7 +8381,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date?: Date | string
     winner_pokemon_id?: number | null
-    battle_duration?: string | null
+    battle_duration?: number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -8384,7 +8392,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
-    battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
+    battle_duration?: NullableIntFieldUpdateOperationsInput | number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -8396,7 +8404,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
-    battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
+    battle_duration?: NullableIntFieldUpdateOperationsInput | number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -8408,7 +8416,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date?: Date | string
     winner_pokemon_id?: number | null
-    battle_duration?: string | null
+    battle_duration?: number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -8419,7 +8427,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
-    battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
+    battle_duration?: NullableIntFieldUpdateOperationsInput | number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -8431,7 +8439,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
-    battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
+    battle_duration?: NullableIntFieldUpdateOperationsInput | number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -8567,7 +8575,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date: Date | string
     winner_pokemon_id: number
-    battle_duration: string
+    battle_duration: number
     battle_log: JsonNullValueInput | InputJsonValue
   }
 
@@ -8580,7 +8588,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date: Date | string
     winner_pokemon_id: number
-    battle_duration: string
+    battle_duration: number
     battle_log: JsonNullValueInput | InputJsonValue
   }
 
@@ -8592,7 +8600,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: IntFieldUpdateOperationsInput | number
-    battle_duration?: StringFieldUpdateOperationsInput | string
+    battle_duration?: IntFieldUpdateOperationsInput | number
     battle_log?: JsonNullValueInput | InputJsonValue
   }
 
@@ -8605,7 +8613,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: IntFieldUpdateOperationsInput | number
-    battle_duration?: StringFieldUpdateOperationsInput | string
+    battle_duration?: IntFieldUpdateOperationsInput | number
     battle_log?: JsonNullValueInput | InputJsonValue
   }
 
@@ -8618,7 +8626,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date: Date | string
     winner_pokemon_id: number
-    battle_duration: string
+    battle_duration: number
     battle_log: JsonNullValueInput | InputJsonValue
   }
 
@@ -8630,7 +8638,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: IntFieldUpdateOperationsInput | number
-    battle_duration?: StringFieldUpdateOperationsInput | string
+    battle_duration?: IntFieldUpdateOperationsInput | number
     battle_log?: JsonNullValueInput | InputJsonValue
   }
 
@@ -8643,7 +8651,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: IntFieldUpdateOperationsInput | number
-    battle_duration?: StringFieldUpdateOperationsInput | string
+    battle_duration?: IntFieldUpdateOperationsInput | number
     battle_log?: JsonNullValueInput | InputJsonValue
   }
 
@@ -8872,6 +8880,7 @@ export namespace Prisma {
     pokemon_1_seed?: SortOrder
     pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
+    battle_duration?: SortOrder
   }
 
   export type PokemonBattleMaxOrderByAggregateInput = {
@@ -8903,6 +8912,7 @@ export namespace Prisma {
     pokemon_1_seed?: SortOrder
     pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
+    battle_duration?: SortOrder
   }
 
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -9103,6 +9113,7 @@ export namespace Prisma {
     pokemon_1_seed?: SortOrder
     pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
+    battle_duration?: SortOrder
   }
 
   export type PokemonBattleHistoryMaxOrderByAggregateInput = {
@@ -9137,6 +9148,7 @@ export namespace Prisma {
     pokemon_1_seed?: SortOrder
     pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
+    battle_duration?: SortOrder
   }
   export type JsonWithAggregatesFilter<$PrismaModel = never> =
     | PatchUndefined<

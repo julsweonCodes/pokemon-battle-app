@@ -1,10 +1,17 @@
 import { prismaInstance } from '@/app/api/lib/prisma/prisma-singleton';
 import { Pokemon, PokemonBattle, PokemonSkill } from '@/prisma/generated';
 import seedrandom from 'seedrandom';
+
+type BattleLogEntry = {
+  pokemonID: number;
+  turn: number;
+  action: PokemonSkill;
+  damageDealt: number;
+};
 export async function createBattle(pokemon_1_id: number, pokemon_2_id: number) {
   const randomSeed = Math.random();
 
-  await prismaInstance.pokemonBattle.create({
+  return await prismaInstance.pokemonBattle.create({
     data: {
       pokemon_1_id: pokemon_1_id,
       pokemon_2_id: pokemon_2_id,
@@ -15,6 +22,7 @@ export async function createBattle(pokemon_1_id: number, pokemon_2_id: number) {
 }
 
 export async function conductPokemonBattle(battle: PokemonBattle) {
+  const battleLog = [];
   const battleStart = Date.now();
   const pokemon1 = await prismaInstance.pokemon.findUnique({
     where: { id: battle.pokemon_1_id },
@@ -51,7 +59,14 @@ export async function conductPokemonBattle(battle: PokemonBattle) {
         pokemon1RandomSeed,
       );
       pokemon1LastAction = chosenSkill;
-      applySkill(pokemon2, chosenSkill, pokemon2LastAction);
+      const damage = applySkill(pokemon2, chosenSkill, pokemon2LastAction);
+      const battleLogEntry: BattleLogEntry = {
+        pokemonID: pokemon1.id,
+        turn: currentTurn,
+        action: chosenSkill,
+        damageDealt: damage,
+      };
+      battleLog.push(battleLogEntry);
     } else {
       const action = decideAction(pokemon2, pokemon2RandomSeed);
       const chosenSkill = pickSkill(
@@ -60,7 +75,14 @@ export async function conductPokemonBattle(battle: PokemonBattle) {
         pokemon2RandomSeed,
       );
       pokemon2LastAction = chosenSkill;
-      applySkill(pokemon1, chosenSkill, pokemon1LastAction);
+      const damage = applySkill(pokemon1, chosenSkill, pokemon1LastAction);
+      const battleLogEntry: BattleLogEntry = {
+        pokemonID: pokemon2.id,
+        turn: currentTurn,
+        action: chosenSkill,
+        damageDealt: damage,
+      };
+      battleLog.push(battleLogEntry);
     }
     currentTurn++;
   }
@@ -93,7 +115,8 @@ export async function conductPokemonBattle(battle: PokemonBattle) {
     },
     data: {
       winner_pokemon_id: battle.winner_pokemon_id,
-      battle_duration: battleDuration.toString(),
+      battle_duration: battleDuration,
+      battle_log: battleLog,
     },
   });
 }
@@ -167,20 +190,25 @@ function applySkill(
   defender: Pokemon,
   attackerSkill: PokemonSkill,
   defenderLastSkill: PokemonSkill | null,
-) {
+): number {
   if (!attackerSkill.is_attack) {
-    return;
+    // Not attacking? return
+    const damage = 0;
+    return damage;
   }
   if (!defenderLastSkill || defenderLastSkill.is_attack) {
-    defender.hit_points -= attackerSkill.damage;
-    return;
+    const damage = attackerSkill.damage;
+    defender.hit_points -= damage;
+    return damage;
   } else if (!defenderLastSkill.is_attack) {
     const damage = Math.ceil(attackerSkill.damage - defenderLastSkill.damage);
     if (damage <= 0) {
-      return;
+      return 0;
     }
     defender.hit_points -= damage;
+    return damage;
   }
+  return 0;
 }
 
 export async function getBattleStatistics() {
