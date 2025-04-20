@@ -153,7 +153,7 @@ function applySkill(
     // Not attacking? return
     return;
   }
-  // If Defender did not choose a skill , or if the defender chose to defend.
+  // If Defender did not choose a skill , or if the defender chose to attack.
   if (!defenderLastSkill || defenderLastSkill.is_attack) {
     defender.hit_points -= attackerSkill.damage;
     return;
