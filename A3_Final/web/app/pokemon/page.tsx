@@ -121,7 +121,6 @@ export default function Page() {
                             type={p.type}
                             level={p.level}
                             skillIds={p.skillIds}
-                            image_url={p.image_url}
                         />
                     ))}
                 </SimpleGrid>

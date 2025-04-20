@@ -59,3 +59,11 @@ export const POKEMON_SKILLS = [
   { name: 'Bulk Up', type: 'FIGHTING', damage: 0, is_attack: false },
   { name: 'Counter', type: 'FIGHTING', damage: 0, is_attack: false }
 ] as const;
+
+export const TOURNAMENT_VENUES = [
+  'Cerulean City Gym',
+  'Viridian City Gym',
+  'Indigo Plateau',
+  'Battle Frontier Arena',
+  'Lumiose City Stadium'
+] as const;
