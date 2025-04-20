@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "docker-compose -f ../docker-compose.yaml up -d database prisma-migrator-job && npm run compilePrisma && next dev",
     "build": "next build",
+    "build:dev": "tsc --noEmit && next build --no-lint",
     "start": "next start",
     "lint": "next lint",
     "compilePrisma": "npx prisma generate --schema=../shared/prisma/schema.prisma"
@@ -26,16 +27,17 @@
     "seedrandom": "^3.0.5"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
+    "@eslint/eslintrc": "3",
+    "@types/node": "20.17.30",
+    "@types/react": "18.3.20",
+    "@types/react-dom": "18.3.6",
+    "@types/scheduler": "0.26.0",
+    "eslint": "9",
     "eslint-config-next": "15.3.0",
-    "postcss": "^8.5.3",
-    "postcss-preset-mantine": "^1.17.0",
-    "postcss-simple-vars": "^7.0.1",
-    "prettier": "^3.5.3",
-    "typescript": "^5"
+    "postcss": "8.5.3",
+    "postcss-preset-mantine": "1.17.0",
+    "postcss-simple-vars": "7.0.1",
+    "prettier": "3.5.3",
+    "typescript": "5"
   }
 }
