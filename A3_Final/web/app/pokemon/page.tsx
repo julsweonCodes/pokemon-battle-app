@@ -39,7 +39,16 @@ function convertToPokemonData(pokemon: any): PokemonData {
         createdAt: new Date(pokemon.createdAt)
     };
 }
+function validateSkills(skillIds: number[]): boolean {
+    // Basically go thru pokemon skill list and check by index +1 of the skill list, ensure that there is at least 1 attack and 1 defense.
+    let foundAttack = false;
+    let foundDefense = false;
+    skillIds.map((skillId) => {
+        POKEMON_SKILLS[skillId - 1].is_attack ? foundAttack = true : foundDefense = true;
+    })
+    return foundAttack && foundDefense;
 
+}
 export default function Page() {
     const [modalOpen, setModalOpen] = useState(false);
     const [name, setName] = useState('');
@@ -85,12 +94,18 @@ export default function Page() {
                 setError('Please select a valid Pokemon');
                 return;
             }
-            
+
             // Validate skill selection
             if (skillIds.length === 0) {
                 setError('Please select at least one skill');
                 return;
             }
+
+            if (!validateSkills(skillIds)) {
+                setError("Please select at least 1 attack and 1 defense.")
+                return;
+            }
+
 
             // Use the API endpoint instead of PokemonService to avoid client-side Prisma calls
             const response = await fetch('/api/pokemon', {
@@ -111,10 +126,10 @@ export default function Page() {
             }
 
             const newPokemon = await response.json();
-            
+
             // Update local state with the new Pokemon
             setPokemonList([...pokemonList, convertToPokemonData(newPokemon)]);
-            
+
             // Reset form
             setName('');
             setType('');
@@ -157,7 +172,7 @@ export default function Page() {
         return POKEMON_SKILLS
             .filter((skill, index) => skill.type === type || skill.type === 'NORMAL')
             .map((skill, index) => ({
-                value: (index + 1).toString(), 
+                value: (index + 1).toString(),
                 label: `${skill.name} (${skill.is_attack ? 'Attack' : 'Defense'})`
             }));
     };
@@ -203,13 +218,13 @@ export default function Page() {
             )}
 
             {loading && <Text>Loading Pokémon...</Text>}
-            
+
             {!loading && (
                 <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing="md">
                     {pokemonList.map((p, index) => (
-                        <Pokemon 
-                            key={p.id || index} 
-                            name={p.pokemon_name} 
+                        <Pokemon
+                            key={p.id || index}
+                            name={p.pokemon_name}
                             number={(index + 1).toString().padStart(3, '0')}
                             type={p.pokemon_type}
                             level={p.level}
@@ -232,7 +247,7 @@ export default function Page() {
                             setType(selected?.type || '');
                         }}
                     />
-                    
+
                     <MultiSelect
                         label="Skills"
                         placeholder="Select skills"
