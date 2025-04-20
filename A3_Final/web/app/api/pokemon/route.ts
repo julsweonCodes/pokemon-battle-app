@@ -36,6 +36,7 @@ export async function POST(request: Request) {
     }));
     await prisma.pokemonSkill.createMany({
       data: formattedSkills,
+      skipDuplicates: true
     })
 
     const pokemon = await prisma.pokemon.create({
