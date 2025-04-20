@@ -37,62 +37,15 @@ export default function StatisticsPage() {
     setLoading(true);
     setError(null);
     try {
-      console.log('[statistics/page.tsx] Fetching data from /api/pokemon...');
-      const response = await fetch('/api/pokemon');
+      console.log('[statistics/page.tsx] Fetching data from /api/statistics...');
+      const response = await fetch('/api/statistics');
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.error || `API request failed with status ${response.status}`);
       }
-      const data = await response.json();
-      const pokemons: Pokemon[] = Array.isArray(data) ? data : [];
-      console.log(`[statistics/page.tsx] Received ${pokemons.length} Pokémon from API.`);
-      console.log('[statistics/page.tsx] Sample Pokémon data:', pokemons[0]);
-
-      const totalBattles = pokemons.reduce((acc, p) => acc + (p.battles_won || 0) + (p.battles_lost || 0), 0);
-      const totalWins = pokemons.reduce((acc, p) => acc + (p.battles_won || 0), 0);
-      const totalLosses = pokemons.reduce((acc, p) => acc + (p.battles_lost || 0), 0);
-      const winRate = totalBattles > 0 ? (totalWins / totalBattles) * 100 : 0;
-
-      const typeMap = new Map<string, number>();
-      pokemons.forEach((p) => {
-        const type = p.pokemon_type || 'Unknown';
-        const count = typeMap.get(type) || 0;
-        typeMap.set(type, count + 1);
-      });
-
-      const pokemonsByType = Array.from(typeMap.entries()).map(([name, value]) => ({
-        name,
-        value
-      }));
-
-      const battleStats = pokemons
-        .filter((p) => (p.battles_won || 0) + (p.battles_lost || 0) > 0)
-        .map((p) => ({
-          name: p.pokemon_name || 'Unnamed',
-          wins: p.battles_won || 0,
-          losses: p.battles_lost || 0
-        }))
-        .slice(0, 10);
-
-      const topWinners = pokemons
-        .filter((p) => (p.battles_won || 0) > 0)
-        .map((p) => ({
-          name: p.pokemon_name || 'Unnamed',
-          wins: p.battles_won || 0
-        }))
-        .slice(0, 5);
-
-      console.log('[statistics/page.tsx] Calculated Stats:', { totalBattles, totalWins, totalLosses, winRate });
-
-      setStats({
-        totalBattles,
-        totalWins,
-        totalLosses,
-        winRate,
-        pokemonsByType,
-        battleStats,
-        topWinners
-      });
+      const stats = await response.json();
+      console.log('[statistics/page.tsx] Received stats:', stats);
+      setStats(stats);
     } catch (err) {
       console.error('[statistics/page.tsx] Error in loadStats:', err);
       setError(err instanceof Error ? err.message : 'Failed to load statistics');

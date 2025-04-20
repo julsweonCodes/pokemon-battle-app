@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { Prisma } from '@prisma/client';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
-    const { pokemon1Id, pokemon2Id, winnerId } = await request.json();
+    const { pokemon1Id, pokemon2Id, winnerId, duration } = await request.json();
 
     // Convert IDs to numbers and validate
     const id1 = Number(pokemon1Id);
@@ -36,46 +39,71 @@ export async function POST(request: Request) {
       );
     }
 
-    // Update Pokemon 1
-    await prisma.pokemon.update({
-      where: { id: id1 },
-      data: {
-        battles_won: {
-          increment: winId === id1 ? 1 : 0
+    const battleLog: Prisma.JsonObject = {
+      rounds: [],
+      startTime: new Date().toISOString(),
+      pokemon1: {
+        id: id1,
+        name: pokemon1.pokemon_name,
+        startingHp: pokemon1.hit_points
+      },
+      pokemon2: {
+        id: id2,
+        name: pokemon2.pokemon_name,
+        startingHp: pokemon2.hit_points
+      },
+      winner: winId ? {
+        id: winId,
+        name: winId === id1 ? pokemon1.pokemon_name : pokemon2.pokemon_name
+      } : null
+    };
+
+    // Start a transaction to ensure data consistency
+    const [updatedPokemon1, updatedPokemon2, battleRecord] = await prisma.$transaction([
+      // Update Pokemon 1
+      prisma.pokemon.update({
+        where: { id: id1 },
+        data: {
+          battles_won: {
+            increment: winId === id1 ? 1 : 0
+          },
+          battles_lost: {
+            increment: winId === id2 ? 1 : 0
+          }
         },
-        battles_lost: {
-          increment: winId === id2 ? 1 : 0
-        }
-      },
-    });
-
-    // Update Pokemon 2
-    await prisma.pokemon.update({
-      where: { id: id2 },
-      data: {
-        battles_won: {
-          increment: winId === id2 ? 1 : 0
+      }),
+      // Update Pokemon 2
+      prisma.pokemon.update({
+        where: { id: id2 },
+        data: {
+          battles_won: {
+            increment: winId === id2 ? 1 : 0
+          },
+          battles_lost: {
+            increment: winId === id1 ? 1 : 0
+          }
         },
-        battles_lost: {
-          increment: winId === id1 ? 1 : 0
-        }
-      },
-    });
+      }),
+      // Create battle record
+      prisma.pokemonBattle.create({
+        data: {
+          pokemon_1_id: id1,
+          pokemon_2_id: id2,
+          winner_pokemon_id: winId,
+          pokemon_1_seed: Math.floor(Math.random() * 1000000),
+          pokemon_2_seed: Math.floor(Math.random() * 1000000),
+          battle_duration: duration || null,
+          battle_log: JSON.stringify(battleLog),
+          battle_date: new Date(),
+        },
+      })
+    ]);
 
-    // Create battle record
-    const battleRecord = await prisma.pokemonBattle.create({
-      data: {
-        pokemon_1_id: id1,
-        pokemon_2_id: id2,
-        winner_pokemon_id: winId,
-        pokemon_1_seed: Math.floor(Math.random() * 1000000),
-        pokemon_2_seed: Math.floor(Math.random() * 1000000),
-        battle_log: JSON.stringify({ rounds: [] }),
-        battle_date: new Date(),
-      },
+    return NextResponse.json({ 
+      battleRecord,
+      pokemon1: updatedPokemon1,
+      pokemon2: updatedPokemon2
     });
-
-    return NextResponse.json({ battleRecord });
   } catch (error) {
     console.error('Error in battle route:', error);
     return NextResponse.json(

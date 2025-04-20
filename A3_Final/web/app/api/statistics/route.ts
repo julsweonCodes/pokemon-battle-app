@@ -1,20 +1,13 @@
 import { NextResponse } from 'next/server';
-import { prismaInstance } from '@/app/api/lib/prisma/prisma-singleton';
+import prisma from '@/lib/prisma';
 
 export async function GET() {
   try {
-    const battles = await prismaInstance.pokemonBattle.findMany({
-      select: {
-        id: true,
-        pokemon_1_id: true,
-        pokemon_2_id: true,
-        winner_pokemon_id: true,
-        battle_date: true,
-        battle_duration: true
-      }
-    });
+    // Get total battles from PokemonBattle table
+    const totalBattles = await prisma.pokemonBattle.count();
 
-    const pokemons = await prismaInstance.pokemon.findMany({
+    // Get Pokemon with their battle stats
+    const pokemons = await prisma.pokemon.findMany({
       select: {
         id: true,
         pokemon_name: true,
@@ -24,15 +17,16 @@ export async function GET() {
       }
     });
 
-    const totalBattles = battles.length;
-    const totalWins = pokemons.reduce((acc, p) => acc + p.battles_won, 0);
-    const totalLosses = pokemons.reduce((acc, p) => acc + p.battles_lost, 0);
-    const winRate = totalBattles > 0 ? (totalWins / totalBattles) * 100 : 0;
+    // Calculate total wins (which should equal total losses)
+    const totalWins = pokemons.reduce((acc, p) => acc + (p.battles_won || 0), 0);
+    const totalLosses = pokemons.reduce((acc, p) => acc + (p.battles_lost || 0), 0);
+    const winRate = totalBattles > 0 ? (totalWins / (totalBattles * 2)) * 100 : 0;
 
+    // Calculate Pokemon distribution by type
     const typeMap = new Map<string, number>();
     pokemons.forEach(p => {
-      const count = typeMap.get(p.pokemon_type) || 0;
-      typeMap.set(p.pokemon_type, count + 1);
+      const type = p.pokemon_type || 'Unknown';
+      typeMap.set(type, (typeMap.get(type) || 0) + 1);
     });
 
     const pokemonsByType = Array.from(typeMap.entries()).map(([name, value]) => ({
@@ -40,21 +34,23 @@ export async function GET() {
       value
     }));
 
+    // Get battle stats for Pokemon that have participated in battles
     const battleStats = pokemons
-      .filter(p => p.battles_won + p.battles_lost > 0)
+      .filter(p => (p.battles_won || 0) + (p.battles_lost || 0) > 0)
       .map(p => ({
         name: p.pokemon_name,
-        wins: p.battles_won,
-        losses: p.battles_lost
+        wins: p.battles_won || 0,
+        losses: p.battles_lost || 0
       }))
       .sort((a, b) => (b.wins + b.losses) - (a.wins + a.losses))
       .slice(0, 10);
 
+    // Get top winners
     const topWinners = pokemons
-      .filter(p => p.battles_won > 0)
+      .filter(p => (p.battles_won || 0) > 0)
       .map(p => ({
         name: p.pokemon_name,
-        wins: p.battles_won
+        wins: p.battles_won || 0
       }))
       .sort((a, b) => b.wins - a.wins)
       .slice(0, 5);
