@@ -7,24 +7,36 @@ import { Pokemon } from '../components/pokemon/pokemon';
 // Define our own PokemonData interface for this component
 interface PokemonData {
     id?: number;
-    name: string;
-    type: string;
+    pokemon_name: string;
+    pokemon_type: string;
     level: number;
-    image_url: string;
-    skillIds: number[];
+    hit_points: number;
+    max_hit_points: number;
+    battles_won: number;
+    battles_lost: number;
+    image_url: string | null;
+    skills: number[];
+    instance_name: string | null;
+    is_archived: boolean;
+    createdAt: Date;
 }
 
 // Helper function to convert server Pokemon to PokemonData format
 function convertToPokemonData(pokemon: any): PokemonData {
     return {
         id: pokemon.id,
-        name: pokemon.pokemon_name,
-        type: pokemon.pokemon_type,
+        pokemon_name: pokemon.pokemon_name,
+        pokemon_type: pokemon.pokemon_type,
         level: pokemon.level || 1,
-        image_url: pokemon.image_url || '',
-        skillIds: Array.isArray(pokemon.skills) 
-            ? pokemon.skills.map((s: string | number) => typeof s === 'string' ? parseInt(s) : s)
-            : []
+        hit_points: pokemon.hit_points || 100,
+        max_hit_points: pokemon.max_hit_points || 100,
+        battles_won: pokemon.battles_won || 0,
+        battles_lost: pokemon.battles_lost || 0,
+        image_url: pokemon.image_url || null,
+        skills: Array.isArray(pokemon.skills) ? pokemon.skills.map((s: string | number) => typeof s === 'string' ? parseInt(s) : s) : [],
+        instance_name: pokemon.instance_name || null,
+        is_archived: pokemon.is_archived || false,
+        createdAt: new Date(pokemon.createdAt)
     };
 }
 
@@ -36,7 +48,7 @@ export default function Page() {
     const [pokemonList, setPokemonList] = useState<PokemonData[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
-    const [archiveLimit, setArchiveLimit] = useState<number | string>(10);
+    const [archiveLimit, setArchiveLimit] = useState<number | ''>(10);
     const [archiveStatus, setArchiveStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
 
     useEffect(() => {
@@ -52,9 +64,8 @@ export default function Page() {
                 throw new Error(`Failed to load Pokemon: ${response.status}`);
             }
             const data = await response.json();
-            
-            if (data && data.pokemons && Array.isArray(data.pokemons)) {
-                setPokemonList(data.pokemons.map(convertToPokemonData));
+            if (data && Array.isArray(data)) {
+                setPokemonList(data.map(convertToPokemonData));
             } else {
                 throw new Error('Invalid data format from API');
             }
@@ -167,7 +178,7 @@ export default function Page() {
                     label="Archive Battle Limit"
                     placeholder="Enter limit"
                     value={archiveLimit}
-                    onChange={setArchiveLimit}
+                    onChange={(val) => setArchiveLimit(val === '' ? '' : Number(val))}
                     min={1}
                     step={1}
                 />
@@ -198,11 +209,11 @@ export default function Page() {
                     {pokemonList.map((p, index) => (
                         <Pokemon 
                             key={p.id || index} 
-                            name={p.name} 
+                            name={p.pokemon_name} 
                             number={(index + 1).toString().padStart(3, '0')}
-                            type={p.type}
+                            type={p.pokemon_type}
                             level={p.level}
-                            skillIds={p.skillIds}
+                            skillIds={p.skills}
                         />
                     ))}
                 </SimpleGrid>
