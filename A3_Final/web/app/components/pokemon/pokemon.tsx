@@ -197,6 +197,7 @@ export default function Pokemon({ name, number, type, level, skillIds = [] }: Po
 }
 
 export type PokemonType = {
+  imageLink: unknown;
   name: string;
   number: string;
   image_url: string;
