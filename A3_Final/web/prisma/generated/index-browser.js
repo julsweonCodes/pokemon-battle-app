@@ -119,6 +119,7 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
 
 exports.Prisma.PokemonScalarFieldEnum = {
   id: 'id',
+  instance_name: 'instance_name',
   pokemon_name: 'pokemon_name',
   pokemon_type: 'pokemon_type',
   level: 'level',
@@ -128,7 +129,6 @@ exports.Prisma.PokemonScalarFieldEnum = {
   battles_lost: 'battles_lost',
   image_url: 'image_url',
   skills: 'skills',
-  instance_name: 'instance_name',
   is_archived: 'is_archived',
   createdAt: 'createdAt'
 };
@@ -146,18 +146,12 @@ exports.Prisma.PokemonBattleScalarFieldEnum = {
   tournamentId: 'tournamentId'
 };
 
-exports.Prisma.PokemonTournamentScalarFieldEnum = {
+exports.Prisma.TournamentScalarFieldEnum = {
   id: 'id',
   name: 'name',
   venue: 'venue',
   seed: 'seed',
   createdAt: 'createdAt'
-};
-
-exports.Prisma.ArchivedBattlesScalarFieldEnum = {
-  id: 'id',
-  battle_history_id: 'battle_history_id',
-  archive_date: 'archive_date'
 };
 
 exports.Prisma.PokemonSkillScalarFieldEnum = {
@@ -166,6 +160,12 @@ exports.Prisma.PokemonSkillScalarFieldEnum = {
   name: 'name',
   pokemon_type: 'pokemon_type',
   damage: 'damage'
+};
+
+exports.Prisma.ArchivedBattlesScalarFieldEnum = {
+  id: 'id',
+  battle_history_id: 'battle_history_id',
+  archive_date: 'archive_date'
 };
 
 exports.Prisma.PokemonBattleHistoryScalarFieldEnum = {
@@ -215,9 +215,9 @@ exports.Prisma.JsonNullValueFilter = {
 exports.Prisma.ModelName = {
   Pokemon: 'Pokemon',
   PokemonBattle: 'PokemonBattle',
-  PokemonTournament: 'PokemonTournament',
-  ArchivedBattles: 'ArchivedBattles',
+  Tournament: 'Tournament',
   PokemonSkill: 'PokemonSkill',
+  ArchivedBattles: 'ArchivedBattles',
   PokemonBattleHistory: 'PokemonBattleHistory'
 };
 
