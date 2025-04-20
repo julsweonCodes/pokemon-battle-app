@@ -29,7 +29,7 @@ model Pokemon {
 
   image_url String? @db.VarChar(255) // URL to Pokémon image
 
-  skills Int[] @default([]) // Array of general skills
+  skills String[] @default([]) // Array of skill names
 }
 
 model PokemonBattle {

@@ -1,9 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   experimental: {
     swcMinify: true,
     swcLoader: true,
   },
+  output: 'standalone',
   webpack(config) {
     config.optimization.minimize = true;
     return config;

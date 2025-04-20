@@ -1,11 +1,40 @@
-export const dynamic = 'force-dynamic'
-import { PrismaClient } from '../../../prisma/generated'
+import { NextResponse } from 'next/server';
+import { PrismaClient } from '@prisma/client';
 
-const prisma = new PrismaClient()
+let prisma: PrismaClient;
 
-export async function GET() {
-    const pokemons = await prisma.pokemon.findMany();
-    return Response.json({ pokemons })
+if (process.env.NODE_ENV === 'production') {
+  prisma = new PrismaClient();
+} else {
+  // @ts-ignore
+  if (!global.prisma) {
+    // @ts-ignore
+    global.prisma = new PrismaClient();
+  }
+  // @ts-ignore
+  prisma = global.prisma;
+}
+
+export async function GET(request: Request) {
+  try {
+    console.log('[API /api/pokemon] Received GET request.');
+
+    const dbPokemons = await prisma.pokemon.findMany({
+        orderBy: [
+            { battles_won: 'desc' }, 
+            { battles_lost: 'asc' },
+            { id: 'asc' } 
+        ]
+    });
+
+    console.log(`[API /api/pokemon] Fetched ${dbPokemons.length} Pokémon from PostgreSQL.`);
+    
+    return NextResponse.json(dbPokemons);
+
+  } catch (error) {
+    console.error('[API /api/pokemon] Error fetching Pokémon:', error);
+    return NextResponse.json({ error: 'Failed to fetch Pokémon data' }, { status: 500 });
+  }
 }
 
 export async function POST(req: Request) {

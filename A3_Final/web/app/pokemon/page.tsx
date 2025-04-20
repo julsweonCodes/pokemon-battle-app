@@ -1,8 +1,8 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { Text, Stack, Group, Button, Modal, Autocomplete, TextInput, MultiSelect, SimpleGrid, Notification } from '@mantine/core';
+import { Text, Stack, Group, Button, Modal, Autocomplete, TextInput, MultiSelect, SimpleGrid, Notification, Alert, Select } from '@mantine/core';
 import { POKEMON_LIST, POKEMON_SKILLS } from '../../constants/pokemon';
-import Pokemon from '@/app/components/pokemon/pokemon';
+import { Pokemon } from '@/app/components/pokemon/pokemon';
 import { PokemonService } from '../../services/pokemon-service';
 import { Pokemon as ServicePokemon } from '../../services/cache';
 
@@ -13,6 +13,7 @@ interface PokemonData {
     level: number;
     image_url: string;
     skillIds: number[];
+    dbId: number;
 }
 
 function convertToPokemonData(pokemon: ServicePokemon): PokemonData {
@@ -22,7 +23,8 @@ function convertToPokemonData(pokemon: ServicePokemon): PokemonData {
         type: pokemon.pokemon_type,
         level: pokemon.level,
         image_url: pokemon.image_url || '',
-        skillIds: pokemon.skills.map(s => parseInt(s))
+        skillIds: pokemon.skills.map(s => parseInt(s)),
+        dbId: pokemon.id || 0
     };
 }
 
@@ -34,7 +36,6 @@ export default function Page() {
     const [pokemonList, setPokemonList] = useState<PokemonData[]>([]);
     const [error, setError] = useState<string | null>(null);
 
-    // Load Pokemon on mount
     useEffect(() => {
         loadPokemon();
     }, []);
@@ -42,18 +43,29 @@ export default function Page() {
     const loadPokemon = async () => {
         try {
             const pokemons = await PokemonService.getAllPokemons();
-            const convertedPokemon = pokemons.map(convertToPokemonData);
+            const convertedPokemon: PokemonData[] = pokemons.map((p: any) => ({
+                id: p.id || 0,
+                name: p.pokemon_name,
+                type: p.pokemon_type,
+                level: p.level,
+                image_url: p.image_url || '',
+                skillIds: Array.isArray(p.skills) ? p.skills.map((s: string) => parseInt(s)) : [],
+                dbId: p.id
+            }));
             setPokemonList(convertedPokemon);
-        } catch (err) {
-            setError('Failed to load Pokemon');
-            console.error('Error loading Pokemon:', err);
+        } catch (error) {
+            console.error('Error loading Pokemon:', error);
+            setPokemonList([]);
         }
     };
 
     const handleAddPokemon = async () => {
         try {
             const selectedPokemon = POKEMON_LIST.find(p => p.name === name);
-            if (!selectedPokemon) return;
+            if (!selectedPokemon) {
+                setError('Invalid Pokemon selected');
+                return;
+            }
 
             const newPokemon = await PokemonService.createPokemon({
                 pokemon_name: selectedPokemon.name,
@@ -64,26 +76,34 @@ export default function Page() {
                 battles_won: 0,
                 battles_lost: 0,
                 image_url: selectedPokemon.image_url,
-                skills: skillIds.map(id => id.toString()),
-                createdAt: new Date()
+                skills: skillIds.map(id => id.toString())
             });
-            
-            // Update local state
-            setPokemonList([...pokemonList, convertToPokemonData(newPokemon)]);
-            
-            // Reset form
-            setName('');
-            setType('');
-            setSkillIds([]);
-            setModalOpen(false);
-            setError(null);
+
+            if (newPokemon) {
+                setPokemonList([...pokemonList, {
+                    id: newPokemon.id || 0,
+                    name: newPokemon.pokemon_name,
+                    type: newPokemon.pokemon_type,
+                    level: newPokemon.level,
+                    image_url: newPokemon.image_url || '',
+                    skillIds: Array.isArray(newPokemon.skills) ? newPokemon.skills.map(s => parseInt(s)) : [],
+                    dbId: newPokemon.id
+                }]);
+                
+                setName('');
+                setType('');
+                setSkillIds([]);
+                setModalOpen(false);
+                setError(null);
+            } else {
+                throw new Error('Failed to create Pokemon');
+            }
         } catch (err) {
             setError('Failed to add Pokemon');
             console.error('Error adding Pokemon:', err);
         }
     };
 
-    // Get available skills for the selected Pokemon type
     const getAvailableSkills = () => {
         if (!type) return [];
         return POKEMON_SKILLS
@@ -95,95 +115,60 @@ export default function Page() {
     };
 
     return (
-        <Stack p="md">
-            {error && (
-                <Notification 
-                    color="red" 
-                    title="Error" 
-                    onClose={() => setError(null)}
-                >
-                    {error}
-                </Notification>
-            )}
-
-            <Group justify="space-between">
-                <Text size="xl" fw={700}>Pokémon List</Text>
-                <Button onClick={() => setModalOpen(true)}>Add Pokémon</Button>
+        <div>
+            <Group justify="space-between" mb="md">
+                <Text size="xl" fw={700}>Pokemon List</Text>
+                <Button onClick={() => setModalOpen(true)}>Add Pokemon</Button>
             </Group>
 
-            {pokemonList.length > 0 ? (
-                <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing="md">
-                    {pokemonList.map((p, index) => (
-                        <Pokemon 
-                            key={p.id || index} 
-                            name={p.name} 
-                            number={(index + 1).toString().padStart(3, '0')}
-                            type={p.type}
-                            level={p.level}
-                            skillIds={p.skillIds}
-                            image_url={p.image_url}
-                        />
-                    ))}
-                </SimpleGrid>
-            ) : (
-                <Text ta="center" c="dimmed" mt="xl">No Pokémon yet. Click "Add Pokémon" to get started!</Text>
+            {error && (
+                <Alert color="red" mb="md">
+                    {error}
+                </Alert>
             )}
 
-            <Modal
-                opened={modalOpen}
-                onClose={() => setModalOpen(false)}
-                title="Add a New Pokémon"
-                size="md"
-            >
+            <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing="md">
+                {pokemonList.map((pokemon) => (
+                    <Pokemon
+                        key={pokemon.id || 0}
+                        name={pokemon.name}
+                        number={(pokemon.id || 0).toString().padStart(3, '0')}
+                        type={pokemon.type}
+                        level={pokemon.level}
+                        skillIds={pokemon.skillIds}
+                        image_url={pokemon.image_url}
+                    />
+                ))}
+            </SimpleGrid>
+
+            <Modal opened={modalOpen} onClose={() => setModalOpen(false)} title="Add Pokemon">
                 <Stack>
-                    <Autocomplete
-                        label="Search Pokémon"
-                        placeholder="Type to search..."
-                        data={POKEMON_LIST.map(p => p.name)}
+                    <Select
+                        label="Pokemon"
+                        placeholder="Select a Pokemon"
+                        data={POKEMON_LIST.map(p => ({ value: p.name, label: p.name }))}
                         value={name}
                         onChange={(value) => {
-                            setName(value);
-                            const selectedPokemon = POKEMON_LIST.find(p => p.name === value);
-                            if (selectedPokemon) {
-                                setType(selectedPokemon.type);
-                                setSkillIds([]);
-                            }
+                            setName(value || '');
+                            const selected = POKEMON_LIST.find(p => p.name === value);
+                            setType(selected?.type || '');
                         }}
-                        limit={20}
-                        comboboxProps={{ withinPortal: true }}
+                    />
+                    
+                    <MultiSelect
+                        label="Skills"
+                        placeholder="Select skills"
+                        data={getAvailableSkills()}
+                        value={skillIds.map(id => id.toString())}
+                        onChange={(value) => setSkillIds(value.map(v => parseInt(v)))}
                     />
 
-                    <TextInput
-                        label="Level"
-                        value="1"
-                        readOnly
-                    />
-
-                    {type && (
-                        <MultiSelect
-                            label="Select Skills (max 3)"
-                            placeholder="Pick skills"
-                            data={getAvailableSkills()}
-                            value={skillIds.map(id => id.toString())}
-                            onChange={(values) => {
-                                if (values.length <= 3) {
-                                    setSkillIds(values.map(v => parseInt(v)));
-                                }
-                            }}
-                            maxValues={3}
-                            searchable
-                            clearable
-                        />
-                    )}
-
-                    <Group justify="flex-end" mt="md">
-                        <Button variant="light" onClick={() => setModalOpen(false)}>Cancel</Button>
-                        <Button onClick={handleAddPokemon} disabled={!name || skillIds.length === 0}>
-                            Add Pokémon
-                        </Button>
+                    <Group justify="flex-end">
+                        <Button variant="default" onClick={() => setModalOpen(false)}>Cancel</Button>
+                        <Button onClick={handleAddPokemon}>Add</Button>
                     </Group>
                 </Stack>
             </Modal>
-        </Stack>
+        </div>
     );
 }

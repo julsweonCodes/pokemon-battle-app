@@ -13,6 +13,9 @@ import MainAppShell from './components/app-shell';
 export const metadata = {
   title: 'Pokemon App',
   description: 'Pokemon App from Team 38 in CS 6310',
+  icons: {
+    icon: '/icon',
+  },
 };
 
 export default function RootLayout({

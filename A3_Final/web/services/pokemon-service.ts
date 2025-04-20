@@ -3,30 +3,70 @@ import { PersistenceService } from './persistence-service';
 
 export class PokemonService {
   static async createPokemon(pokemon: Omit<Pokemon, 'id'>) {
-    return PersistenceService.createPokemon(pokemon);
+    try {
+      return await PersistenceService.createPokemon(pokemon);
+    } catch (error) {
+      console.error('Error in PokemonService.createPokemon:', error);
+      throw error;
+    }
   }
 
   static async getPokemon(id: number) {
-    return PersistenceService.getPokemon(id);
+    try {
+      return await PersistenceService.getPokemon(id);
+    } catch (error) {
+      console.error('Error in PokemonService.getPokemon:', error);
+      throw error;
+    }
   }
 
   static async getAllPokemons() {
-    return PersistenceService.getAllPokemons();
+    try {
+      const pokemons = await PersistenceService.getAllPokemons();
+      if (!pokemons || !Array.isArray(pokemons)) {
+        console.warn('No pokemons found or invalid response');
+        return [];
+      }
+      return pokemons;
+    } catch (error) {
+      console.error('Error in PokemonService.getAllPokemons:', error);
+      return [];
+    }
   }
 
   static async updatePokemon(id: number, pokemon: Partial<Pokemon>) {
-    return PersistenceService.updatePokemon(id, pokemon);
+    try {
+      return await PersistenceService.updatePokemon(id, pokemon);
+    } catch (error) {
+      console.error('Error in PokemonService.updatePokemon:', error);
+      throw error;
+    }
   }
 
   static async deletePokemon(id: number) {
-    return PersistenceService.deletePokemon(id);
+    try {
+      return await PersistenceService.deletePokemon(id);
+    } catch (error) {
+      console.error('Error in PokemonService.deletePokemon:', error);
+      throw error;
+    }
   }
 
   static async getSkill(id: number) {
-    return PersistenceService.getSkill(id);
+    try {
+      return await PersistenceService.getSkill(id);
+    } catch (error) {
+      console.error('Error in PokemonService.getSkill:', error);
+      throw error;
+    }
   }
 
   static async getAllSkills() {
-    return PersistenceService.getAllSkills();
+    try {
+      return await PersistenceService.getAllSkills();
+    } catch (error) {
+      console.error('Error in PokemonService.getAllSkills:', error);
+      throw error;
+    }
   }
 } 
