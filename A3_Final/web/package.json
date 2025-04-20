@@ -40,7 +40,6 @@
   "devDependencies": {
     "@eslint/eslintrc": "3",
     "@types/node": "^20.17.30",
-    "@types/pg": "^8.11.13",
     "@types/react": "18.3.20",
     "@types/react-dom": "18.3.6",
     "@types/scheduler": "0.26.0",

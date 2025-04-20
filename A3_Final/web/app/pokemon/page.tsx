@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { Text, Stack, Group, Button, Modal, Autocomplete, TextInput, MultiSelect, SimpleGrid, Notification, Alert, Select, NumberInput } from '@mantine/core';
+import { Text, Stack, Group, Button, Modal, Autocomplete, TextInput, MultiSelect, SimpleGrid, Notification, Alert, Select } from '@mantine/core';
 import { POKEMON_LIST, POKEMON_SKILLS } from '../../constants/pokemon';
 import { Pokemon } from '@/app/components/pokemon/pokemon';
 import { PokemonService } from '../../services/pokemon-service';
@@ -44,7 +44,7 @@ export default function Page() {
 
     const loadPokemon = async () => {
         try {
-            const pokemons = await PokemonService.getAllPokemons(true);
+            const pokemons = await PokemonService.getAllPokemons();
             const convertedPokemon: PokemonData[] = pokemons.map((p: any) => ({
                 id: p.id || 0,
                 name: p.pokemon_name,
@@ -80,10 +80,17 @@ export default function Page() {
                 image_url: selectedPokemon.image_url,
                 skills: skillIds.map(id => id.toString())
             });
-            
+
             if (newPokemon) {
-                // Force refresh Pokemon list from server
-                await loadPokemon();
+                setPokemonList([...pokemonList, {
+                    id: newPokemon.id || 0,
+                    name: newPokemon.pokemon_name,
+                    type: newPokemon.pokemon_type,
+                    level: newPokemon.level,
+                    image_url: newPokemon.image_url || '',
+                    skillIds: Array.isArray(newPokemon.skills) ? newPokemon.skills.map(s => parseInt(s)) : [],
+                    dbId: newPokemon.id
+                }]);
                 
                 setName('');
                 setType('');
@@ -96,36 +103,6 @@ export default function Page() {
         } catch (err) {
             setError('Failed to add Pokemon');
             console.error('Error adding Pokemon:', err);
-        }
-    };
-
-    const handleArchive = async () => {
-        setArchiveStatus(null);
-        if (typeof archiveLimit !== 'number' || archiveLimit <= 0) {
-            setArchiveStatus({ type: 'error', message: 'Please enter a valid positive number for the limit.' });
-            return;
-        }
-
-        try {
-            const response = await fetch('/api/pokemon/archive', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ limit: archiveLimit }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Failed to archive battles');
-            }
-
-            setArchiveStatus({ type: 'success', message: data.message || 'Battles archived successfully!' });
-
-        } catch (err: any) {
-            setArchiveStatus({ type: 'error', message: err.message || 'An error occurred during archiving.' });
-            console.error('Error archiving battles:', err);
         }
     };
 
@@ -143,38 +120,8 @@ export default function Page() {
         <div>
             <Group justify="space-between" mb="md">
                 <Text size="xl" fw={700}>Pokemon List</Text>
-                <Group>
-                    <Button color="red" onClick={() => {
-                        window.location.reload();
-                        fetch('/api/pokemon', {cache: 'reload'});
-                    }}>Clear Cache</Button>
-                    <Button onClick={() => setModalOpen(true)}>Add Pokemon</Button>
-                </Group>
+                <Button onClick={() => setModalOpen(true)}>Add Pokemon</Button>
             </Group>
-
-            {/* Archive Section */}
-            <Group mb="md">
-                <NumberInput
-                    label="Archive Battle Limit"
-                    placeholder="Enter limit"
-                    value={archiveLimit}
-                    onChange={setArchiveLimit}
-                    min={1}
-                    step={1}
-                />
-                <Button onClick={handleArchive} mt="xl">Archive Battles</Button>
-            </Group>
-
-            {archiveStatus && (
-                <Notification
-                    color={archiveStatus.type === 'success' ? 'teal' : 'red'}
-                    title={archiveStatus.type === 'success' ? 'Success' : 'Error'}
-                    onClose={() => setArchiveStatus(null)}
-                    mb="md"
-                >
-                    {archiveStatus.message}
-                </Notification>
-            )}
 
             {error && (
                 <Alert color="red" mb="md">

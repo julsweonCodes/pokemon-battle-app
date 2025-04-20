@@ -47,7 +47,7 @@ class PokemonDatabase extends Dexie {
   constructor() {
     super('PokemonDatabase');
     this.version(1).stores({
-      pokemons: '++id, dbId, pokemon_name, pokemon_type, level, hit_points, max_hit_points, battles_won, battles_lost, image_url, skills, createdAt, is_archived, instance_name',
+      pokemons: '++id, dbId, pokemon_name, pokemon_type, level, hit_points, max_hit_points, battles_won, battles_lost, image_url, skills, createdAt',
       skills: '++id, name, type, power, accuracy, pp, description',
       battles: '++id, pokemon_1_id, pokemon_2_id, pokemon_1_seed, pokemon_2_seed, battle_date, winner_pokemon_id, battle_duration, battle_log'
     });

@@ -1,7 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Text, Stack, Group, Button, Modal, SimpleGrid, Alert, Card, NumberInput, ActionIcon } from '@mantine/core';
-import { IconArchive } from '@tabler/icons-react';
+import { Text, Stack, Group, Button, Modal, SimpleGrid, Alert, Card } from '@mantine/core';
 import { POKEMON_LIST, POKEMON_SKILLS } from '../../constants/pokemon';
 import { Pokemon as PokemonDisplay } from '@/app/components/pokemon/pokemon';
 import { PokemonService } from '../../services/pokemon-service';
@@ -31,8 +30,6 @@ export default function Battle() {
   const [pokemons, setPokemons] = useState<Pokemon[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [seedValue, setSeedValue] = useState<string | number>(123);
-  const [apiError, setApiError] = useState<string | null>(null);
   
   const {
     pokemon1,
@@ -42,9 +39,8 @@ export default function Battle() {
     battleLog,
     isSimulating,
     toggleSimulation,
-    resetBattle,
-    setSeed,
-    removeSeed
+    attack,
+    resetBattle
   } = useBattleStore();
 
   useEffect(() => {
@@ -52,40 +48,12 @@ export default function Battle() {
       try {
         setLoading(true);
         setError(null);
+        const pokemonData = await PokemonService.getAllPokemons();
         
-        // Add timestamp to URL to prevent caching
-        const timestamp = new Date().getTime();
-        const url = `/api/pokemon?_t=${timestamp}`;
-        
-        console.log(`[Battle] Fetching Pokemon from API (${timestamp})...`);
-        
-        // Use fetch with no-cache and no-store options
-        const response = await fetch(url, { 
-          cache: 'no-store',
-          headers: {
-            'Cache-Control': 'no-cache, no-store, must-revalidate',
-            'Pragma': 'no-cache',
-            'Expires': '0'
-          }
-        });
-        
-        if (!response.ok) {
-            console.error('[Battle] API response not OK:', response.status, response.statusText);
-            throw new Error(`Failed to fetch initial pokemon list: ${response.status} ${response.statusText}`);
+        if (!pokemonData || !Array.isArray(pokemonData)) {
+          throw new Error('Invalid Pokemon data received');
         }
-        
-        const pokemonData = await response.json();
-        console.log('[Battle] Received Pokemon data:', pokemonData);
-        
-        if (!Array.isArray(pokemonData)) {
-          console.error('[Battle] Pokemon data is not an array:', pokemonData);
-          throw new Error('Pokemon data format is invalid');
-        }
-        
-        if (pokemonData.length === 0) {
-          console.warn('[Battle] Received empty Pokemon array');
-        }
-        
+
         setPokemons(pokemonData);
       } catch (error) {
         console.error('Error loading pokemons:', error);
@@ -104,105 +72,15 @@ export default function Battle() {
     number: pokemon.id?.toString().padStart(3, '0') || '000',
     type: pokemon.pokemon_type,
     level: pokemon.level,
-    skillIds: Array.isArray(pokemon.skills) ? pokemon.skills.map(s => parseInt(s)) : [],
+    skillIds: pokemon.skills.map(s => parseInt(s)),
     image_url: pokemon.image_url || ''
   });
 
-  const handleArchive = async (pokemonId: number | undefined) => {
-      if (pokemonId === undefined) return;
-      setApiError(null);
-      console.log(`Attempting to archive Pokémon ID: ${pokemonId}`);
-      try {
-          const response = await fetch(`/api/pokemon/${pokemonId}/archive`, {
-              method: 'POST'
-          });
-          if (!response.ok) {
-              const errorData = await response.json();
-              throw new Error(errorData.error || `Failed to archive (status ${response.status})`);
-          }
-          console.log(`Pokémon ${pokemonId} archived successfully.`);
-          setPokemons(prevPokemons => prevPokemons.filter(p => p.id !== pokemonId));
-          
-          if (pokemon1?.id === pokemonId) setPokemon1(null);
-          if (pokemon2?.id === pokemonId) setPokemon2(null);
-
-      } catch (err) {
-          console.error('Error archiving pokemon:', err);
-          setApiError(err instanceof Error ? err.message : 'An unknown error occurred');
-      }
-  };
-
   return (
     <Stack p="md">
-      <Group justify="space-between">
-        <Text size="xl" fw={700} ta="center">Pokémon Battle Arena</Text>
-        <Button color="blue" onClick={() => {
-          setLoading(true);
-          setError(null);
-          
-          // Add timestamp to URL to prevent caching
-          const timestamp = new Date().getTime();
-          const url = `/api/pokemon?_t=${timestamp}`;
-          
-          console.log(`[Battle] Manually refreshing Pokemon data (${timestamp})...`);
-          
-          fetch(url, { 
-            cache: 'no-store',
-            headers: {
-              'Cache-Control': 'no-cache, no-store, must-revalidate',
-              'Pragma': 'no-cache',
-              'Expires': '0'
-            }
-          })
-            .then(res => {
-              if (!res.ok) {
-                console.error('[Battle] Manual refresh failed:', res.status, res.statusText);
-                throw new Error(`Failed to refresh Pokemon: ${res.status} ${res.statusText}`);
-              }
-              return res.json();
-            })
-            .then(data => {
-              console.log('[Battle] Manual refresh succeeded, data:', data);
-              if (Array.isArray(data)) {
-                setPokemons(data);
-              } else {
-                console.error('[Battle] Manual refresh returned non-array:', data);
-                throw new Error('Received invalid data format');
-              }
-              setLoading(false);
-            })
-            .catch(err => {
-              console.error('[Battle] Manual refresh error:', err);
-              setError('Failed to refresh: ' + (err.message || 'Unknown error'));
-              setLoading(false);
-            });
-        }}>Refresh Pokemon</Button>
-      </Group>
+      <Text size="xl" fw={700} ta="center">Pokémon Battle Arena</Text>
       
-      <Group justify="center" mb="md">
-        <NumberInput
-          label="Battle Seed"
-          placeholder="Enter seed value"
-          value={seedValue}
-          onChange={setSeedValue}
-          allowDecimal={false}
-          step={1}
-          miw={150}
-        />
-        <Button onClick={() => typeof seedValue === 'number' && setSeed(seedValue)} disabled={typeof seedValue !== 'number'}>
-          Set Seed
-        </Button>
-        <Button onClick={removeSeed} color="orange">
-          Remove Seed
-        </Button>
-      </Group>
-      
-      {apiError && (
-        <Alert color="red" mb="md" title="Action Failed" withCloseButton onClose={() => setApiError(null)}>
-          {apiError}
-        </Alert>
-      )}
-      {error && !loading && (
+      {error && (
         <Alert color="red" mb="md">
           {error}
         </Alert>
@@ -215,11 +93,14 @@ export default function Battle() {
               {pokemon1 ? (
                 <PokemonDisplay {...convertToBattlePokemon(pokemon1)} />
               ) : (
-                <Text ta="center" c="dimmed">Select Pokémon 1</Text>
+                <Text ta="center" c="dimmed">No Pokémon selected</Text>
               )}
             </Card.Section>
             <Card.Section>
               <Stack>
+                <Button disabled={!pokemon1 || !pokemon2} onClick={() => attack('normal')}>
+                  Attack
+                </Button>
                 <Button onClick={resetBattle}>New Battle</Button>
               </Stack>
             </Card.Section>
@@ -234,7 +115,7 @@ export default function Battle() {
               {pokemon2 ? (
                 <PokemonDisplay {...convertToBattlePokemon(pokemon2)} />
               ) : (
-                <Text ta="center" c="dimmed">Select Pokémon 2</Text>
+                <Text ta="center" c="dimmed">No Pokémon selected</Text>
               )}
             </Card.Section>
             <Card.Section>
@@ -251,46 +132,39 @@ export default function Battle() {
           </Stack>
         </Card>
       </Group>
+      
+      {apiError && (
+        <Alert color="red" mb="md" title="Action Failed" withCloseButton onClose={() => setApiError(null)}>
+          {apiError}
+        </Alert>
+      )}
+      {error && !loading && (
+        <Alert color="red" mb="md">
+          {error}
+        </Alert>
+      )}
 
       <Text size="lg" fw={500} ta="center" mt="md">Available Pokémon</Text>
       {loading ? (
         <Text ta="center" c="dimmed">Loading Pokemon...</Text>
       ) : pokemons.length === 0 ? (
-        <Text ta="center" c="dimmed">No Pokemon available.</Text>
+        <Text ta="center" c="dimmed">No Pokemon available. Add some Pokemon to get started!</Text>
       ) : (
         <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }}>
           {pokemons.map((pokemon) => (
             <Card 
               key={pokemon.id} 
               withBorder 
-              padding="sm"
-              style={{ 
-                 cursor: 'pointer', 
-                 opacity: (pokemon1?.id === pokemon.id || pokemon2?.id === pokemon.id) ? 0.5 : 1 
+              style={{ cursor: 'pointer' }}
+              onClick={() => {
+                if (!pokemon1) {
+                  setPokemon1(pokemon);
+                } else if (!pokemon2) {
+                  setPokemon2(pokemon);
+                }
               }}
             >
-              <Card.Section onClick={() => {
-                 if (pokemon1?.id === pokemon.id || pokemon2?.id === pokemon.id) return;
-                 if (!pokemon1) setPokemon1(pokemon);
-                 else if (!pokemon2) setPokemon2(pokemon);
-              }} style={{ cursor: 'pointer' }}>
-                 <PokemonDisplay {...convertToBattlePokemon(pokemon)} />
-              </Card.Section>
-              
-              <Group justify="flex-end" mt="xs">
-                 <ActionIcon 
-                    variant="light"
-                    color="gray"
-                    size="lg"
-                    onClick={(e) => { 
-                        e.stopPropagation();
-                        handleArchive(pokemon.id);
-                    }}
-                    title={`Archive ${pokemon.pokemon_name}`}
-                  >
-                     <IconArchive size={18} />
-                 </ActionIcon>
-              </Group>
+              <PokemonDisplay {...convertToBattlePokemon(pokemon)} />
             </Card>
           ))}
         </SimpleGrid>

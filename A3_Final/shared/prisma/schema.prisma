@@ -32,9 +32,7 @@ model Pokemon {
 
   image_url        String?  @db.VarChar(255)             // URL to Pokémon image
 
-  skills           String[] @default([])                 // Array of skill names
-  
-  is_archived      Boolean  @default(false)              // Whether this Pokémon is archived
+  skills           Int[] @default([])                 // Array of general skills
 
   instance_name    String?  @db.VarChar(255)             // Instance name for the Pokemon
   
@@ -57,7 +55,7 @@ model PokemonBattle {
 
   winner_pokemon_id  Int?                                     // Foreign key for the winner
 
-  battle_duration    String?                                  // Duration of the battle (INTERVAL is treated as String)
+  battle_duration    Int?                                  // Duration of the battle in ms
 
   battle_log         Json?                                    // Battle log in JSON format
 
@@ -123,7 +121,7 @@ model PokemonBattleHistory {
 
   winner_pokemon_id Int                    
 
-  battle_duration   String                
+  battle_duration   Int                
 
   battle_log        Json                  
 

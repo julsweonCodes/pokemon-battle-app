@@ -2,10 +2,6 @@ import { db, Pokemon, PokemonSkill, initDB } from './cache';
 import { POKEMON_LIST, POKEMON_SKILLS } from '../constants/pokemon';
 import { PrismaClient } from '@prisma/client';
 
-declare global {
-  var prisma: PrismaClient | undefined;
-}
-
 interface PrismaPokemon {
   id: number;
   pokemon_name: string;
@@ -19,7 +15,7 @@ interface PrismaPokemon {
   skills: string[];
 }
 
-export interface PokemonData {
+interface PokemonData {
   id?: number;
   pokemon_name: string;
   pokemon_type: string;
@@ -28,12 +24,10 @@ export interface PokemonData {
   max_hit_points: number;
   battles_won: number;
   battles_lost: number;
-  image_url: string | null;
+  image_url: string;
   skills: string[];
   createdAt?: Date;
   dbId?: number;
-  instance_name?: string;
-  is_archived?: boolean;
 }
 
 interface PokemonSkillData {
@@ -49,26 +43,23 @@ interface PokemonListItem {
   image_url: string;
 }
 
+let prisma: PrismaClient | null = null;
+
 async function getPrismaClient(): Promise<PrismaClient | null> {
   if (typeof window !== 'undefined') {
-    console.log('[persistence-service.ts] getPrismaClient called from browser - returning null');
     return null;
   }
 
-  try {
-    if (!global.prisma) {
-      console.log('[persistence-service.ts] Creating new PrismaClient instance');
-      global.prisma = new PrismaClient();
-      await global.prisma.$connect();
-      console.log('[persistence-service.ts] PrismaClient connected successfully');
-    } else {
-      console.log('[persistence-service.ts] Reusing existing PrismaClient instance');
+  if (!prisma) {
+    try {
+      prisma = new PrismaClient();
+      await prisma.$connect();
+    } catch (error) {
+      console.error('Failed to initialize Prisma client:', error);
+      return null;
     }
-    return global.prisma;
-  } catch (error) {
-    console.error('[persistence-service.ts] Failed to initialize Prisma client:', error);
-    return null;
   }
+  return prisma;
 }
 
 function getSkillsForType(type: string): string[] {
@@ -113,9 +104,9 @@ export class PersistenceService {
     return this.initializationPromise;
   }
 
-  static async getAllPokemons(forceRefresh: boolean = false): Promise<PokemonData[]> {
+  static async getAllPokemons() {
     const callId = Math.random().toString(36).substring(7);
-    console.log(`[persistence-service.ts] getAllPokemons [${callId}] called. forceRefresh: ${forceRefresh}. Awaiting ensureInitialized...`);
+    console.log(`[persistence-service.ts] getAllPokemons [${callId}] called. Awaiting ensureInitialized...`);
     try {
         await this.ensureInitialized();
         console.log(`[persistence-service.ts] getAllPokemons [${callId}] ensureInitialized resolved. isServer: ${this.isServer}`);
@@ -124,10 +115,8 @@ export class PersistenceService {
         throw initError; 
     }
     
-    const useDexie = !this.isServer && !forceRefresh;
-    console.log(`[persistence-service.ts] getAllPokemons [${callId}] - useDexie: ${useDexie}`);
-
-    if (useDexie) {
+    if (!this.isServer) {
+      // dexie client because indexed db doesnt work server side
       try {
         const isOpen = db.isOpen();
         console.log(`[persistence-service.ts] getAllPokemons [${callId}] - Before Dexie call. db.isOpen(): ${isOpen}`);
@@ -140,7 +129,7 @@ export class PersistenceService {
         console.log(`[persistence-service.ts] getAllPokemons [${callId}] - Calling db.pokemons.toArray()...`);
         const result = await db.pokemons.toArray();
         console.log(`[persistence-service.ts] getAllPokemons [${callId}] - db.pokemons.toArray() succeeded.`);
-        return result.map(p => ({ ...p, image_url: p.image_url || null })) as PokemonData[];
+        return result;
       } catch (error) {
         console.error(`[persistence-service.ts] getAllPokemons [${callId}] - Error fetching from Dexie:`, error);
         throw error; 
@@ -152,15 +141,10 @@ export class PersistenceService {
         if (!client) {
           throw new Error('PostgreSQL client not available on server');
         }
-        const dbPokemons = await client.pokemon.findMany({
-             // @ts-ignore 
-             where: { is_archived: false }, 
-             orderBy: { id: 'desc' } 
-         });
+        const dbPokemons = await client.pokemon.findMany({ orderBy: { id: 'desc' } });
         return dbPokemons.map((dbPokemon) => ({
           id: dbPokemon.id,
           dbId: dbPokemon.id,
-          instance_name: dbPokemon.instance_name || undefined,
           pokemon_name: dbPokemon.pokemon_name,
           pokemon_type: dbPokemon.pokemon_type,
           level: dbPokemon.level,
@@ -168,40 +152,28 @@ export class PersistenceService {
           max_hit_points: dbPokemon.max_hit_points,
           battles_won: dbPokemon.battles_won,
           battles_lost: dbPokemon.battles_lost,
-          image_url: dbPokemon.image_url || null,
+          image_url: dbPokemon.image_url || '',
           skills: dbPokemon.skills,
-          createdAt: dbPokemon.createdAt,
-          is_archived: dbPokemon.is_archived || false
+          createdAt: new Date() 
         }));
       } catch (error) {
         console.error('[persistence-service.ts] getAllPokemons - Error fetching from PostgreSQL:', error);
         throw error; 
       }
     }
-    return [];
   }
 
-  static async createPokemon(pokemon: Omit<PokemonData, 'id' | 'instance_name'>): Promise<PokemonData> {
-    await this.ensureInitialized();
+  static async createPokemon(pokemon: Omit<PokemonData, 'id'>) {
+    await this.ensureInitialized(); 
     
     if (!this.isServer) {
       try {
         if (!db.isOpen()) throw new Error("Dexie DB not open for create");
-        const tempInstanceName = `${pokemon.pokemon_name}-${Date.now()}`;
-        // @ts-ignore 
         const dexieId = await db.pokemons.add({
           ...pokemon,
-          instance_name: tempInstanceName,
           createdAt: new Date()
-        } as Pokemon);
-        const createdPokemon: PokemonData = {
-            id: dexieId,
-            ...pokemon,
-            instance_name: tempInstanceName,
-            createdAt: new Date(),
-            dbId: undefined 
-        };
-        return createdPokemon;
+        });
+        return { id: dexieId, ...pokemon };
       } catch (error) {
         console.error('Error creating Pokemon in Dexie:', error);
         throw error;
@@ -210,8 +182,7 @@ export class PersistenceService {
       try {
         const client = await getPrismaClient();
         if (!client) throw new Error('PostgreSQL client not available');
-        
-        const newPokemon = await client.pokemon.create({ 
+        const dbPokemon = await client.pokemon.create({ 
            data: {
               pokemon_name: pokemon.pokemon_name,
               pokemon_type: pokemon.pokemon_type,
@@ -221,27 +192,16 @@ export class PersistenceService {
               battles_won: pokemon.battles_won,
               battles_lost: pokemon.battles_lost,
               image_url: pokemon.image_url,
-              skills: pokemon.skills,
-              is_archived: false
+              skills: pokemon.skills
             }
          });
-
-         const instanceName = `${newPokemon.pokemon_name.toLowerCase().replace(/\s+/g, '-')}-${newPokemon.id}`;
-         // @ts-ignore - Ignore instance_name type error for Prisma update
-         const updatedPokemon = await client.pokemon.update({
-             where: { id: newPokemon.id },
-             data: { instance_name: instanceName }
-         });
-
-        const createdPokemon: PokemonData = {
-           id: updatedPokemon.id,
-           dbId: updatedPokemon.id,
-           ...pokemon,
-           instance_name: updatedPokemon.instance_name ?? instanceName,
-           skills: updatedPokemon.skills,
-           createdAt: updatedPokemon.createdAt
-        };
-        return createdPokemon;
+         return {
+            id: dbPokemon.id,
+            dbId: dbPokemon.id,
+            ...pokemon,
+            skills: dbPokemon.skills,
+            createdAt: new Date()
+         };
       } catch (error) {
         console.error('Error creating Pokemon in PostgreSQL:', error);
         throw error;
@@ -249,20 +209,13 @@ export class PersistenceService {
     }
   }
 
-  static async getPokemon(id: number): Promise<PokemonData | null> {
+  static async getPokemon(id: number) {
     await this.ensureInitialized(); 
     
     if (!this.isServer) {
       try {
         if (!db.isOpen()) throw new Error("Dexie DB not open for get");
-        const pokemon = await db.pokemons.get(id);
-        if (!pokemon) return null;
-        
-        const pokemonData: PokemonData = {
-            ...pokemon,
-            image_url: pokemon.image_url ?? null
-        };
-        return pokemonData;
+        return await db.pokemons.get(id);
       } catch (error) {
         console.error('Error fetching from Dexie:', error);
         throw error;
@@ -283,22 +236,18 @@ export class PersistenceService {
             max_hit_points: dbPokemon.max_hit_points,
             battles_won: dbPokemon.battles_won,
             battles_lost: dbPokemon.battles_lost,
-            image_url: dbPokemon.image_url || null,
+            image_url: dbPokemon.image_url || '',
             skills: dbPokemon.skills,
-            createdAt: new Date(),
-            // @ts-ignore 
-            instance_name: dbPokemon.instance_name,
-            is_archived: dbPokemon.is_archived || false
+            createdAt: new Date()
         };
       } catch (error) {
         console.error('Error fetching from PostgreSQL:', error);
         throw error;
       }
     }
-    return null;
   }
 
-  static async updatePokemon(id: number, updates: Partial<PokemonData>): Promise<boolean> {
+  static async updatePokemon(id: number, updates: Partial<PokemonData>) {
     await this.ensureInitialized(); 
     
     if (!this.isServer) {
@@ -324,7 +273,7 @@ export class PersistenceService {
     }
   }
 
-  static async deletePokemon(id: number): Promise<boolean> {
+  static async deletePokemon(id: number) {
     await this.ensureInitialized();
     
     if (!this.isServer) {
@@ -349,8 +298,8 @@ export class PersistenceService {
     }
   }
 
-  static async recordBattleResult(winnerId: number, loserId: number): Promise<boolean> {
-    await this.ensureInitialized();
+  static async recordBattleResult(winnerId: number, loserId: number) {
+    await this.ensureInitialized(); 
     console.log(`[persistence-service.ts] recordBattleResult called: Winner ID ${winnerId}, Loser ID ${loserId}`);
 
     if (!this.isServer) {
@@ -371,7 +320,7 @@ export class PersistenceService {
         console.error('[persistence-service.ts] Error recording battle result in Dexie:', error);
       }
 
-      if (dexieSuccess) {
+      if (dexieSuccess) { 
           console.log(`[persistence-service.ts] Calling API route /api/battle/record to update PostgreSQL...`);
           try {
               const response = await fetch('/api/battle/record', {
@@ -391,7 +340,7 @@ export class PersistenceService {
               return true; 
           } catch (error) {
               console.error('[persistence-service.ts] Error calling /api/battle/record:', error);
-              return false; 
+              return false;
           }
       } else {
           console.warn('[persistence-service.ts] Skipping PostgreSQL update via API because Dexie update failed.');
@@ -399,30 +348,77 @@ export class PersistenceService {
       }
 
     } else {
-      console.warn('[persistence-service.ts] recordBattleResult called on server-side. No action taken.');
       return false; 
     }
   }
 
-  static async getSkill(id: number): Promise<PokemonSkill | undefined> {
-    await this.ensureInitialized();
-    const skills = await this.getAllSkills();
-    return skills.find(skill => skill.id === id);
+  static async getSkill(id: number) {
+    await this.ensureInitialized(); 
+    if (!db.isOpen()) throw new Error("Dexie DB not open for getSkill");
+    return db.skills.get(id);
   }
 
-  static async getAllSkills(): Promise<PokemonSkill[]> {
-    await this.ensureInitialized();
-    return POKEMON_SKILLS.map(skill => ({
-      ...skill,
-      power: skill.damage,
-      accuracy: 100,
-      pp: 15,
-      description: `${skill.name} is a ${skill.type.toLowerCase()} type move that deals ${skill.damage} damage.`
-    }));
+  static async getAllSkills() {
+    await this.ensureInitialized(); 
+    if (!db.isOpen()) throw new Error("Dexie DB not open for getAllSkills");
+    return db.skills.toArray();
   }
 
-  static async prepopulatePokemons(): Promise<boolean> {
-    await this.ensureInitialized();
-    return true; 
+  static async prepopulatePokemons() {
+    await this.ensureInitialized(); 
+    
+    if (!this.isServer) {
+      try {
+        if (!db.isOpen()) throw new Error("Dexie DB not open for prepopulate");
+        const count = await db.pokemons.count();
+        if (count === 0) {
+          for (const pokemon of POKEMON_LIST) {
+            await db.pokemons.add({
+              pokemon_name: pokemon.name,
+              pokemon_type: pokemon.type,
+              level: Math.floor(Math.random() * 50) + 1,
+              hit_points: Math.floor(Math.random() * 100) + 50,
+              max_hit_points: Math.floor(Math.random() * 100) + 50,
+              battles_won: 0,
+              battles_lost: 0,
+              image_url: pokemon.image_url,
+              skills: getSkillsForType(pokemon.type),
+              createdAt: new Date()
+            });
+          }
+        }
+        return true;
+      } catch (error) {
+        console.error('Error prepopulating Dexie:', error);
+        throw error;
+      }
+    } else {
+      try {
+        const client = await getPrismaClient();
+        if (!client) throw new Error('PostgreSQL client not available');
+        const count = await client.pokemon.count();
+        if (count === 0) {
+          for (const pokemon of POKEMON_LIST) {
+            await client.pokemon.create({
+              data: {
+                pokemon_name: pokemon.name,
+                pokemon_type: pokemon.type,
+                level: Math.floor(Math.random() * 50) + 1,
+                hit_points: Math.floor(Math.random() * 100) + 50,
+                max_hit_points: Math.floor(Math.random() * 100) + 50,
+                battles_won: 0,
+                battles_lost: 0,
+                image_url: pokemon.image_url,
+                skills: getSkillsForType(pokemon.type)
+              }
+            });
+          }
+        }
+        return true;
+      } catch (error) {
+        console.error('Error prepopulating PostgreSQL:', error);
+        throw error;
+      }
+    }
   }
 }

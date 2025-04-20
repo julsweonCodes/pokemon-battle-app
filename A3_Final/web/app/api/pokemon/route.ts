@@ -17,7 +17,29 @@ if (process.env.NODE_ENV === 'production') {
 
 export async function GET(request: Request) {
   try {
-    console.log('[API /api/pokemon] Received GET request.', { url: request.url });
+    console.log('[API /api/pokemon] Received GET request.');
+
+    const dbPokemons = await prisma.pokemon.findMany({
+        orderBy: [
+            { battles_won: 'desc' }, 
+            { battles_lost: 'asc' },
+            { id: 'asc' } 
+        ]
+    });
+
+    console.log(`[API /api/pokemon] Fetched ${dbPokemons.length} Pokémon from PostgreSQL.`);
+    
+    return NextResponse.json(dbPokemons);
+
+  } catch (error) {
+    console.error('[API /api/pokemon] Error fetching Pokémon:', error);
+    return NextResponse.json({ error: 'Failed to fetch Pokémon data' }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+    const body = await req.json();
+    const { name, type, image_url, skills } = body;
 
     // Set cache control headers
     const headers = new Headers({

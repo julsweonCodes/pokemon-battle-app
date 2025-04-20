@@ -1,20 +1,6 @@
 import { create, StateCreator } from 'zustand';
 import { Pokemon } from '@/services/cache';
 import { PersistenceService } from '@/services/persistence-service';
-import seedrandom from 'seedrandom';
-import { POKEMON_SKILLS } from '@/constants/pokemon'; // Import skills constant
-
-// Define types for RNG and previous actions
-type Rng = ReturnType<typeof seedrandom>;
-type ActionType = 'attack' | 'defend' | 'idle';
-
-// Define Skill type based on the constant
-interface SkillData {
-    name: string;
-    type: string;
-    damage: number;
-    is_attack: boolean;
-}
 
 interface BattleState {
   pokemon1: Pokemon | null;
@@ -25,33 +11,15 @@ interface BattleState {
   winner: Pokemon | null;
   battleLog: string[];
   isSimulating: boolean;
-
-  // New state for seeded RNG and turn logic
-  pokemon1Seed: number | null;
-  pokemon2Seed: number | null;
-  rng1: Rng;
-  rng2: Rng;
-  pokemon1PrevAction: ActionType;
-  pokemon2PrevAction: ActionType;
-  isPlayer1Turn: boolean;
-
-  setPokemon1: (pokemon: Pokemon | null) => void;
-  setPokemon2: (pokemon: Pokemon | null) => void;
+  setPokemon1: (pokemon: Pokemon) => void;
+  setPokemon2: (pokemon: Pokemon) => void;
   attack: (type: 'normal' | 'special') => void;
   defend: () => void;
   resetBattle: () => void;
   toggleSimulation: () => void;
-
-  // New methods
-  setSeed: (seed: number) => void;
-  removeSeed: () => void;
-  takeTurn: () => void; // New function to handle a single turn based on requirements
 }
 
 type BattleStore = StateCreator<BattleState>;
-
-const defaultRng = seedrandom(); // Default RNG if no seed is set
-const DEFENSE_REDUCTION = 5; // Example defense reduction value
 
 export const useBattleStore = create<BattleState>((set, get) => ({
   pokemon1: null,
@@ -63,181 +31,20 @@ export const useBattleStore = create<BattleState>((set, get) => ({
   battleLog: [],
   isSimulating: false,
 
-  // Initialize new state
-  pokemon1Seed: null,
-  pokemon2Seed: null,
-  rng1: defaultRng,
-  rng2: defaultRng,
-  pokemon1PrevAction: 'idle',
-  pokemon2PrevAction: 'idle',
-  isPlayer1Turn: true,
-
-  setPokemon1: (pokemon: Pokemon | null) => {
-    if (pokemon === null) {
-      set({ pokemon1: null, pokemon1HP: 0 });
-      return;
-    }
-    const seed = get().pokemon1Seed;
-    set({
-      pokemon1: pokemon,
+  setPokemon1: (pokemon: Pokemon) => {
+    set({ 
+      pokemon1: pokemon, 
       pokemon1HP: pokemon.hit_points,
-      winner: null,
-      isGameOver: false,
-      isPlayer1Turn: true,
-      pokemon1PrevAction: 'idle',
-      pokemon2PrevAction: 'idle',
-      rng1: seed !== null ? seedrandom(seed.toString()) : defaultRng,
-      battleLog: get().pokemon2
-        ? [`${pokemon.pokemon_name} vs ${get().pokemon2?.pokemon_name}! Battle Start!`]
-        : [`${pokemon.pokemon_name} entered the battle! Waiting for opponent...`]
+      battleLog: [`${pokemon.pokemon_name} has entered the battle!`]
     });
   },
 
-  setPokemon2: (pokemon: Pokemon | null) => {
-    if (pokemon === null) {
-      set({ pokemon2: null, pokemon2HP: 0 });
-      return;
-    }
-    const seed = get().pokemon2Seed;
-    set({
-      pokemon2: pokemon,
+  setPokemon2: (pokemon: Pokemon) => {
+    set({ 
+      pokemon2: pokemon, 
       pokemon2HP: pokemon.hit_points,
-      rng2: seed !== null ? seedrandom(seed.toString()) : defaultRng,
-      battleLog: get().pokemon1
-        ? [`${get().pokemon1?.pokemon_name} vs ${pokemon.pokemon_name}! Battle Start!`]
-        : [...get().battleLog, `${pokemon.pokemon_name} entered the battle! Waiting for opponent...`]
+      battleLog: [...get().battleLog, `${pokemon.pokemon_name} has entered the battle!`]
     });
-  },
-
-  setSeed: (seed: number) => {
-    console.log(`[battle.ts] Setting seed: ${seed}`);
-    const p1Seed = seed;
-    const p2Seed = seed + 1;
-    set({
-      pokemon1Seed: p1Seed,
-      pokemon2Seed: p2Seed,
-      rng1: seedrandom(p1Seed.toString()),
-      rng2: seedrandom(p2Seed.toString()),
-    });
-  },
-
-  removeSeed: () => {
-    console.log(`[battle.ts] Removing seed`);
-    set({
-      pokemon1Seed: null,
-      pokemon2Seed: null,
-      rng1: defaultRng, // Reset to default non-seeded RNG
-      rng2: defaultRng,
-    });
-  },
-
-  takeTurn: () => {
-    const { 
-      pokemon1, pokemon2, pokemon1HP, pokemon2HP, isGameOver, 
-      isPlayer1Turn, pokemon1PrevAction, pokemon2PrevAction 
-    } = get();
-
-    if (isGameOver || !pokemon1 || !pokemon2) return;
-
-    console.log(`[battle.ts] takeTurn called. Player ${isPlayer1Turn ? 1 : 2}'s turn.`);
-
-    const attacker = isPlayer1Turn ? pokemon1 : pokemon2;
-    const defender = isPlayer1Turn ? pokemon2 : pokemon1;
-    let attackerHP = isPlayer1Turn ? pokemon1HP : pokemon2HP;
-    let defenderHP = isPlayer1Turn ? pokemon2HP : pokemon1HP;
-    const defenderPrevAction = isPlayer1Turn ? pokemon2PrevAction : pokemon1PrevAction;
-
-    const hpRatio = attackerHP / attacker.hit_points;
-    
-    // @ts-ignore
-    const randomAction = isPlayer1Turn ? get().rng1() : get().rng2();
-    let chosenAction: ActionType;
-    let log = [];
-
-    // 1. Determine Action (Attack/Defend)
-    if (hpRatio >= 0.7) {
-      chosenAction = randomAction < 0.8 ? 'attack' : 'defend';
-    } else if (hpRatio >= 0.3) {
-      chosenAction = randomAction < 0.5 ? 'attack' : 'defend';
-    } else {
-      chosenAction = randomAction < 0.3 ? 'attack' : 'defend';
-    }
-    log.push(`${attacker.pokemon_name} decided to ${chosenAction}! (HP: ${attackerHP}/${attacker.hit_points}, Roll: ${randomAction.toFixed(2)})`);
-
-    // 2. Select Skill
-    const availableSkills = POKEMON_SKILLS.filter(skill => 
-        attacker.skills.includes(skill.name) && 
-        skill.is_attack === (chosenAction === 'attack')
-    ) as SkillData[];
-
-    let selectedSkill: SkillData | null = null;
-    if (availableSkills.length > 0) {
-        // @ts-ignore
-        const randomSkillRoll = isPlayer1Turn ? get().rng1() : get().rng2(); 
-        const skillIndex = Math.floor(randomSkillRoll * availableSkills.length);
-        selectedSkill = availableSkills[skillIndex];
-        log.push(`${attacker.pokemon_name} chose ${selectedSkill.name}!`);
-    } else {
-        log.push(`${attacker.pokemon_name} has no suitable ${chosenAction} skills! Skipping action.`);
-        set(state => ({
-            isPlayer1Turn: !state.isPlayer1Turn,
-            [isPlayer1Turn ? 'pokemon1PrevAction' : 'pokemon2PrevAction']: 'idle',
-            battleLog: [...state.battleLog, ...log]
-        }));
-        if (get().isSimulating) {
-            setTimeout(() => get().takeTurn(), 1000);
-        }
-        return; 
-    }
-
-    let finalDamage = 0;
-    let newDefenderHP = defenderHP;
-    let currentTurnGameOver = false;
-    let currentTurnWinner: Pokemon | null = null;
-    let currentTurnLoser: Pokemon | null = null;
-
-    if (chosenAction === 'attack' && selectedSkill) {
-        const baseDamage = selectedSkill.damage;
-        log.push(`Base damage: ${baseDamage}.`);
-        let defenseReduction = 0;
-        if (defenderPrevAction === 'defend') {
-            defenseReduction = DEFENSE_REDUCTION;
-            log.push(`${defender.pokemon_name} defended last turn! Reducing damage by ${defenseReduction}.`);
-        }
-        finalDamage = Math.max(0, baseDamage - defenseReduction);
-        log.push(`Damage after defense: ${finalDamage}.`);
-        finalDamage = Math.ceil(finalDamage);
-        log.push(`Final damage (rounded up): ${finalDamage}.`);
-        newDefenderHP = Math.max(0, defenderHP - finalDamage);
-        log.push(`${defender.pokemon_name} HP: ${newDefenderHP}/${defender.hit_points}`);
-        currentTurnGameOver = newDefenderHP <= 0;
-        if (currentTurnGameOver) {
-            currentTurnWinner = attacker;
-            currentTurnLoser = defender;
-            log.push(`${currentTurnWinner.pokemon_name} wins the battle!`);
-        }
-    } else {
-      log.push(`${attacker.pokemon_name} is defending!`);
-    }
-
-    set(state => ({
-        [isPlayer1Turn ? 'pokemon2HP' : 'pokemon1HP']: newDefenderHP,
-        [isPlayer1Turn ? 'pokemon1PrevAction' : 'pokemon2PrevAction']: chosenAction,
-        isGameOver: currentTurnGameOver,
-        winner: currentTurnWinner,
-        isPlayer1Turn: currentTurnGameOver ? state.isPlayer1Turn : !state.isPlayer1Turn,
-        battleLog: [...state.battleLog, ...log],
-    }));
-
-    if (currentTurnGameOver && currentTurnWinner && currentTurnLoser && currentTurnWinner.id && currentTurnLoser.id) {
-        console.log('[battle.ts] Game Over. Calling PersistenceService.recordBattleResult...');
-        PersistenceService.recordBattleResult(currentTurnWinner.id, currentTurnLoser.id)
-            .then(success => console.log('[battle.ts] PersistenceService.recordBattleResult returned:', success))
-            .catch(err => console.error('[battle.ts] Error calling PersistenceService.recordBattleResult:', err));
-    }
-    else if (!currentTurnGameOver && get().isSimulating) {
-      setTimeout(() => get().takeTurn(), 1000);
-    }
   },
 
   attack: (type: 'normal' | 'special') => {
@@ -376,38 +183,29 @@ export const useBattleStore = create<BattleState>((set, get) => ({
 
   resetBattle: () => {
     const state = get();
-    // Re-initialize RNGs based on current seeds when resetting
-    const p1Rng = state.pokemon1Seed !== null ? seedrandom(state.pokemon1Seed.toString()) : defaultRng;
-    const p2Rng = state.pokemon2Seed !== null ? seedrandom(state.pokemon2Seed.toString()) : defaultRng;
     set({
       pokemon1HP: state.pokemon1?.hit_points || 0,
       pokemon2HP: state.pokemon2?.hit_points || 0,
       isGameOver: false,
       winner: null,
       battleLog: state.pokemon1 && state.pokemon2 ? 
-        [`${state.pokemon1.pokemon_name} vs ${state.pokemon2.pokemon_name}! New Battle!`] : 
+        [`${state.pokemon1.pokemon_name} and ${state.pokemon2.pokemon_name} are ready for a new battle!`] : 
         [],
-      isSimulating: false,
-      pokemon1PrevAction: 'idle',
-      pokemon2PrevAction: 'idle',
-      isPlayer1Turn: true,
-      rng1: p1Rng,
-      rng2: p2Rng,
+      isSimulating: false
     });
   },
 
   toggleSimulation: () => {
-    const { isSimulating, isGameOver } = get();
-    const newIsSimulating = !isSimulating;
+    const state = get();
+    const newIsSimulating = !state.isSimulating;
     
-    set(state => ({
+    set({ 
       isSimulating: newIsSimulating,
       battleLog: [...state.battleLog, newIsSimulating ? 'Auto battle started!' : 'Auto battle stopped!']
-    }));
+    });
 
-    // If starting simulation and game isn't over, trigger the first turn
-    if (newIsSimulating && !isGameOver) {
-      get().takeTurn();
+    if (newIsSimulating && !state.isGameOver) {
+      get().attack('normal');
     }
   }
 })); 
