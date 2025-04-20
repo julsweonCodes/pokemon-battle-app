@@ -2450,6 +2450,8 @@ export namespace Prisma {
     id: number | null
     pokemon_1_id: number | null
     pokemon_2_id: number | null
+    pokemon_1_seed: number | null
+    pokemon_2_seed: number | null
     winner_pokemon_id: number | null
   }
 
@@ -2457,6 +2459,8 @@ export namespace Prisma {
     id: number | null
     pokemon_1_id: number | null
     pokemon_2_id: number | null
+    pokemon_1_seed: number | null
+    pokemon_2_seed: number | null
     winner_pokemon_id: number | null
   }
 
@@ -2464,6 +2468,8 @@ export namespace Prisma {
     id: number | null
     pokemon_1_id: number | null
     pokemon_2_id: number | null
+    pokemon_1_seed: number | null
+    pokemon_2_seed: number | null
     battle_date: Date | null
     winner_pokemon_id: number | null
     battle_duration: string | null
@@ -2473,6 +2479,8 @@ export namespace Prisma {
     id: number | null
     pokemon_1_id: number | null
     pokemon_2_id: number | null
+    pokemon_1_seed: number | null
+    pokemon_2_seed: number | null
     battle_date: Date | null
     winner_pokemon_id: number | null
     battle_duration: string | null
@@ -2482,6 +2490,8 @@ export namespace Prisma {
     id: number
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date: number
     winner_pokemon_id: number
     battle_duration: number
@@ -2494,6 +2504,8 @@ export namespace Prisma {
     id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     winner_pokemon_id?: true
   }
 
@@ -2501,6 +2513,8 @@ export namespace Prisma {
     id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     winner_pokemon_id?: true
   }
 
@@ -2508,6 +2522,8 @@ export namespace Prisma {
     id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     battle_date?: true
     winner_pokemon_id?: true
     battle_duration?: true
@@ -2517,6 +2533,8 @@ export namespace Prisma {
     id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     battle_date?: true
     winner_pokemon_id?: true
     battle_duration?: true
@@ -2526,6 +2544,8 @@ export namespace Prisma {
     id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     battle_date?: true
     winner_pokemon_id?: true
     battle_duration?: true
@@ -2623,6 +2643,8 @@ export namespace Prisma {
     id: number
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date: Date
     winner_pokemon_id: number | null
     battle_duration: string | null
@@ -2652,6 +2674,8 @@ export namespace Prisma {
     id?: boolean
     pokemon_1_id?: boolean
     pokemon_2_id?: boolean
+    pokemon_1_seed?: boolean
+    pokemon_2_seed?: boolean
     battle_date?: boolean
     winner_pokemon_id?: boolean
     battle_duration?: boolean
@@ -2662,6 +2686,8 @@ export namespace Prisma {
     id?: boolean
     pokemon_1_id?: boolean
     pokemon_2_id?: boolean
+    pokemon_1_seed?: boolean
+    pokemon_2_seed?: boolean
     battle_date?: boolean
     winner_pokemon_id?: boolean
     battle_duration?: boolean
@@ -2672,6 +2698,8 @@ export namespace Prisma {
     id?: boolean
     pokemon_1_id?: boolean
     pokemon_2_id?: boolean
+    pokemon_1_seed?: boolean
+    pokemon_2_seed?: boolean
     battle_date?: boolean
     winner_pokemon_id?: boolean
     battle_duration?: boolean
@@ -2682,13 +2710,15 @@ export namespace Prisma {
     id?: boolean
     pokemon_1_id?: boolean
     pokemon_2_id?: boolean
+    pokemon_1_seed?: boolean
+    pokemon_2_seed?: boolean
     battle_date?: boolean
     winner_pokemon_id?: boolean
     battle_duration?: boolean
     battle_log?: boolean
   }
 
-  export type PokemonBattleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "pokemon_1_id" | "pokemon_2_id" | "battle_date" | "winner_pokemon_id" | "battle_duration" | "battle_log", ExtArgs["result"]["pokemonBattle"]>
+  export type PokemonBattleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "pokemon_1_id" | "pokemon_2_id" | "pokemon_1_seed" | "pokemon_2_seed" | "battle_date" | "winner_pokemon_id" | "battle_duration" | "battle_log", ExtArgs["result"]["pokemonBattle"]>
 
   export type $PokemonBattlePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "PokemonBattle"
@@ -2697,6 +2727,8 @@ export namespace Prisma {
       id: number
       pokemon_1_id: number
       pokemon_2_id: number
+      pokemon_1_seed: number
+      pokemon_2_seed: number
       battle_date: Date
       winner_pokemon_id: number | null
       battle_duration: string | null
@@ -3127,6 +3159,8 @@ export namespace Prisma {
     readonly id: FieldRef<"PokemonBattle", 'Int'>
     readonly pokemon_1_id: FieldRef<"PokemonBattle", 'Int'>
     readonly pokemon_2_id: FieldRef<"PokemonBattle", 'Int'>
+    readonly pokemon_1_seed: FieldRef<"PokemonBattle", 'Int'>
+    readonly pokemon_2_seed: FieldRef<"PokemonBattle", 'Int'>
     readonly battle_date: FieldRef<"PokemonBattle", 'DateTime'>
     readonly winner_pokemon_id: FieldRef<"PokemonBattle", 'Int'>
     readonly battle_duration: FieldRef<"PokemonBattle", 'String'>
@@ -6544,6 +6578,8 @@ export namespace Prisma {
     battle_id: number | null
     pokemon_1_id: number | null
     pokemon_2_id: number | null
+    pokemon_1_seed: number | null
+    pokemon_2_seed: number | null
     winner_pokemon_id: number | null
   }
 
@@ -6552,6 +6588,8 @@ export namespace Prisma {
     battle_id: number | null
     pokemon_1_id: number | null
     pokemon_2_id: number | null
+    pokemon_1_seed: number | null
+    pokemon_2_seed: number | null
     winner_pokemon_id: number | null
   }
 
@@ -6560,6 +6598,8 @@ export namespace Prisma {
     battle_id: number | null
     pokemon_1_id: number | null
     pokemon_2_id: number | null
+    pokemon_1_seed: number | null
+    pokemon_2_seed: number | null
     battle_date: Date | null
     winner_pokemon_id: number | null
     battle_duration: string | null
@@ -6570,6 +6610,8 @@ export namespace Prisma {
     battle_id: number | null
     pokemon_1_id: number | null
     pokemon_2_id: number | null
+    pokemon_1_seed: number | null
+    pokemon_2_seed: number | null
     battle_date: Date | null
     winner_pokemon_id: number | null
     battle_duration: string | null
@@ -6580,6 +6622,8 @@ export namespace Prisma {
     battle_id: number
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date: number
     winner_pokemon_id: number
     battle_duration: number
@@ -6593,6 +6637,8 @@ export namespace Prisma {
     battle_id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     winner_pokemon_id?: true
   }
 
@@ -6601,6 +6647,8 @@ export namespace Prisma {
     battle_id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     winner_pokemon_id?: true
   }
 
@@ -6609,6 +6657,8 @@ export namespace Prisma {
     battle_id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     battle_date?: true
     winner_pokemon_id?: true
     battle_duration?: true
@@ -6619,6 +6669,8 @@ export namespace Prisma {
     battle_id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     battle_date?: true
     winner_pokemon_id?: true
     battle_duration?: true
@@ -6629,6 +6681,8 @@ export namespace Prisma {
     battle_id?: true
     pokemon_1_id?: true
     pokemon_2_id?: true
+    pokemon_1_seed?: true
+    pokemon_2_seed?: true
     battle_date?: true
     winner_pokemon_id?: true
     battle_duration?: true
@@ -6727,6 +6781,8 @@ export namespace Prisma {
     battle_id: number
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date: Date
     winner_pokemon_id: number
     battle_duration: string
@@ -6757,6 +6813,8 @@ export namespace Prisma {
     battle_id?: boolean
     pokemon_1_id?: boolean
     pokemon_2_id?: boolean
+    pokemon_1_seed?: boolean
+    pokemon_2_seed?: boolean
     battle_date?: boolean
     winner_pokemon_id?: boolean
     battle_duration?: boolean
@@ -6768,6 +6826,8 @@ export namespace Prisma {
     battle_id?: boolean
     pokemon_1_id?: boolean
     pokemon_2_id?: boolean
+    pokemon_1_seed?: boolean
+    pokemon_2_seed?: boolean
     battle_date?: boolean
     winner_pokemon_id?: boolean
     battle_duration?: boolean
@@ -6779,6 +6839,8 @@ export namespace Prisma {
     battle_id?: boolean
     pokemon_1_id?: boolean
     pokemon_2_id?: boolean
+    pokemon_1_seed?: boolean
+    pokemon_2_seed?: boolean
     battle_date?: boolean
     winner_pokemon_id?: boolean
     battle_duration?: boolean
@@ -6790,13 +6852,15 @@ export namespace Prisma {
     battle_id?: boolean
     pokemon_1_id?: boolean
     pokemon_2_id?: boolean
+    pokemon_1_seed?: boolean
+    pokemon_2_seed?: boolean
     battle_date?: boolean
     winner_pokemon_id?: boolean
     battle_duration?: boolean
     battle_log?: boolean
   }
 
-  export type PokemonBattleHistoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "battle_id" | "pokemon_1_id" | "pokemon_2_id" | "battle_date" | "winner_pokemon_id" | "battle_duration" | "battle_log", ExtArgs["result"]["pokemonBattleHistory"]>
+  export type PokemonBattleHistoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "battle_id" | "pokemon_1_id" | "pokemon_2_id" | "pokemon_1_seed" | "pokemon_2_seed" | "battle_date" | "winner_pokemon_id" | "battle_duration" | "battle_log", ExtArgs["result"]["pokemonBattleHistory"]>
 
   export type $PokemonBattleHistoryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "PokemonBattleHistory"
@@ -6806,6 +6870,8 @@ export namespace Prisma {
       battle_id: number
       pokemon_1_id: number
       pokemon_2_id: number
+      pokemon_1_seed: number
+      pokemon_2_seed: number
       battle_date: Date
       winner_pokemon_id: number
       battle_duration: string
@@ -7237,6 +7303,8 @@ export namespace Prisma {
     readonly battle_id: FieldRef<"PokemonBattleHistory", 'Int'>
     readonly pokemon_1_id: FieldRef<"PokemonBattleHistory", 'Int'>
     readonly pokemon_2_id: FieldRef<"PokemonBattleHistory", 'Int'>
+    readonly pokemon_1_seed: FieldRef<"PokemonBattleHistory", 'Int'>
+    readonly pokemon_2_seed: FieldRef<"PokemonBattleHistory", 'Int'>
     readonly battle_date: FieldRef<"PokemonBattleHistory", 'DateTime'>
     readonly winner_pokemon_id: FieldRef<"PokemonBattleHistory", 'Int'>
     readonly battle_duration: FieldRef<"PokemonBattleHistory", 'String'>
@@ -7641,6 +7709,8 @@ export namespace Prisma {
     id: 'id',
     pokemon_1_id: 'pokemon_1_id',
     pokemon_2_id: 'pokemon_2_id',
+    pokemon_1_seed: 'pokemon_1_seed',
+    pokemon_2_seed: 'pokemon_2_seed',
     battle_date: 'battle_date',
     winner_pokemon_id: 'winner_pokemon_id',
     battle_duration: 'battle_duration',
@@ -7683,6 +7753,8 @@ export namespace Prisma {
     battle_id: 'battle_id',
     pokemon_1_id: 'pokemon_1_id',
     pokemon_2_id: 'pokemon_2_id',
+    pokemon_1_seed: 'pokemon_1_seed',
+    pokemon_2_seed: 'pokemon_2_seed',
     battle_date: 'battle_date',
     winner_pokemon_id: 'winner_pokemon_id',
     battle_duration: 'battle_duration',
@@ -7911,6 +7983,8 @@ export namespace Prisma {
     id?: IntFilter<"PokemonBattle"> | number
     pokemon_1_id?: IntFilter<"PokemonBattle"> | number
     pokemon_2_id?: IntFilter<"PokemonBattle"> | number
+    pokemon_1_seed?: IntFilter<"PokemonBattle"> | number
+    pokemon_2_seed?: IntFilter<"PokemonBattle"> | number
     battle_date?: DateTimeFilter<"PokemonBattle"> | Date | string
     winner_pokemon_id?: IntNullableFilter<"PokemonBattle"> | number | null
     battle_duration?: StringNullableFilter<"PokemonBattle"> | string | null
@@ -7921,6 +7995,8 @@ export namespace Prisma {
     id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrderInput | SortOrder
     battle_duration?: SortOrderInput | SortOrder
@@ -7934,6 +8010,8 @@ export namespace Prisma {
     NOT?: PokemonBattleWhereInput | PokemonBattleWhereInput[]
     pokemon_1_id?: IntFilter<"PokemonBattle"> | number
     pokemon_2_id?: IntFilter<"PokemonBattle"> | number
+    pokemon_1_seed?: IntFilter<"PokemonBattle"> | number
+    pokemon_2_seed?: IntFilter<"PokemonBattle"> | number
     battle_date?: DateTimeFilter<"PokemonBattle"> | Date | string
     winner_pokemon_id?: IntNullableFilter<"PokemonBattle"> | number | null
     battle_duration?: StringNullableFilter<"PokemonBattle"> | string | null
@@ -7944,6 +8022,8 @@ export namespace Prisma {
     id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrderInput | SortOrder
     battle_duration?: SortOrderInput | SortOrder
@@ -7962,6 +8042,8 @@ export namespace Prisma {
     id?: IntWithAggregatesFilter<"PokemonBattle"> | number
     pokemon_1_id?: IntWithAggregatesFilter<"PokemonBattle"> | number
     pokemon_2_id?: IntWithAggregatesFilter<"PokemonBattle"> | number
+    pokemon_1_seed?: IntWithAggregatesFilter<"PokemonBattle"> | number
+    pokemon_2_seed?: IntWithAggregatesFilter<"PokemonBattle"> | number
     battle_date?: DateTimeWithAggregatesFilter<"PokemonBattle"> | Date | string
     winner_pokemon_id?: IntNullableWithAggregatesFilter<"PokemonBattle"> | number | null
     battle_duration?: StringNullableWithAggregatesFilter<"PokemonBattle"> | string | null
@@ -8113,6 +8195,8 @@ export namespace Prisma {
     battle_id?: IntFilter<"PokemonBattleHistory"> | number
     pokemon_1_id?: IntFilter<"PokemonBattleHistory"> | number
     pokemon_2_id?: IntFilter<"PokemonBattleHistory"> | number
+    pokemon_1_seed?: IntFilter<"PokemonBattleHistory"> | number
+    pokemon_2_seed?: IntFilter<"PokemonBattleHistory"> | number
     battle_date?: DateTimeFilter<"PokemonBattleHistory"> | Date | string
     winner_pokemon_id?: IntFilter<"PokemonBattleHistory"> | number
     battle_duration?: StringFilter<"PokemonBattleHistory"> | string
@@ -8124,6 +8208,8 @@ export namespace Prisma {
     battle_id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
@@ -8138,6 +8224,8 @@ export namespace Prisma {
     battle_id?: IntFilter<"PokemonBattleHistory"> | number
     pokemon_1_id?: IntFilter<"PokemonBattleHistory"> | number
     pokemon_2_id?: IntFilter<"PokemonBattleHistory"> | number
+    pokemon_1_seed?: IntFilter<"PokemonBattleHistory"> | number
+    pokemon_2_seed?: IntFilter<"PokemonBattleHistory"> | number
     battle_date?: DateTimeFilter<"PokemonBattleHistory"> | Date | string
     winner_pokemon_id?: IntFilter<"PokemonBattleHistory"> | number
     battle_duration?: StringFilter<"PokemonBattleHistory"> | string
@@ -8149,6 +8237,8 @@ export namespace Prisma {
     battle_id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
@@ -8168,6 +8258,8 @@ export namespace Prisma {
     battle_id?: IntWithAggregatesFilter<"PokemonBattleHistory"> | number
     pokemon_1_id?: IntWithAggregatesFilter<"PokemonBattleHistory"> | number
     pokemon_2_id?: IntWithAggregatesFilter<"PokemonBattleHistory"> | number
+    pokemon_1_seed?: IntWithAggregatesFilter<"PokemonBattleHistory"> | number
+    pokemon_2_seed?: IntWithAggregatesFilter<"PokemonBattleHistory"> | number
     battle_date?: DateTimeWithAggregatesFilter<"PokemonBattleHistory"> | Date | string
     winner_pokemon_id?: IntWithAggregatesFilter<"PokemonBattleHistory"> | number
     battle_duration?: StringWithAggregatesFilter<"PokemonBattleHistory"> | string
@@ -8265,6 +8357,8 @@ export namespace Prisma {
   export type PokemonBattleCreateInput = {
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date?: Date | string
     winner_pokemon_id?: number | null
     battle_duration?: string | null
@@ -8275,6 +8369,8 @@ export namespace Prisma {
     id?: number
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date?: Date | string
     winner_pokemon_id?: number | null
     battle_duration?: string | null
@@ -8284,6 +8380,8 @@ export namespace Prisma {
   export type PokemonBattleUpdateInput = {
     pokemon_1_id?: IntFieldUpdateOperationsInput | number
     pokemon_2_id?: IntFieldUpdateOperationsInput | number
+    pokemon_1_seed?: IntFieldUpdateOperationsInput | number
+    pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
     battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8294,6 +8392,8 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     pokemon_1_id?: IntFieldUpdateOperationsInput | number
     pokemon_2_id?: IntFieldUpdateOperationsInput | number
+    pokemon_1_seed?: IntFieldUpdateOperationsInput | number
+    pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
     battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8304,6 +8404,8 @@ export namespace Prisma {
     id?: number
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date?: Date | string
     winner_pokemon_id?: number | null
     battle_duration?: string | null
@@ -8313,6 +8415,8 @@ export namespace Prisma {
   export type PokemonBattleUpdateManyMutationInput = {
     pokemon_1_id?: IntFieldUpdateOperationsInput | number
     pokemon_2_id?: IntFieldUpdateOperationsInput | number
+    pokemon_1_seed?: IntFieldUpdateOperationsInput | number
+    pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
     battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8323,6 +8427,8 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     pokemon_1_id?: IntFieldUpdateOperationsInput | number
     pokemon_2_id?: IntFieldUpdateOperationsInput | number
+    pokemon_1_seed?: IntFieldUpdateOperationsInput | number
+    pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
     battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8457,6 +8563,8 @@ export namespace Prisma {
     battle_id: number
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date: Date | string
     winner_pokemon_id: number
     battle_duration: string
@@ -8468,6 +8576,8 @@ export namespace Prisma {
     battle_id: number
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date: Date | string
     winner_pokemon_id: number
     battle_duration: string
@@ -8478,6 +8588,8 @@ export namespace Prisma {
     battle_id?: IntFieldUpdateOperationsInput | number
     pokemon_1_id?: IntFieldUpdateOperationsInput | number
     pokemon_2_id?: IntFieldUpdateOperationsInput | number
+    pokemon_1_seed?: IntFieldUpdateOperationsInput | number
+    pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: IntFieldUpdateOperationsInput | number
     battle_duration?: StringFieldUpdateOperationsInput | string
@@ -8489,6 +8601,8 @@ export namespace Prisma {
     battle_id?: IntFieldUpdateOperationsInput | number
     pokemon_1_id?: IntFieldUpdateOperationsInput | number
     pokemon_2_id?: IntFieldUpdateOperationsInput | number
+    pokemon_1_seed?: IntFieldUpdateOperationsInput | number
+    pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: IntFieldUpdateOperationsInput | number
     battle_duration?: StringFieldUpdateOperationsInput | string
@@ -8500,6 +8614,8 @@ export namespace Prisma {
     battle_id: number
     pokemon_1_id: number
     pokemon_2_id: number
+    pokemon_1_seed: number
+    pokemon_2_seed: number
     battle_date: Date | string
     winner_pokemon_id: number
     battle_duration: string
@@ -8510,6 +8626,8 @@ export namespace Prisma {
     battle_id?: IntFieldUpdateOperationsInput | number
     pokemon_1_id?: IntFieldUpdateOperationsInput | number
     pokemon_2_id?: IntFieldUpdateOperationsInput | number
+    pokemon_1_seed?: IntFieldUpdateOperationsInput | number
+    pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: IntFieldUpdateOperationsInput | number
     battle_duration?: StringFieldUpdateOperationsInput | string
@@ -8521,6 +8639,8 @@ export namespace Prisma {
     battle_id?: IntFieldUpdateOperationsInput | number
     pokemon_1_id?: IntFieldUpdateOperationsInput | number
     pokemon_2_id?: IntFieldUpdateOperationsInput | number
+    pokemon_1_seed?: IntFieldUpdateOperationsInput | number
+    pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: IntFieldUpdateOperationsInput | number
     battle_duration?: StringFieldUpdateOperationsInput | string
@@ -8737,6 +8857,8 @@ export namespace Prisma {
     id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
@@ -8747,6 +8869,8 @@ export namespace Prisma {
     id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
   }
 
@@ -8754,6 +8878,8 @@ export namespace Prisma {
     id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
@@ -8763,6 +8889,8 @@ export namespace Prisma {
     id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
@@ -8772,6 +8900,8 @@ export namespace Prisma {
     id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
   }
 
@@ -8957,6 +9087,8 @@ export namespace Prisma {
     battle_id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
@@ -8968,6 +9100,8 @@ export namespace Prisma {
     battle_id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
   }
 
@@ -8976,6 +9110,8 @@ export namespace Prisma {
     battle_id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
@@ -8986,6 +9122,8 @@ export namespace Prisma {
     battle_id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     battle_date?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
@@ -8996,6 +9134,8 @@ export namespace Prisma {
     battle_id?: SortOrder
     pokemon_1_id?: SortOrder
     pokemon_2_id?: SortOrder
+    pokemon_1_seed?: SortOrder
+    pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
   }
   export type JsonWithAggregatesFilter<$PrismaModel = never> =
