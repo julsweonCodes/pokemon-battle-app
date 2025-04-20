@@ -12,14 +12,19 @@ export default function Page() {
   const { pokemonID } = useParams();
     const router = useRouter();
   const [pokemon, setPokemon] = useState<{
-    pokemon_id: number;
+    id: number;
     pokemon_name: string;
     pokemon_type: string;
     level: number;
+    hit_points: number;
+    max_hitpoints: number;
+    instance_name: string | null;
+    createdAt: Date;
     battles_won: number;
     battles_lost: number;
     image_url: string | null;
-    skills: string[];
+    skills: number[];
+    is_archived:boolean;
 
   } | null >(null);
 
