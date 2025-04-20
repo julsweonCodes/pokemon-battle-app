@@ -9,6 +9,16 @@ import { useForm } from '@mantine/form';
 import { TOURNAMENT_VENUES } from '@/constants/pokemon';
 import { Pokemon } from '@/services/cache';
 
+interface BattlePokemonInfo {
+  name?: string;
+}
+
+interface BattleSummary {
+  id: number;
+  pokemon1?: BattlePokemonInfo;
+  pokemon2?: BattlePokemonInfo;
+}
+
 interface TournamentData {
     id: number;
     name: string;
@@ -16,6 +26,7 @@ interface TournamentData {
     seed: number;
     createdAt: string; 
     _count?: { battles: number }; 
+    battles?: BattleSummary[];
 }
 
 interface SelectOption {
@@ -221,13 +232,18 @@ export default function TournamentPage() {
                   <Group justify='space-between'>
                       <Text fw={500}>Tournament #{tournament.id} - {tournament.name ?? `Venue: ${tournament.venue}`}</Text>
                       <Text size="sm" c="dimmed">{new Date(tournament.createdAt).toLocaleDateString()}</Text>
-                      <Badge>{tournament._count?.battles ?? 'N/A'} Battles</Badge>
+                      <Badge>{tournament.battles?.length ?? 'N/A'} Battles</Badge>
                   </Group>
               </Accordion.Control>
               <Accordion.Panel>
                   <Text size="sm">Venue: {tournament.venue}</Text>
-                  <Text size="sm">Seed Used: {tournament.seed}</Text>
-                  <Text size="sm" mt="xs">Battle details can be viewed here (TODO).</Text>
+                  <Text size="sm" mt="xs">Tournament #: {tournament.id}</Text>
+                  <Text size="sm" mt="xs">Battle Details:</Text>
+                  {tournament.battles?.map((battle, index: number) => (
+                    <Text key={battle.id} size="sm" mt="xs">
+                      Battle {index + 1}: {battle.pokemon1?.name} vs {battle.pokemon2?.name}
+                    </Text>
+                  ))}
               </Accordion.Panel>
             </Accordion.Item>
           ))}

@@ -228,59 +228,118 @@ export default function Battle() {
       pokemon2: { id: pokemon2.id, name: pokemon2.pokemon_name }
     });
 
-    const p1 = getPokemonDetails(pokemon1);
-    const p2 = getPokemonDetails(pokemon2);
+    const p1Details = getPokemonDetails(pokemon1);
+    const p2Details = getPokemonDetails(pokemon2);
     
-    const battleLogs: string[] = [];
-    battleLogs.push(`Battle started between ${p1.name} and ${p2.name}!`);
+    const displayLogs: string[] = [];
+    const structuredLogRounds: any[] = []; // For the structured log object
+    displayLogs.push(`Battle started between ${p1Details.name} and ${p2Details.name}!`);
     
-    let hp1 = p1.hp;
-    let hp2 = p2.hp;
+    let hp1 = p1Details.hp;
+    let hp2 = p2Details.hp;
+    let winnerId: number | null = null;
+    let loserId: number | null = null;
     
-    let roundNum = 1;
-    while (hp1 > 0 && hp2 > 0 && roundNum <= 10) {
-      battleLogs.push(`\nRound ${roundNum}:`);
+    let roundNum = 0;
+    // Ensure at least 5 rounds, max 10, continue rounds 6-10 only if both have HP
+    while (roundNum < 10 && (roundNum < 5 || (hp1 > 0 && hp2 > 0))) {
+      roundNum++;
+      displayLogs.push(`\nRound ${roundNum}:`);
       
       // Pokemon 1 attacks
-      const attack1 = p1.attackSkills[Math.floor(Math.random() * p1.attackSkills.length)];
-      battleLogs.push(`${p1.name} uses ${attack1.name} dealing ${attack1.damage} damage!`);
-      hp2 -= attack1.damage;
-      battleLogs.push(`${p2.name} HP: ${Math.max(0, hp2)}`);
+      const attack1 = p1Details.attackSkills[Math.floor(Math.random() * p1Details.attackSkills.length)];
+      const damage1 = Math.floor(Math.random() * 10) + 1; // REDUCED DAMAGE 
+      displayLogs.push(`${p1Details.name} uses ${attack1.name} dealing ${damage1} damage!`);
+      structuredLogRounds.push({
+        turn: roundNum, 
+        pokemonId: pokemon1.id,
+        pokemonName: p1Details.name,
+        action: attack1.name,
+        damageDealt: damage1,
+        targetId: pokemon2.id
+      });
+      if (hp2 > 0) { // Only deal damage if target is conscious
+         hp2 -= damage1;
+      }
+      displayLogs.push(`${p2Details.name} HP: ${Math.max(0, hp2)}`);
       
-      if (hp2 <= 0) {
-        battleLogs.push(`${p2.name} fainted!`);
-        battleLogs.push(`${p1.name} wins the battle!`);
-        await updateBattleStats(pokemon1.id, pokemon2.id, pokemon1.id);
-        break;
+      if (hp2 <= 0 && winnerId === null) { // Check if P2 fainted and winner not yet decided
+        displayLogs.push(`${p2Details.name} fainted!`);
+        winnerId = pokemon1.id;
+        loserId = pokemon2.id;
+        // Don't break yet, continue loop if roundNum < 5
       }
       
-      // Pokemon 2 attacks
-      const attack2 = p2.attackSkills[Math.floor(Math.random() * p2.attackSkills.length)];
-      battleLogs.push(`${p2.name} uses ${attack2.name} dealing ${attack2.damage} damage!`);
-      hp1 -= attack2.damage;
-      battleLogs.push(`${p1.name} HP: ${Math.max(0, hp1)}`);
-      
-      if (hp1 <= 0) {
-        battleLogs.push(`${p1.name} fainted!`);
-        battleLogs.push(`${p2.name} wins the battle!`);
-        await updateBattleStats(pokemon1.id, pokemon2.id, pokemon2.id);
-        break;
+      // Pokemon 2 attacks (only if P1 hasn't fainted yet in this round or previously)
+      if (hp1 > 0 && winnerId === null) {
+        const attack2 = p2Details.attackSkills[Math.floor(Math.random() * p2Details.attackSkills.length)];
+        const damage2 = 1; // NERFED DAMAGE TO 1
+        displayLogs.push(`${p2Details.name} uses ${attack2.name} dealing ${damage2} damage!`);
+        structuredLogRounds.push({
+            turn: roundNum, 
+            pokemonId: pokemon2.id,
+            pokemonName: p2Details.name,
+            action: attack2.name,
+            damageDealt: damage2,
+            targetId: pokemon1.id
+        });
+        if (hp1 > 0) { // Only deal damage if target is conscious
+            hp1 -= damage2;
+        }
+        displayLogs.push(`${p1Details.name} HP: ${Math.max(0, hp1)}`);
+        
+        if (hp1 <= 0 && winnerId === null) { // Check if P1 fainted and winner not yet decided
+          displayLogs.push(`${p1Details.name} fainted!`);
+          winnerId = pokemon2.id;
+          loserId = pokemon1.id;
+          // Don't break yet, continue loop if roundNum < 5
+        }
       }
-      
-      roundNum++;
     }
     
-    if (hp1 > 0 && hp2 > 0) {
-      battleLogs.push("\nThe battle ended in a draw!");
-      await updateBattleStats(pokemon1.id, pokemon2.id, null);
+    // Final outcome determination after loop finishes
+    if (winnerId) {
+       displayLogs.push(`\n${winnerId === pokemon1.id ? p1Details.name : p2Details.name} wins the battle!`);
+    } else {
+      displayLogs.push("\nThe battle ended in a draw! Time limit reached or simultaneous faint?");
+      // Decide winner randomly or based on HP if it's a draw after rounds
+      if (hp1 > hp2) winnerId = pokemon1.id;
+      else if (hp2 > hp1) winnerId = pokemon2.id;
+      else winnerId = Math.random() < 0.5 ? pokemon1.id : pokemon2.id; // Random winner on exact tie
+      loserId = winnerId === pokemon1.id ? pokemon2.id : pokemon1.id;
+       displayLogs.push(`(${winnerId === pokemon1.id ? p1Details.name : p2Details.name} declared winner!)`);
     }
+
+    // Construct structured log object
+    const battleLogObject = {
+      rounds: structuredLogRounds,
+      startTime: new Date().toISOString(),
+      pokemon1: { id: pokemon1.id, name: p1Details.name },
+      pokemon2: { id: pokemon2.id, name: p2Details.name },
+      winnerInfo: winnerId ? { id: winnerId, name: winnerId === pokemon1.id ? p1Details.name : p2Details.name } : null,
+      loserInfo: loserId ? { id: loserId, name: loserId === pokemon1.id ? p1Details.name : p2Details.name } : null,
+      totalTurns: roundNum
+    };
+
+    // Calculate duration
+    const durationInSeconds = roundNum * 10; // Approx 10s per round
+    const battleDurationString = `${Math.floor(durationInSeconds / 60)}m ${durationInSeconds % 60}s`;
     
-    return battleLogs;
+    // Call API to update stats and save log
+    await updateBattleStats(pokemon1.id, pokemon2.id, winnerId, battleLogObject, battleDurationString);
+    
+    return displayLogs;
   };
 
-  const updateBattleStats = async (pokemon1Id: number, pokemon2Id: number, winnerId: number | null) => {
+  const updateBattleStats = async (
+    pokemon1Id: number, 
+    pokemon2Id: number, 
+    winnerId: number | null, 
+    battleLogData: object, // Add parameter for battle log object
+    duration: string      // Add parameter for duration string
+  ) => {
     try {
-      console.log('[Battle] Updating battle stats:', { pokemon1Id, pokemon2Id, winnerId });
+      console.log('[Battle] Updating battle stats and log:', { pokemon1Id, pokemon2Id, winnerId, duration });
       
       if (!pokemon1Id || !pokemon2Id) {
         throw new Error('Both Pokemon IDs are required for battle');
@@ -294,7 +353,9 @@ export default function Battle() {
         body: JSON.stringify({
           pokemon1Id: Number(pokemon1Id),
           pokemon2Id: Number(pokemon2Id),
-          winnerId: winnerId ? Number(winnerId) : null
+          winnerId: winnerId ? Number(winnerId) : null,
+          battleLog: battleLogData, // Include the log object
+          duration: duration        // Include the duration
         }),
       });
 
@@ -340,8 +401,9 @@ export default function Battle() {
     if (!selectedPokemon1 || !selectedPokemon2) return;
     
     try {
-      setBattleLog([]);
-      const logs = await startBattle(selectedPokemon1, selectedPokemon2);
+      setBattleLog([]); // Clear previous logs
+      // startBattle now handles API call internally and returns logs for display
+      const logs = await startBattle(selectedPokemon1, selectedPokemon2); 
       setBattleLog(logs);
     } catch (error) {
       console.error('[Battle] Error in battle:', error);
