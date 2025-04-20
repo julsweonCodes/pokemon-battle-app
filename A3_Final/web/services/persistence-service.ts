@@ -1,4 +1,4 @@
-import { PrismaClient } from '@/prisma/generated';
+import { PrismaClient } from '../prisma/generated';
 import { db } from './cache';
 import type { Pokemon, PokemonSkill } from './cache';
 

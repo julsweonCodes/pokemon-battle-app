@@ -1,5 +1,5 @@
 export const dynamic = 'force-dynamic'
-import { PrismaClient } from '@/prisma/generated'
+import { PrismaClient } from '../../../prisma/generated'
 
 const prisma = new PrismaClient()
 

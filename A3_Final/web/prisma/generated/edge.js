@@ -196,7 +196,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/Users/hughgorman/Documents/GitHub/psychic-eureka/A3_Final/web/prisma/generated",
+      "value": "C:\\Users\\slayup\\source\\repos\\psychic-eureka\\A3_Final\\web\\prisma\\generated",
       "fromEnvVar": null
     },
     "config": {
@@ -221,7 +221,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/Users/hughgorman/Documents/GitHub/psychic-eureka/A3_Final/shared/prisma/schema.prisma",
+    "sourceFilePath": "C:\\Users\\slayup\\source\\repos\\psychic-eureka\\A3_Final\\shared\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
