@@ -2,22 +2,20 @@
 import { useState, useEffect } from 'react';
 import { 
     Container, Title, Text, Button, Select, NumberInput, 
-    SegmentedControl, SimpleGrid, Card, Badge, LoadingOverlay, 
+    SegmentedControl, Card, Badge, LoadingOverlay, 
     Alert, Stack, MultiSelect, Accordion, Group, TextInput
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { TOURNAMENT_VENUES } from '@/constants/pokemon';
-import { Pokemon } from '@/services/cache'; // Use Pokemon type
+import { Pokemon } from '@/services/cache';
 
-// Interface for Tournament data returned by API
 interface TournamentData {
     id: number;
     name: string;
     venue: string;
     seed: number;
-    createdAt: string; // Dates are often strings in JSON
-    _count?: { battles: number }; // Battle count from GET /api/tournaments
-    // Add battles relation if fetching details later
+    createdAt: string; 
+    _count?: { battles: number }; 
 }
 
 interface SelectOption {
@@ -37,21 +35,20 @@ export default function TournamentPage() {
     initialValues: {
       venue: TOURNAMENT_VENUES[0],
       tournamentName: '',
-      selectionMode: 'auto', // 'auto' or 'manual'
-      participantIds: [] as string[], // Store IDs as strings for MultiSelect
+      selectionMode: 'auto', 
+      participantIds: [] as string[], 
     },
     validate: {
       tournamentName: (value) => (value.trim().length > 0 ? null : 'Tournament Name is required'),
       participantIds: (value, values) => {
-        if (values.selectionMode !== 'manual') return null; // Only validate for manual mode
+        if (values.selectionMode !== 'manual') return null; 
         if (value.length < 2) return 'Select at least 2 participants';
         if (value.length % 2 !== 0) return 'Manual selection requires an even number of participants';
         return null;
       },
     },
-  });
+  }); 
 
-  // Fetch existing tournaments and all Pokemon on mount
   useEffect(() => {
     async function loadInitialData() {
       setLoading(true);
@@ -59,7 +56,7 @@ export default function TournamentPage() {
       try {
         const [tournamentsRes, pokemonRes] = await Promise.all([
           fetch('/api/tournaments'),
-          fetch('/api/pokemon') // Fetch all non-archived pokemon for manual selection
+          fetch('/api/pokemon') 
         ]);
 
         if (!tournamentsRes.ok) throw new Error('Failed to fetch tournaments');
@@ -123,17 +120,16 @@ export default function TournamentPage() {
   };
 
   const pokemonSelectData: SelectOption[] = allPokemon.map(p => ({
-    value: p.id?.toString() ?? '', // Ensure value is string and handle undefined id
+    value: p.id?.toString() ?? '', 
     label: `${p.pokemon_name} (Lvl ${p.level})`,
-  })).filter(p => p.value !== ''); // Filter out any entries with missing IDs
+  })).filter(p => p.value !== ''); 
 
 
   return (
     <Container size="lg" py="xl">
       <Title order={2} mb="xl" ta="center">Tournaments</Title>
 
-      {/* Actions */}
-      <Group position="right" mb="md">
+      <Group justify="right" mb="md">
         <Button 
           color="blue" 
           onClick={() => {
@@ -164,7 +160,6 @@ export default function TournamentPage() {
         </Button>
       </Group>
 
-      {/* Create Tournament Form */} 
       <Card withBorder shadow="sm" padding="lg" radius="md" mb="xl">
         <form onSubmit={form.onSubmit(handleCreateTournament)}>
           <Stack>
@@ -211,7 +206,6 @@ export default function TournamentPage() {
         </form>
       </Card>
 
-      {/* Existing Tournaments List */} 
       <Title order={3} mb="md">Past Tournaments</Title>
       {loading ? (
         <LoadingOverlay visible={loading} />

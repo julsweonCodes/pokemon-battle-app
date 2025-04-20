@@ -1,1 +1,0 @@
-docker-compose exec database psql -U postgres -d team38 -c "ALTER TABLE \"Pokemon\" ADD COLUMN IF NOT EXISTS is_archived BOOLEAN DEFAULT FALSE NOT NULL;" 

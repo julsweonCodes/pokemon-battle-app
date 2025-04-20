@@ -1373,6 +1373,7 @@ export namespace Prisma {
     max_hit_points: number | null
     battles_won: number | null
     battles_lost: number | null
+    skills: number | null
   }
 
   export type PokemonSumAggregateOutputType = {
@@ -1382,6 +1383,7 @@ export namespace Prisma {
     max_hit_points: number | null
     battles_won: number | null
     battles_lost: number | null
+    skills: number[]
   }
 
   export type PokemonMinAggregateOutputType = {
@@ -1394,7 +1396,6 @@ export namespace Prisma {
     battles_won: number | null
     battles_lost: number | null
     image_url: string | null
-    is_archived: boolean | null
     instance_name: string | null
     createdAt: Date | null
   }
@@ -1409,7 +1410,6 @@ export namespace Prisma {
     battles_won: number | null
     battles_lost: number | null
     image_url: string | null
-    is_archived: boolean | null
     instance_name: string | null
     createdAt: Date | null
   }
@@ -1425,7 +1425,6 @@ export namespace Prisma {
     battles_lost: number
     image_url: number
     skills: number
-    is_archived: number
     instance_name: number
     createdAt: number
     _all: number
@@ -1439,6 +1438,7 @@ export namespace Prisma {
     max_hit_points?: true
     battles_won?: true
     battles_lost?: true
+    skills?: true
   }
 
   export type PokemonSumAggregateInputType = {
@@ -1448,6 +1448,7 @@ export namespace Prisma {
     max_hit_points?: true
     battles_won?: true
     battles_lost?: true
+    skills?: true
   }
 
   export type PokemonMinAggregateInputType = {
@@ -1460,7 +1461,6 @@ export namespace Prisma {
     battles_won?: true
     battles_lost?: true
     image_url?: true
-    is_archived?: true
     instance_name?: true
     createdAt?: true
   }
@@ -1475,7 +1475,6 @@ export namespace Prisma {
     battles_won?: true
     battles_lost?: true
     image_url?: true
-    is_archived?: true
     instance_name?: true
     createdAt?: true
   }
@@ -1491,7 +1490,6 @@ export namespace Prisma {
     battles_lost?: true
     image_url?: true
     skills?: true
-    is_archived?: true
     instance_name?: true
     createdAt?: true
     _all?: true
@@ -1593,7 +1591,9 @@ export namespace Prisma {
     battles_won: number
     battles_lost: number
     image_url: string | null
-    skills: int[]
+    skills: number[]
+    instance_name: string | null
+    createdAt: Date
     _count: PokemonCountAggregateOutputType | null
     _avg: PokemonAvgAggregateOutputType | null
     _sum: PokemonSumAggregateOutputType | null
@@ -1626,7 +1626,6 @@ export namespace Prisma {
     battles_lost?: boolean
     image_url?: boolean
     skills?: boolean
-    is_archived?: boolean
     instance_name?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["pokemon"]>
@@ -1642,7 +1641,6 @@ export namespace Prisma {
     battles_lost?: boolean
     image_url?: boolean
     skills?: boolean
-    is_archived?: boolean
     instance_name?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["pokemon"]>
@@ -1658,7 +1656,6 @@ export namespace Prisma {
     battles_lost?: boolean
     image_url?: boolean
     skills?: boolean
-    is_archived?: boolean
     instance_name?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["pokemon"]>
@@ -1674,12 +1671,11 @@ export namespace Prisma {
     battles_lost?: boolean
     image_url?: boolean
     skills?: boolean
-    is_archived?: boolean
     instance_name?: boolean
     createdAt?: boolean
   }
 
-  export type PokemonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "pokemon_name" | "pokemon_type" | "level" | "hit_points" | "max_hit_points" | "battles_won" | "battles_lost" | "image_url" | "skills" | "is_archived" | "instance_name" | "createdAt", ExtArgs["result"]["pokemon"]>
+  export type PokemonOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "pokemon_name" | "pokemon_type" | "level" | "hit_points" | "max_hit_points" | "battles_won" | "battles_lost" | "image_url" | "skills" | "instance_name" | "createdAt", ExtArgs["result"]["pokemon"]>
 
   export type $PokemonPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Pokemon"
@@ -1694,7 +1690,9 @@ export namespace Prisma {
       battles_won: number
       battles_lost: number
       image_url: string | null
-      skills: int[]
+      skills: number[]
+      instance_name: string | null
+      createdAt: Date
     }, ExtArgs["result"]["pokemon"]>
     composites: {}
   }
@@ -2128,6 +2126,8 @@ export namespace Prisma {
     readonly battles_lost: FieldRef<"Pokemon", 'Int'>
     readonly image_url: FieldRef<"Pokemon", 'String'>
     readonly skills: FieldRef<"Pokemon", 'Int[]'>
+    readonly instance_name: FieldRef<"Pokemon", 'String'>
+    readonly createdAt: FieldRef<"Pokemon", 'DateTime'>
   }
     
 
@@ -2514,6 +2514,7 @@ export namespace Prisma {
     pokemon_2_seed: number | null
     winner_pokemon_id: number | null
     battle_duration: number | null
+    tournamentId: number | null
   }
 
   export type PokemonBattleSumAggregateOutputType = {
@@ -2524,6 +2525,7 @@ export namespace Prisma {
     pokemon_2_seed: number | null
     winner_pokemon_id: number | null
     battle_duration: number | null
+    tournamentId: number | null
   }
 
   export type PokemonBattleMinAggregateOutputType = {
@@ -2535,6 +2537,7 @@ export namespace Prisma {
     battle_date: Date | null
     winner_pokemon_id: number | null
     battle_duration: number | null
+    tournamentId: number | null
   }
 
   export type PokemonBattleMaxAggregateOutputType = {
@@ -2546,6 +2549,7 @@ export namespace Prisma {
     battle_date: Date | null
     winner_pokemon_id: number | null
     battle_duration: number | null
+    tournamentId: number | null
   }
 
   export type PokemonBattleCountAggregateOutputType = {
@@ -2571,6 +2575,7 @@ export namespace Prisma {
     pokemon_2_seed?: true
     winner_pokemon_id?: true
     battle_duration?: true
+    tournamentId?: true
   }
 
   export type PokemonBattleSumAggregateInputType = {
@@ -2581,6 +2586,7 @@ export namespace Prisma {
     pokemon_2_seed?: true
     winner_pokemon_id?: true
     battle_duration?: true
+    tournamentId?: true
   }
 
   export type PokemonBattleMinAggregateInputType = {
@@ -7979,7 +7985,6 @@ export namespace Prisma {
     battles_lost: 'battles_lost',
     image_url: 'image_url',
     skills: 'skills',
-    is_archived: 'is_archived',
     instance_name: 'instance_name',
     createdAt: 'createdAt'
   };
@@ -8132,13 +8137,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Boolean'
-   */
-  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
-    
-
-
-  /**
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -8163,6 +8161,13 @@ export namespace Prisma {
    * Reference to a field of type 'QueryMode'
    */
   export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+  /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -8196,7 +8201,9 @@ export namespace Prisma {
     battles_won?: IntFilter<"Pokemon"> | number
     battles_lost?: IntFilter<"Pokemon"> | number
     image_url?: StringNullableFilter<"Pokemon"> | string | null
-    skills?: StringNullableListFilter<"Pokemon">
+    skills?: IntNullableListFilter<"Pokemon">
+    instance_name?: StringNullableFilter<"Pokemon"> | string | null
+    createdAt?: DateTimeFilter<"Pokemon"> | Date | string
   }
 
   export type PokemonOrderByWithRelationInput = {
@@ -8210,7 +8217,6 @@ export namespace Prisma {
     battles_lost?: SortOrder
     image_url?: SortOrderInput | SortOrder
     skills?: SortOrder
-    is_archived?: SortOrder
     instance_name?: SortOrderInput | SortOrder
     createdAt?: SortOrder
   }
@@ -8228,7 +8234,9 @@ export namespace Prisma {
     battles_won?: IntFilter<"Pokemon"> | number
     battles_lost?: IntFilter<"Pokemon"> | number
     image_url?: StringNullableFilter<"Pokemon"> | string | null
-    skills?: StringNullableListFilter<"Pokemon">
+    skills?: IntNullableListFilter<"Pokemon">
+    instance_name?: StringNullableFilter<"Pokemon"> | string | null
+    createdAt?: DateTimeFilter<"Pokemon"> | Date | string
   }, "id">
 
   export type PokemonOrderByWithAggregationInput = {
@@ -8242,7 +8250,6 @@ export namespace Prisma {
     battles_lost?: SortOrder
     image_url?: SortOrderInput | SortOrder
     skills?: SortOrder
-    is_archived?: SortOrder
     instance_name?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: PokemonCountOrderByAggregateInput
@@ -8265,7 +8272,9 @@ export namespace Prisma {
     battles_won?: IntWithAggregatesFilter<"Pokemon"> | number
     battles_lost?: IntWithAggregatesFilter<"Pokemon"> | number
     image_url?: StringNullableWithAggregatesFilter<"Pokemon"> | string | null
-    skills?: StringNullableListFilter<"Pokemon">
+    skills?: IntNullableListFilter<"Pokemon">
+    instance_name?: StringNullableWithAggregatesFilter<"Pokemon"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Pokemon"> | Date | string
   }
 
   export type PokemonBattleWhereInput = {
@@ -8593,7 +8602,9 @@ export namespace Prisma {
     battles_won?: number
     battles_lost?: number
     image_url?: string | null
-    skills?: PokemonCreateskillsInput | string[]
+    skills?: PokemonCreateskillsInput | number[]
+    instance_name?: string | null
+    createdAt?: Date | string
   }
 
   export type PokemonUncheckedCreateInput = {
@@ -8606,7 +8617,9 @@ export namespace Prisma {
     battles_won?: number
     battles_lost?: number
     image_url?: string | null
-    skills?: PokemonCreateskillsInput | string[]
+    skills?: PokemonCreateskillsInput | number[]
+    instance_name?: string | null
+    createdAt?: Date | string
   }
 
   export type PokemonUpdateInput = {
@@ -8618,7 +8631,9 @@ export namespace Prisma {
     battles_won?: IntFieldUpdateOperationsInput | number
     battles_lost?: IntFieldUpdateOperationsInput | number
     image_url?: NullableStringFieldUpdateOperationsInput | string | null
-    skills?: PokemonUpdateskillsInput | string[]
+    skills?: PokemonUpdateskillsInput | number[]
+    instance_name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PokemonUncheckedUpdateInput = {
@@ -8631,7 +8646,9 @@ export namespace Prisma {
     battles_won?: IntFieldUpdateOperationsInput | number
     battles_lost?: IntFieldUpdateOperationsInput | number
     image_url?: NullableStringFieldUpdateOperationsInput | string | null
-    skills?: PokemonUpdateskillsInput | string[]
+    skills?: PokemonUpdateskillsInput | number[]
+    instance_name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PokemonCreateManyInput = {
@@ -8644,7 +8661,9 @@ export namespace Prisma {
     battles_won?: number
     battles_lost?: number
     image_url?: string | null
-    skills?: PokemonCreateskillsInput | string[]
+    skills?: PokemonCreateskillsInput | number[]
+    instance_name?: string | null
+    createdAt?: Date | string
   }
 
   export type PokemonUpdateManyMutationInput = {
@@ -8656,7 +8675,9 @@ export namespace Prisma {
     battles_won?: IntFieldUpdateOperationsInput | number
     battles_lost?: IntFieldUpdateOperationsInput | number
     image_url?: NullableStringFieldUpdateOperationsInput | string | null
-    skills?: PokemonUpdateskillsInput | string[]
+    skills?: PokemonUpdateskillsInput | number[]
+    instance_name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PokemonUncheckedUpdateManyInput = {
@@ -8669,7 +8690,9 @@ export namespace Prisma {
     battles_won?: IntFieldUpdateOperationsInput | number
     battles_lost?: IntFieldUpdateOperationsInput | number
     image_url?: NullableStringFieldUpdateOperationsInput | string | null
-    skills?: PokemonUpdateskillsInput | string[]
+    skills?: PokemonUpdateskillsInput | number[]
+    instance_name?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PokemonBattleCreateInput = {
@@ -9037,17 +9060,12 @@ export namespace Prisma {
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
-  export type StringNullableListFilter<$PrismaModel = never> = {
-    equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    has?: string | StringFieldRefInput<$PrismaModel> | null
-    hasEvery?: string[] | ListStringFieldRefInput<$PrismaModel>
-    hasSome?: string[] | ListStringFieldRefInput<$PrismaModel>
+  export type IntNullableListFilter<$PrismaModel = never> = {
+    equals?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    has?: number | IntFieldRefInput<$PrismaModel> | null
+    hasEvery?: number[] | ListIntFieldRefInput<$PrismaModel>
+    hasSome?: number[] | ListIntFieldRefInput<$PrismaModel>
     isEmpty?: boolean
-  }
-
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type DateTimeFilter<$PrismaModel = never> = {
@@ -9077,7 +9095,6 @@ export namespace Prisma {
     battles_lost?: SortOrder
     image_url?: SortOrder
     skills?: SortOrder
-    is_archived?: SortOrder
     instance_name?: SortOrder
     createdAt?: SortOrder
   }
@@ -9089,6 +9106,7 @@ export namespace Prisma {
     max_hit_points?: SortOrder
     battles_won?: SortOrder
     battles_lost?: SortOrder
+    skills?: SortOrder
   }
 
   export type PokemonMaxOrderByAggregateInput = {
@@ -9101,7 +9119,6 @@ export namespace Prisma {
     battles_won?: SortOrder
     battles_lost?: SortOrder
     image_url?: SortOrder
-    is_archived?: SortOrder
     instance_name?: SortOrder
     createdAt?: SortOrder
   }
@@ -9116,7 +9133,6 @@ export namespace Prisma {
     battles_won?: SortOrder
     battles_lost?: SortOrder
     image_url?: SortOrder
-    is_archived?: SortOrder
     instance_name?: SortOrder
     createdAt?: SortOrder
   }
@@ -9128,6 +9144,7 @@ export namespace Prisma {
     max_hit_points?: SortOrder
     battles_won?: SortOrder
     battles_lost?: SortOrder
+    skills?: SortOrder
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -9180,14 +9197,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedStringNullableFilter<$PrismaModel>
     _max?: NestedStringNullableFilter<$PrismaModel>
-  }
-
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -9264,6 +9273,7 @@ export namespace Prisma {
     pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
+    tournamentId?: SortOrder
   }
 
   export type PokemonBattleMaxOrderByAggregateInput = {
@@ -9298,6 +9308,7 @@ export namespace Prisma {
     pokemon_2_seed?: SortOrder
     winner_pokemon_id?: SortOrder
     battle_duration?: SortOrder
+    tournamentId?: SortOrder
   }
 
   export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -9414,6 +9425,11 @@ export namespace Prisma {
     battle_history_id?: SortOrder
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type PokemonSkillCountOrderByAggregateInput = {
     id?: SortOrder
     is_attack?: SortOrder
@@ -9446,6 +9462,14 @@ export namespace Prisma {
   export type PokemonSkillSumOrderByAggregateInput = {
     id?: SortOrder
     damage?: SortOrder
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -9557,7 +9581,7 @@ export namespace Prisma {
   }
 
   export type PokemonCreateskillsInput = {
-    set: string[]
+    set: number[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -9577,12 +9601,8 @@ export namespace Prisma {
   }
 
   export type PokemonUpdateskillsInput = {
-    set?: string[]
-    push?: string | string[]
-  }
-
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
+    set?: number[]
+    push?: number | number[]
   }
 
   export type DateTimeFieldUpdateOperationsInput = {
@@ -9655,6 +9675,10 @@ export namespace Prisma {
     deleteMany?: PokemonBattleScalarWhereInput | PokemonBattleScalarWhereInput[]
   }
 
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
+  }
+
   export type NestedIntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -9692,11 +9716,6 @@ export namespace Prisma {
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
-  }
-
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
   export type NestedDateTimeFilter<$PrismaModel = never> = {
@@ -9782,14 +9801,6 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
-  }
-
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -9852,6 +9863,19 @@ export namespace Prisma {
     gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -9930,7 +9954,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date?: Date | string
     winner_pokemon_id?: number | null
-    battle_duration?: string | null
+    battle_duration?: number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -9942,7 +9966,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date?: Date | string
     winner_pokemon_id?: number | null
-    battle_duration?: string | null
+    battle_duration?: number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -9983,7 +10007,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFilter<"PokemonBattle"> | number
     battle_date?: DateTimeFilter<"PokemonBattle"> | Date | string
     winner_pokemon_id?: IntNullableFilter<"PokemonBattle"> | number | null
-    battle_duration?: StringNullableFilter<"PokemonBattle"> | string | null
+    battle_duration?: IntNullableFilter<"PokemonBattle"> | number | null
     battle_log?: JsonNullableFilter<"PokemonBattle">
     tournamentId?: IntNullableFilter<"PokemonBattle"> | number | null
   }
@@ -9996,7 +10020,7 @@ export namespace Prisma {
     pokemon_2_seed: number
     battle_date?: Date | string
     winner_pokemon_id?: number | null
-    battle_duration?: string | null
+    battle_duration?: number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -10007,7 +10031,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
-    battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
+    battle_duration?: NullableIntFieldUpdateOperationsInput | number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -10019,7 +10043,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
-    battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
+    battle_duration?: NullableIntFieldUpdateOperationsInput | number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 
@@ -10031,7 +10055,7 @@ export namespace Prisma {
     pokemon_2_seed?: IntFieldUpdateOperationsInput | number
     battle_date?: DateTimeFieldUpdateOperationsInput | Date | string
     winner_pokemon_id?: NullableIntFieldUpdateOperationsInput | number | null
-    battle_duration?: NullableStringFieldUpdateOperationsInput | string | null
+    battle_duration?: NullableIntFieldUpdateOperationsInput | number | null
     battle_log?: NullableJsonNullValueInput | InputJsonValue
   }
 

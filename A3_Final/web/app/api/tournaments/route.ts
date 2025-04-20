@@ -32,10 +32,9 @@ export async function POST(request: Request) {
         console.log('[API /api/tournaments] Auto-selecting participants...');
         // @ts-ignore 
         const allPokemon = await prisma.pokemon.findMany({
-             where: { is_archived: false } as any, 
              select: { id: true } 
          });
-        console.log(`[API /api/tournaments] Found ${allPokemon.length} non-archived Pokémon.`);
+        console.log(`[API /api/tournaments] Found ${allPokemon.length} Pokémon.`);
 
         if (allPokemon.length < 2) {
              console.error('[API /api/tournaments] Not enough Pokémon for auto-selection.');

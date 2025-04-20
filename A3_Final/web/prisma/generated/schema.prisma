@@ -29,7 +29,11 @@ model Pokemon {
 
   image_url String? @db.VarChar(255) // URL to Pokémon image
 
-  skills Int[] @default([]) // Array of skill names
+  skills Int[] @default([]) // Array of general skills
+
+  instance_name String? @db.VarChar(255) // Instance name for the Pokemon
+
+  createdAt DateTime @default(now()) // Creation timestamp
 }
 
 model PokemonBattle {

@@ -54,7 +54,22 @@ export default function Battle() {
           throw new Error('Invalid Pokemon data received');
         }
 
-        setPokemons(pokemonData);
+        const convertedPokemons = pokemonData.map(pokemon => ({
+          pokemon_name: pokemon.pokemon_name,
+          id: pokemon.id,
+          pokemon_type: pokemon.pokemon_type,
+          level: pokemon.level,
+          hit_points: pokemon.hit_points ?? 100,
+          max_hit_points: pokemon.max_hit_points ?? 100,
+          battles_won: pokemon.battles_won ?? 0,
+          battles_lost: pokemon.battles_lost ?? 0,
+          skills: pokemon.skills,
+          image_url: pokemon.image_url || undefined,
+          seed: pokemon.seed,
+          dbId: pokemon.id
+        }));
+
+        setPokemons(convertedPokemons as unknown as Pokemon[]);
       } catch (error) {
         console.error('Error loading pokemons:', error);
         setError('Failed to load Pokemon data. Please try again later.');
@@ -133,9 +148,9 @@ export default function Battle() {
         </Card>
       </Group>
       
-      {apiError && (
-        <Alert color="red" mb="md" title="Action Failed" withCloseButton onClose={() => setApiError(null)}>
-          {apiError}
+      {error && (
+        <Alert color="red" mb="md" title="Action Failed" withCloseButton onClose={() => setError(null)}>
+          {error}
         </Alert>
       )}
       {error && !loading && (

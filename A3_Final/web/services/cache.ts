@@ -15,6 +15,7 @@ export interface Pokemon {
   createdAt?: Date;
   is_archived?: boolean;
   instance_name?: string;
+  seed?: number;
 }
 
 export interface PokemonSkill {
