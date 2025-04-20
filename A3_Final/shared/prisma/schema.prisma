@@ -34,6 +34,9 @@ model Pokemon {
 
   skills           Int[] @default([])                 // Array of general skills
 
+  instance_name    String?  @db.VarChar(255)             // Instance name for the Pokemon
+  
+  createdAt        DateTime @default(now())              // Creation timestamp
 }
  
 model PokemonBattle {
@@ -56,6 +59,9 @@ model PokemonBattle {
 
   battle_log         Json?                                    // Battle log in JSON format
 
+  tournamentId       Int?                                     // Foreign key for tournament
+  
+  tournament         PokemonTournament?   @relation(fields: [tournamentId], references: [id])
 }
  
 model PokemonTournament {
@@ -64,11 +70,18 @@ model PokemonTournament {
 
   name String
 
+  venue String      @default("Default Arena")
+
+  seed Int         @default(0)
+
+  createdAt DateTime @default(now())
+
+  battles PokemonBattle[] 
 }
 
 model ArchivedBattles {
 
-  id Int @id @default(autoincrement()) // Primary key
+  id             Int      @id @default(autoincrement()) // Primary key
 
   battle_history_id      Int  // Foreign key to battle history                                 
 
@@ -92,7 +105,7 @@ model PokemonSkill {
  
 model PokemonBattleHistory {
 
-  id     Int @id @default(autoincrement())             
+  id                Int      @id @default(autoincrement())             
 
   battle_id         Int                
 

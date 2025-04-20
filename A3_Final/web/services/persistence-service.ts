@@ -1,99 +1,122 @@
-import { db, Pokemon, PokemonSkill, initDB } from './cache';
-import { POKEMON_LIST, POKEMON_SKILLS } from '../constants/pokemon';
+import { POKEMON_SKILLS } from '../constants/pokemon';
+import { PrismaClient } from '../prisma/generated';
+import type { PokemonSkill } from './cache';
+
+declare global {
+  var prisma: PrismaClient | undefined;
+}
+
+export interface PokemonData {
+  name: any;
+  type: any;
+  skillIds: any;
+  id?: number;
+  pokemon_name: string;
+  pokemon_type: string;
+  level: number;
+  hit_points: number;
+  max_hit_points: number;
+  battles_won: number;
+  battles_lost: number;
+  image_url: string | null;
+  skills: number[]; 
+  seed?: number | null; 
+  dbId?: number;
+}
+
+async function getPrismaClient(): Promise<PrismaClient> {
+  if (!global.prisma) {
+     global.prisma = new PrismaClient();
+     await global.prisma.$connect();
+  }
+  try {
+     await global.prisma.$queryRaw`SELECT 1`;
+  } catch (e) {
+     await global.prisma.$connect(); 
+  }
+  return global.prisma;
+}
 
 export class PersistenceService {
-  private static initialized = false;
 
-  private static async ensureInitialized() {
-    if (!this.initialized) {
-      await initDB();
-      this.initialized = true;
-    }
-  }
-
-  static async createPokemon(pokemon: Omit<Pokemon, 'id'>) {
-    await this.ensureInitialized();
-    const id = await db.pokemons.add(pokemon);
-    return { id, ...pokemon } as Pokemon;
-  }
-
-  static async getPokemon(id: number) {
-    await this.ensureInitialized();
-    return db.pokemons.get(id);
-  }
-
-  static async getAllPokemons() {
-    await this.ensureInitialized();
-    return db.pokemons.toArray();
-  }
-
-  static async updatePokemon(id: number, pokemon: Partial<Pokemon>) {
-    await this.ensureInitialized();
-    return db.pokemons.update(id, pokemon);
-  }
-
-  static async deletePokemon(id: number) {
-    await this.ensureInitialized();
-    return db.pokemons.delete(id);
-  }
-
-  static async getSkill(id: number) {
-    await this.ensureInitialized();
-    return db.skills.get(id);
-  }
-
-  static async getAllSkills() {
-    await this.ensureInitialized();
-    return db.skills.toArray();
-  }
-
-  static async prepopulatePokemons() {
-    await this.ensureInitialized();
-    
-    // Clear existing Pokemon
-    await db.pokemons.clear();
-    
-    const starterPokemons = [
-      {
-        name: 'Pikachu',
-        skills: ['Thunderbolt', 'Thunder Wave', 'Thunder', 'Electric Shield']
-      },
-      {
-        name: 'Charizard',
-        skills: ['Flamethrower', 'Fire Blast', 'Will-O-Wisp', 'Flame Guard']
-      },
-      {
-        name: 'Blastoise',
-        skills: ['Hydro Pump', 'Surf', 'Aqua Ring', 'Water Veil']
-      },
-      {
-        name: 'Mewtwo',
-        skills: ['Psychic', 'Psybeam', 'Calm Mind', 'Barrier']
+  static async getAllPokemons(forceRefresh: boolean): Promise<PokemonData[]> {
+      try {
+        const client = await getPrismaClient();
+        const dbPokemons = await client.pokemon.findMany({
+             orderBy: { id: 'desc' } 
+         });
+        return dbPokemons as unknown as PokemonData[]; 
+      } catch (error) {
+        console.error('Error fetching from PostgreSQL:', error);
+        throw error; 
       }
-    ];
-    
-    const createdPokemons = [];
-    
-    for (const starter of starterPokemons) {
-      const pokemonData = POKEMON_LIST.find(p => p.name === starter.name);
-      if (!pokemonData) continue;
-      
-      const pokemon: Omit<Pokemon, 'id'> = {
-        pokemon_name: pokemonData.name,
-        pokemon_type: pokemonData.type,
-        level: 1,
-        hit_points: 100,
-        max_hit_points: 100,
-        battles_won: 0,
-        battles_lost: 0,
-        image_url: pokemonData.image_url,
-        skills: starter.skills
-      };
-      
-      const id = await db.pokemons.add(pokemon);
-      createdPokemons.push({ id, ...pokemon });
+  }
+
+  static async createPokemon(pokemon: Omit<PokemonData, 'id' | 'dbId'>): Promise<PokemonData> {
+      try {
+        const client = await getPrismaClient();
+        const newPokemon = await client.pokemon.create({ 
+           data: pokemon as any 
+         });
+        return newPokemon as unknown as PokemonData;
+      } catch (error) {
+        console.error('Error creating Pokemon in PostgreSQL:', error);
+        throw error;
+      }
+  }
+
+  static async getPokemon(id: number): Promise<PokemonData | null> {
+      try {
+        const client = await getPrismaClient();
+        const dbPokemon = await client.pokemon.findUnique({ where: { id } });
+        if (!dbPokemon) return null;
+        return dbPokemon as unknown as PokemonData;
+      } catch (error) {
+        console.error('Error fetching from PostgreSQL:', error);
+        throw error;
+      }
     }
-    
-    return createdPokemons;
+
+  static async updatePokemon(id: number, updates: Partial<PokemonData>): Promise<boolean> {
+       try {
+        const client = await getPrismaClient();
+        const { id: updatesId, dbId, ...restUpdates } = updates;
+        const dataToUpdate: any = restUpdates; 
+        Object.keys(dataToUpdate).forEach(key => dataToUpdate[key] === undefined && delete dataToUpdate[key]);
+
+        const result = await client.pokemon.update({ where: { id }, data: dataToUpdate });
+        return !!result;
+      } catch (error) {
+        console.error('Error updating in PostgreSQL:', error);
+        throw error;
+      }
+  }
+
+  static async deletePokemon(id: number): Promise<boolean> {
+       try {
+        const client = await getPrismaClient();
+        const result = await client.pokemon.delete({ where: { id } });
+        return !!result;
+      } catch (error) {
+        console.error('Error deleting from PostgreSQL:', error);
+        throw error;
+      }
+  }
+
+  // Kept skill methods
+  static async getSkill(id: number): Promise<PokemonSkill | undefined> {
+    const skills = await this.getAllSkills();
+    return skills.find(skill => skill.id === id);
+  }
+
+  static async getAllSkills(): Promise<PokemonSkill[]> {
+    return POKEMON_SKILLS.map((skill, index) => ({
+      ...skill,
+      id: index + 1, 
+      power: skill.damage,
+      accuracy: 100,
+      pp: 15,
+      description: `${skill.name} is a ${skill.type.toLowerCase()} type move that deals ${skill.damage} damage.`
+    }));
   }
 }

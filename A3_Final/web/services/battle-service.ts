@@ -52,7 +52,6 @@ export async function conductPokemonBattle(battle: PokemonBattle) {
   let pokemon2LastAction: PokemonSkill | null = null;
   while (pokemon1.hit_points > 0 && pokemon2.hit_points > 0) {
     if (currentTurn % 2 == 0) {
-      // pokemon 1 goes
       const action = decideAction(pokemon1, pokemon1RandomSeed);
       const chosenSkill = pickSkill(
         action,
@@ -69,7 +68,6 @@ export async function conductPokemonBattle(battle: PokemonBattle) {
       };
       battleLog.push(battleLogEntry);
     } else {
-      // pokemon 2 goes
       const action = decideAction(pokemon2, pokemon2RandomSeed);
       const chosenSkill = pickSkill(
         action,
@@ -123,7 +121,6 @@ export async function conductPokemonBattle(battle: PokemonBattle) {
   });
 }
 function pickRandomNumber(outOf: number, randomSeed: seedrandom.PRNG) {
-  // Out of x-1 (inclusive)
   return Math.floor(randomSeed() * outOf);
 }
 type BattleAction = 'attack' | 'defend';
@@ -131,9 +128,7 @@ function decideAction(
   pokemon: Pokemon,
   randomSeed: seedrandom.PRNG,
 ): BattleAction {
-  // Get pokemon health ratio
   const healthRatio = pokemon.hit_points / pokemon.max_hit_points;
-  // Pick a number from 0 to 9 inclusively
   const diceRoll = pickRandomNumber(10, randomSeed);
 
   const evaluateAction = (roll: number, threshold: number): BattleAction => {
@@ -144,16 +139,10 @@ function decideAction(
     }
   };
   if (healthRatio >= 0.7) {
-    // aggressive action
-    // 80% chance of attacking
     return evaluateAction(diceRoll, 2);
   } else if (healthRatio >= 0.3) {
-    // medium action
-    // 50% chance of attacking
     return evaluateAction(diceRoll, 5);
   } else {
-    // defensive action
-    // 30% chance of attacking
     return evaluateAction(diceRoll, 7);
   }
 }
@@ -162,7 +151,6 @@ type PokemonSkillCollection = {
   Defense: PokemonSkill[];
 };
 async function getSkills(skillList: number[]): Promise<PokemonSkillCollection> {
-  // Sort skills by ascending damage
   const pokemonDefenseSkills = await prismaInstance.pokemonSkill.findMany({
     where: { id: { in: skillList }, is_attack: false },
     orderBy: { damage: 'asc' },
@@ -184,14 +172,12 @@ function pickSkill(
   randomSeed: seedrandom.PRNG,
 ) {
   if (action == 'attack') {
-    // Choose attack skill at random
     const chosenSkill = pickRandomNumber(
       skillCollection.Attack.length,
       randomSeed,
     );
     return skillCollection.Attack[chosenSkill];
   } else {
-    // Choose defense skill at random
     const chosenSkill = pickRandomNumber(
       skillCollection.Defense.length,
       randomSeed,
@@ -210,13 +196,11 @@ function applySkill(
     const damage = 0;
     return damage;
   }
-  // If Defender did not choose a skill , or if the defender chose to attack.
   if (!defenderLastSkill || defenderLastSkill.is_attack) {
     const damage = attackerSkill.damage;
     defender.hit_points -= damage;
     return damage;
   } else if (!defenderLastSkill.is_attack) {
-    // Defender did defend
     const damage = Math.ceil(attackerSkill.damage - defenderLastSkill.damage);
     if (damage <= 0) {
       return 0;
@@ -225,4 +209,69 @@ function applySkill(
     return damage;
   }
   return 0;
+}
+
+export async function getBattleStatistics() {
+  const battles = await prismaInstance.pokemonBattleHistory.findMany({
+    include: {
+      pokemon1: true,
+      pokemon2: true,
+      winner: true
+    }
+  });
+
+  const pokemons = await prismaInstance.pokemon.findMany({
+    select: {
+      id: true,
+      pokemon_name: true,
+      pokemon_type: true,
+      battles_won: true,
+      battles_lost: true
+    }
+  });
+
+  const totalBattles = battles.length;
+  const totalWins = pokemons.reduce((acc, p) => acc + p.battles_won, 0);
+  const totalLosses = pokemons.reduce((acc, p) => acc + p.battles_lost, 0);
+  const winRate = totalBattles > 0 ? (totalWins / totalBattles) * 100 : 0;
+
+  const typeMap = new Map<string, number>();
+  pokemons.forEach(p => {
+    const count = typeMap.get(p.pokemon_type) || 0;
+    typeMap.set(p.pokemon_type, count + 1);
+  });
+
+  const pokemonsByType = Array.from(typeMap.entries()).map(([name, value]) => ({
+    name,
+    value
+  }));
+
+  const battleStats = pokemons
+    .filter(p => p.battles_won + p.battles_lost > 0)
+    .map(p => ({
+      name: p.pokemon_name,
+      wins: p.battles_won,
+      losses: p.battles_lost
+    }))
+    .sort((a, b) => (b.wins + b.losses) - (a.wins + a.losses))
+    .slice(0, 10);
+
+  const topWinners = pokemons
+    .filter(p => p.battles_won > 0)
+    .map(p => ({
+      name: p.pokemon_name,
+      wins: p.battles_won
+    }))
+    .sort((a, b) => b.wins - a.wins)
+    .slice(0, 5);
+
+  return {
+    totalBattles,
+    totalWins,
+    totalLosses,
+    winRate,
+    pokemonsByType,
+    battleStats,
+    topWinners
+  };
 }

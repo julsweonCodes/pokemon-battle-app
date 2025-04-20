@@ -4,9 +4,22 @@ import { Text, Stack, Group, Button, SimpleGrid, Alert, Card, ActionIcon, Title 
 import { IconArchive } from '@tabler/icons-react';
 import { POKEMON_LIST, POKEMON_SKILLS } from '../../constants/pokemon';
 import { Pokemon as PokemonType } from '@/services/cache';
-import { PersistenceService } from '@/services/persistence-service';
-import PokemonDisplay from '../components/pokemon/pokemon';
 import { create } from 'zustand';
+import { Pokemon } from '../components/pokemon/pokemon';
+
+// Define a simplified PokemonData interface to match API response
+interface PokemonData {
+  id?: number;
+  name: string;
+  type: string;
+  pokemon_name: string;
+  pokemon_type: string;
+  level: number;
+  hit_points?: number;
+  skills: number[];
+  skillIds?: number[];
+  image_url?: string;
+}
 
 interface BattleState {
   isSimulating: boolean;
@@ -34,7 +47,7 @@ interface BattlePokemon {
   image_url: string;
 }
 
-export interface FullPokemon {
+interface FullPokemon {
   name: string;
   hp: number;
   attackSkills: { name: string, damage: number }[];
@@ -42,58 +55,10 @@ export interface FullPokemon {
   imageLink: string;
 }
 
-// Helper function to get Pokemon details
-const getPokemonDetails = async (pokemonName: string): Promise<FullPokemon> => {
-  try {
-    const allPokemons = await PersistenceService.getAllPokemons();
-    const pokemonData = allPokemons.find(x => x.pokemon_name === pokemonName);
-    
-    if (!pokemonData) {
-      return {
-        name: pokemonName,
-        hp: 100,
-        attackSkills: [{ name: 'Tackle', damage: 10 }],
-        defenseSkills: [{ name: 'Dodge', damage: 5 }],
-        imageLink: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png'
-      };
-    }
-
-    // Get skills based on pokemon type
-    const typeSkills = POKEMON_SKILLS.filter(skill => 
-      skill.type === pokemonData.pokemon_type || skill.type === 'NORMAL'
-    );
-    
-    const attackSkills = typeSkills
-      .filter(skill => skill.is_attack)
-      .map(skill => ({ name: skill.name, damage: skill.damage }));
-    
-    const defenseSkills = typeSkills
-      .filter(skill => !skill.is_attack)
-      .map(skill => ({ name: skill.name, damage: skill.damage }));
-
-    return {
-      name: pokemonData.pokemon_name,
-      hp: 100,
-      attackSkills,
-      defenseSkills,
-      imageLink: pokemonData.image_url || ''
-    };
-  } catch (error) {
-    console.error('Error getting Pokemon details:', error);
-    return {
-      name: pokemonName,
-      hp: 100,
-      attackSkills: [{ name: 'Tackle', damage: 10 }],
-      defenseSkills: [{ name: 'Dodge', damage: 5 }],
-      imageLink: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png'
-    };
-  }
-};
-
 // Add utility function to handle Pokemon fetching
 const fetchPokemonData = async () => {
   try {
-    // First try the API
+    // Only use the API, don't try to use PersistenceService directly in the browser
     const timestamp = new Date().getTime();
     const url = `/api/pokemon?_t=${timestamp}`;
     
@@ -117,47 +82,117 @@ const fetchPokemonData = async () => {
       console.log('[Battle] Successfully loaded Pokemon from API', data.pokemons.length);
       return data.pokemons;
     }
-    throw new Error('Invalid data format from API');
-  } catch (apiError) {
-    // If API fails, fallback to local storage via PersistenceService
-    console.warn('[Battle] API fetch failed, falling back to PersistenceService', apiError);
-    try {
-      const pokemons = await PersistenceService.getAllPokemons();
-      console.log('[Battle] Successfully loaded Pokemon from PersistenceService', pokemons.length);
+    
+    // If we get here but don't have Pokemon data, create a default Pokemon through the API
+    if (data.pokemons?.length === 0) {
+      console.log('[Battle] No Pokemon found, creating one through API');
+      await fetch('/api/pokemon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pokemon_name: 'Pikachu',
+          pokemon_type: 'ELECTRIC',
+          skills: ['1', '2', '3', '4']
+        })
+      });
       
-      // If no Pokemon, initialize some starter Pokemon
-      if (pokemons.length === 0) {
-        console.log('[Battle] No Pokemon found, prepopulating with starters');
-        const starters = await PersistenceService.prepopulatePokemons();
-        console.log('[Battle] Prepopulated with starters', starters.length);
-        return starters;
-      }
-      
-      return pokemons;
-    } catch (persistenceError) {
-      console.error('[Battle] PersistenceService failed too', persistenceError);
-      throw new Error('Failed to load Pokemon from any source');
+      // Fetch again to get the newly created Pokemon
+      const newResponse = await fetch(`/api/pokemon?_t=${Date.now()}`);
+      const newData = await newResponse.json();
+      return newData.pokemons || [];
     }
+    
+    throw new Error('Invalid data format from API');
+  } catch (error) {
+    console.error('[Battle] Error fetching Pokemon:', error);
+    // Return empty array instead of trying to use PersistenceService
+    return [];
   }
 };
 
+// Helper function to get Pokemon details
+const getPokemonDetails = (pokemon: PokemonType | PokemonData): FullPokemon => {
+  try {
+    // Get skills based on pokemon type
+    const pokemonType = 'pokemon_type' in pokemon 
+      ? (pokemon as PokemonType).pokemon_type 
+      : (pokemon as PokemonData).type;
+      
+    const typeSkills = POKEMON_SKILLS.filter(skill => 
+      skill.type === pokemonType || skill.type === 'NORMAL'
+    );
+    
+    const attackSkills = typeSkills
+      .filter(skill => skill.is_attack)
+      .map(skill => ({ name: skill.name, damage: skill.damage }));
+    
+    const defenseSkills = typeSkills
+      .filter(skill => !skill.is_attack)
+      .map(skill => ({ name: skill.name, damage: skill.damage }));
+
+    const pokemonName = 'pokemon_name' in pokemon 
+      ? (pokemon as PokemonType).pokemon_name 
+      : (pokemon as PokemonData).name;
+    const hp = 'hit_points' in pokemon ? (pokemon as PokemonType).hit_points : 100;
+    const imageUrl = pokemon.image_url || '';
+
+    return {
+      name: pokemonName,
+      hp,
+      attackSkills,
+      defenseSkills,
+      imageLink: imageUrl
+    };
+  } catch (error) {
+    console.error('Error getting Pokemon details:', error);
+    const pokemonName = 'pokemon_name' in pokemon 
+      ? (pokemon as PokemonType).pokemon_name 
+      : 'name' in pokemon ? (pokemon as PokemonData).name : 'Unknown';
+    return {
+      name: pokemonName,
+      hp: 100,
+      attackSkills: [{ name: 'Tackle', damage: 10 }],
+      defenseSkills: [{ name: 'Dodge', damage: 5 }],
+      imageLink: pokemon.image_url || 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png'
+    };
+  }
+};
+
+// Helper function to safely get skill IDs from a Pokemon
+const getSkillIds = (pokemon: PokemonType | PokemonData): number[] => {
+  // Handle string skills from PokemonType
+  if ('skills' in pokemon && Array.isArray(pokemon.skills)) {
+    if (typeof pokemon.skills[0] === 'string') {
+      return (pokemon as PokemonType).skills.map(s => {
+        const parsed = parseInt(s);
+        return isNaN(parsed) ? 0 : parsed;
+      });
+    }
+    // Handle number skills from PokemonData
+    return (pokemon as PokemonData).skills;
+  }
+  
+  // Handle skillIds from PokemonData
+  if ('skillIds' in pokemon && Array.isArray(pokemon.skillIds)) {
+    return pokemon.skillIds;
+  }
+  
+  return []; // Default empty array if no skills found
+};
+
 export default function Battle() {
-  const [pokemons, setPokemons] = useState<PokemonType[]>([]);
+  const [pokemons, setPokemons] = useState<(PokemonType | PokemonData)[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [selectedPokemon1, setSelectedPokemon1] = useState<string | null>(null);
-  const [selectedPokemon2, setSelectedPokemon2] = useState<string | null>(null);
-  const [poke1Details, setPoke1Details] = useState<FullPokemon | null>(null);
-  const [poke2Details, setPoke2Details] = useState<FullPokemon | null>(null);
-  const [battleLog, setBattleLog] = useState<string>('');
+  const [selectedPokemon1, setSelectedPokemon1] = useState<PokemonType | PokemonData | null>(null);
+  const [selectedPokemon2, setSelectedPokemon2] = useState<PokemonType | PokemonData | null>(null);
+  const [battleLog, setBattleLog] = useState<string[]>([]);
   
   const {
     isSimulating,
     toggleSimulation,
-    resetBattle,
-    setSeed,
-    removeSeed
+    resetBattle
   } = useBattleStore();
 
   useEffect(() => {
@@ -180,92 +215,88 @@ export default function Battle() {
     loadPokemons();
   }, []);
 
-  const convertToBattlePokemon = (pokemon: PokemonType): BattlePokemon => ({
-    name: pokemon.pokemon_name,
-    number: pokemon.id?.toString().padStart(3, '0') || '000',
-    type: pokemon.pokemon_type,
-    level: pokemon.level,
-    skillIds: Array.isArray(pokemon.skills) ? pokemon.skills.map(s => parseInt(s)) : [],
-    image_url: pokemon.image_url || ''
-  });
-
-  const handleArchive = async (pokemonId: number | undefined) => {
-      if (pokemonId === undefined) return;
-      setApiError(null);
-      console.log(`Attempting to archive Pokémon ID: ${pokemonId}`);
-      try {
-          const response = await fetch(`/api/pokemon/${pokemonId}/archive`, {
-              method: 'POST'
-          });
-          if (!response.ok) {
-              const errorData = await response.json();
-              throw new Error(errorData.error || `Failed to archive (status ${response.status})`);
-          }
-          console.log(`Pokémon ${pokemonId} archived successfully.`);
-          setPokemons(prevPokemons => prevPokemons.filter(p => p.id !== pokemonId));
-
-      } catch (err) {
-          console.error('Error archiving pokemon:', err);
-          setApiError(err instanceof Error ? err.message : 'An unknown error occurred');
-      }
+  const getPokemonName = (pokemon: PokemonType | PokemonData): string => {
+    return 'pokemon_name' in pokemon 
+      ? (pokemon as PokemonType).pokemon_name 
+      : (pokemon as PokemonData).name;
   };
 
-  useEffect(() => {
-    const fetchPokemonDetails = async () => {
-      try {
-        if (selectedPokemon1) {
-          const p1Meta = pokemons.find(p => p.id?.toString() === selectedPokemon1);
-          if (p1Meta) {
-            const p1 = await getPokemonDetails(p1Meta.pokemon_name);
-            setPoke1Details(p1);
-          }
-        }
+  const getPokemonType = (pokemon: PokemonType | PokemonData): string => {
+    return 'pokemon_type' in pokemon 
+      ? (pokemon as PokemonType).pokemon_type 
+      : (pokemon as PokemonData).type;
+  };
 
-        if (selectedPokemon2) {
-          const p2Meta = pokemons.find(p => p.id?.toString() === selectedPokemon2);
-          if (p2Meta) {
-            const p2 = await getPokemonDetails(p2Meta.pokemon_name);
-            setPoke2Details(p2);
-          }
-        }
-      } catch (error) {
-        console.error('Error fetching pokemon details:', error);
+  const handleArchive = async (pokemonId: number | undefined) => {
+    if (pokemonId === undefined) return;
+    setApiError(null);
+    console.log(`Attempting to archive Pokémon ID: ${pokemonId}`);
+    try {
+      const response = await fetch(`/api/pokemon/${pokemonId}/archive`, {
+        method: 'POST'
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || `Failed to archive (status ${response.status})`);
       }
-    };
-
-    fetchPokemonDetails();
-  }, [selectedPokemon1, selectedPokemon2, pokemons]);
+      console.log(`Pokémon ${pokemonId} archived successfully.`);
+      setPokemons(prevPokemons => prevPokemons.filter(p => p.id !== pokemonId));
+      
+      // Also deselect the pokemon if it was selected
+      if (selectedPokemon1?.id === pokemonId) setSelectedPokemon1(null);
+      if (selectedPokemon2?.id === pokemonId) setSelectedPokemon2(null);
+    } catch (err) {
+      console.error('Error archiving pokemon:', err);
+      setApiError(err instanceof Error ? err.message : 'An unknown error occurred');
+    }
+  };
 
   const startBattle = () => {
-    if (poke1Details && poke2Details) {
-      let log = '';
-      const p1 = { ...poke1Details };
-      const p2 = { ...poke2Details };
-
-      while (p1.hp > 0 && p2.hp > 0) {
-        // Pokémon 1 attacks
-        const attack1 = p1.attackSkills[Math.floor(Math.random() * p1.attackSkills.length)];
-        log += `${p1.name} uses ${attack1.name} dealing ${attack1.damage} damage.\n`;
-        p2.hp -= attack1.damage;
-
-        if (p2.hp <= 0) {
-          log += `${p2.name} fainted!\n`;
-          break;
-        }
-
-        // Pokémon 2 attacks
-        const attack2 = p2.attackSkills[Math.floor(Math.random() * p2.attackSkills.length)];
-        log += `${p2.name} uses ${attack2.name} dealing ${attack2.damage} damage.\n`;
-        p1.hp -= attack2.damage;
-
-        if (p1.hp <= 0) {
-          log += `${p1.name} fainted!\n`;
-          break;
-        }
+    if (!selectedPokemon1 || !selectedPokemon2) return;
+    
+    const p1 = getPokemonDetails(selectedPokemon1);
+    const p2 = getPokemonDetails(selectedPokemon2);
+    
+    const battleLogs: string[] = [];
+    battleLogs.push(`Battle started between ${p1.name} and ${p2.name}!`);
+    
+    let hp1 = p1.hp;
+    let hp2 = p2.hp;
+    
+    let roundNum = 1;
+    while (hp1 > 0 && hp2 > 0 && roundNum <= 10) {
+      battleLogs.push(`Round ${roundNum}:`);
+      
+      // Pokemon 1 attacks
+      const attack1 = p1.attackSkills[Math.floor(Math.random() * p1.attackSkills.length)];
+      battleLogs.push(`${p1.name} uses ${attack1.name} dealing ${attack1.damage} damage.`);
+      hp2 -= attack1.damage;
+      
+      if (hp2 <= 0) {
+        battleLogs.push(`${p2.name} fainted!`);
+        battleLogs.push(`${p1.name} wins the battle!`);
+        break;
       }
-
-      setBattleLog(log);
+      
+      // Pokemon 2 attacks
+      const attack2 = p2.attackSkills[Math.floor(Math.random() * p2.attackSkills.length)];
+      battleLogs.push(`${p2.name} uses ${attack2.name} dealing ${attack2.damage} damage.`);
+      hp1 -= attack2.damage;
+      
+      if (hp1 <= 0) {
+        battleLogs.push(`${p1.name} fainted!`);
+        battleLogs.push(`${p2.name} wins the battle!`);
+        break;
+      }
+      
+      roundNum++;
     }
+    
+    if (hp1 > 0 && hp2 > 0) {
+      battleLogs.push("The battle ended in a draw!");
+    }
+    
+    setBattleLog(battleLogs);
   };
 
   return (
@@ -293,6 +324,7 @@ export default function Battle() {
           {apiError}
         </Alert>
       )}
+      
       {error && !loading && (
         <Alert color="red" mb="md">
           {error}
@@ -303,17 +335,34 @@ export default function Battle() {
         <Card withBorder w={'40vw'} h={'75vh'}>
           <Stack justify="space-around" h={'100%'}>
             <Card.Section>
-              {selectedPokemon1 && pokemons.find(p => p.id?.toString() === selectedPokemon1) ? (
-                <PokemonDisplay 
-                  {...convertToBattlePokemon(pokemons.find(p => p.id?.toString() === selectedPokemon1) as PokemonType)} 
-                />
+              {selectedPokemon1 ? (
+                <div style={{padding: '20px'}}>
+                  <Pokemon
+                    name={getPokemonName(selectedPokemon1)}
+                    number={selectedPokemon1.id?.toString() || '0'}
+                    type={getPokemonType(selectedPokemon1)}
+                    level={selectedPokemon1.level}
+                    skillIds={getSkillIds(selectedPokemon1)}
+                  />
+                </div>
               ) : (
                 <Text ta="center" c="dimmed">Select Pokémon 1</Text>
               )}
             </Card.Section>
             <Card.Section>
               <Stack>
-                <Button onClick={resetBattle}>New Battle</Button>
+                <Button 
+                  color="green" 
+                  onClick={startBattle}
+                  disabled={!selectedPokemon1 || !selectedPokemon2}
+                >
+                  Start Battle
+                </Button>
+                <Button onClick={() => {
+                  setSelectedPokemon1(null);
+                  setSelectedPokemon2(null);
+                  setBattleLog([]);
+                }}>New Battle</Button>
               </Stack>
             </Card.Section>
           </Stack>
@@ -324,10 +373,16 @@ export default function Battle() {
         <Card withBorder w={'40vw'} h={'75vh'}>
           <Stack justify="space-around" h={'100%'}>
             <Card.Section>
-              {selectedPokemon2 && pokemons.find(p => p.id?.toString() === selectedPokemon2) ? (
-                <PokemonDisplay 
-                  {...convertToBattlePokemon(pokemons.find(p => p.id?.toString() === selectedPokemon2) as PokemonType)} 
-                />
+              {selectedPokemon2 ? (
+                <div style={{padding: '20px'}}>
+                  <Pokemon
+                    name={getPokemonName(selectedPokemon2)}
+                    number={selectedPokemon2.id?.toString() || '0'}
+                    type={getPokemonType(selectedPokemon2)}
+                    level={selectedPokemon2.level}
+                    skillIds={getSkillIds(selectedPokemon2)}
+                  />
+                </div>
               ) : (
                 <Text ta="center" c="dimmed">Select Pokémon 2</Text>
               )}
@@ -360,92 +415,61 @@ export default function Battle() {
               withBorder 
               padding="sm"
               style={{ 
-                 cursor: 'pointer', 
-                 opacity: (selectedPokemon1 === pokemon.id?.toString() || selectedPokemon2 === pokemon.id?.toString()) ? 0.5 : 1 
+                cursor: 'pointer', 
+                opacity: (
+                  (selectedPokemon1?.id === pokemon.id || selectedPokemon2?.id === pokemon.id) 
+                  ? 0.5 
+                  : 1
+                )
               }}
             >
               <Card.Section onClick={() => {
-                 if (selectedPokemon1 === pokemon.id?.toString() || selectedPokemon2 === pokemon.id?.toString()) return;
-                 if (!selectedPokemon1) setSelectedPokemon1(pokemon.id?.toString() || "");
-                 else if (!selectedPokemon2) setSelectedPokemon2(pokemon.id?.toString() || "");
+                if (selectedPokemon1?.id === pokemon.id || selectedPokemon2?.id === pokemon.id) return;
+                if (!selectedPokemon1) setSelectedPokemon1(pokemon);
+                else if (!selectedPokemon2) setSelectedPokemon2(pokemon);
               }} style={{ cursor: 'pointer' }}>
-                 <PokemonDisplay {...convertToBattlePokemon(pokemon)} />
+                <Pokemon 
+                  name={getPokemonName(pokemon)}
+                  number={pokemon.id?.toString() || '0'}
+                  type={getPokemonType(pokemon)}
+                  level={pokemon.level}
+                  skillIds={getSkillIds(pokemon)}
+                />
               </Card.Section>
               
               <Group justify="flex-end" mt="xs">
-                 <ActionIcon 
-                    variant="light"
-                    color="gray"
-                    size="lg"
-                    onClick={(e) => { 
-                        e.stopPropagation();
-                        handleArchive(pokemon.id);
-                    }}
-                    title={`Archive ${pokemon.pokemon_name}`}
-                  >
-                     <IconArchive size={18} />
-                 </ActionIcon>
+                <ActionIcon 
+                  variant="light"
+                  color="gray"
+                  size="lg"
+                  onClick={(e) => { 
+                    e.stopPropagation();
+                    handleArchive(pokemon.id);
+                  }}
+                  title={`Archive ${getPokemonName(pokemon)}`}
+                >
+                  <IconArchive size={18} />
+                </ActionIcon>
               </Group>
             </Card>
           ))}
         </SimpleGrid>
       )}
 
-      <Group grow mt="md" align="flex-start">
-        {poke1Details && (
-          <Card shadow="sm" padding="lg" radius="md" withBorder>
-            <Title order={4}>{poke1Details.name}</Title>
-            <Text>HP: {poke1Details.hp}</Text>
-            <Text fw={500}>Attack Skills:</Text>
-            <ul>
-              {poke1Details.attackSkills.map((skill, idx) => (
-                <li key={idx}>{skill.name}</li>
-              ))}
-            </ul>
-            <Text fw={500}>Defense Skills:</Text>
-            <ul>
-              {poke1Details.defenseSkills.map((skill, idx) => (
-                <li key={idx}>{skill.name}</li>
-              ))}
-            </ul>
-          </Card>
-        )}
-
-        {poke2Details && (
-          <Card shadow="sm" padding="lg" radius="md" withBorder>
-            <Title order={4}>{poke2Details.name}</Title>
-            <Text>HP: {poke2Details.hp}</Text>
-            <Text fw={500}>Attack Skills:</Text>
-            <ul>
-              {poke2Details.attackSkills.map((skill, idx) => (
-                <li key={idx}>{skill.name}</li>
-              ))}
-            </ul>
-            <Text fw={500}>Defense Skills:</Text>
-            <ul>
-              {poke2Details.defenseSkills.map((skill, idx) => (
-                <li key={idx}>{skill.name}</li>
-              ))}
-            </ul>
-          </Card>
-        )}
-      </Group>
-
-      <Button variant="filled" style={{ backgroundColor: 'var(--mantine-color-blue-5)' }} onClick={startBattle}>
-        Battle Start
-      </Button>
-      <div
-        style={{
-          whiteSpace: 'pre-wrap',
-          backgroundColor: '#f0f0f0',
-          padding: '10px',
-          borderRadius: '5px',
-          marginTop: '16px',
-          minHeight: '100px',
-        }}
-      >
-        {battleLog || 'Battle log will appear here...'}
-      </div>
+      <Card withBorder mt="md">
+        <Stack>
+          <Text size="lg" fw={500}>Battle Log</Text>
+          <Stack>
+            {battleLog.length === 0 ? (
+              <Text c="dimmed">Start a battle to see the log!</Text>
+            ) : (
+              battleLog.map((log, index) => (
+                <Text key={index} size="sm">{log}</Text>
+              ))
+            )}
+          </Stack>
+        </Stack>
+      </Card>
     </Stack>
   );
 }
