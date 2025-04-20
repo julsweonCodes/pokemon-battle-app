@@ -1,7 +1,7 @@
 import { prismaInstance } from '@/app/api/lib/prisma/prisma-singleton';
 import { Pokemon, PokemonBattle, PokemonSkill } from '@/prisma/generated';
 import seedrandom from 'seedrandom';
-async function createBattle(pokemon_1_id: number, pokemon_2_id: number) {
+export async function createBattle(pokemon_1_id: number, pokemon_2_id: number) {
   const randomSeed = Math.random();
 
   await prismaInstance.pokemonBattle.create({
@@ -14,7 +14,7 @@ async function createBattle(pokemon_1_id: number, pokemon_2_id: number) {
   });
 }
 
-async function conductPokemonBattle(battle: PokemonBattle) {
+export async function conductPokemonBattle(battle: PokemonBattle) {
   const battleStart = Date.now();
   const pokemon1 = await prismaInstance.pokemon.findUnique({
     where: { id: battle.pokemon_1_id },
