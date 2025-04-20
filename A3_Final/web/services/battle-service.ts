@@ -118,6 +118,7 @@ export async function conductPokemonBattle(battle: PokemonBattle) {
     data: {
       winner_pokemon_id: battle.winner_pokemon_id,
       battle_duration: battleDuration,
+      battle_log: battleLog,
     },
   });
 }
