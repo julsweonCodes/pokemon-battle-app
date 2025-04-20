@@ -129,6 +129,7 @@ exports.Prisma.PokemonScalarFieldEnum = {
   image_url: 'image_url',
   skills: 'skills',
   instance_name: 'instance_name',
+  is_archived: 'is_archived',
   createdAt: 'createdAt'
 };
 

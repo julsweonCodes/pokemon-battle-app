@@ -1,4 +1,5 @@
 export const dynamic = 'force-dynamic'
+import { string } from 'zod';
 import { POKEMON_LIST } from '../../constants/pokemon'
 import { PrismaClient } from '@prisma/client'
 
@@ -69,7 +70,8 @@ export async function POST(req: Request) {
 
         // Use the pokemon type from the request if provided, otherwise from POKEMON_LIST
         const type = pokemon_type || pokemonData.type;
-
+        console.log(Request);
+        let coercedSkills = Request.arguments['skills'].filter((x:string) => parseInt(x));
         const newPokemon = await prisma.pokemon.create({
             data: {
                 pokemon_name: pokemonData.name,
@@ -80,7 +82,7 @@ export async function POST(req: Request) {
                 battles_won: 0,
                 battles_lost: 0,
                 image_url: pokemonData.image_url,
-                skills: skills || [],
+                skills: coercedSkills,
                 is_archived: false
             }
         });
