@@ -8,6 +8,15 @@ const nextConfig = {
     config.optimization.minimize = true;
     return config;
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'raw.githubusercontent.com',
+        pathname: '/PokeAPI/sprites/**',
+      },
+    ],
+  },
 };
 
 module.exports = nextConfig; 

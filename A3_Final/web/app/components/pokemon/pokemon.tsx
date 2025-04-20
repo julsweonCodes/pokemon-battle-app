@@ -95,6 +95,11 @@ export function PokemonForm({ onSuccess }: PokemonFormProps) {
               width={200}
               height={200}
               style={{ alignSelf: 'center' }}
+              fallbackSrc="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png';
+              }}
             />
 
             <Button 
@@ -111,44 +116,81 @@ export function PokemonForm({ onSuccess }: PokemonFormProps) {
   );
 }
 
-export default function Pokemon({ name, number, type, level, skillIds = [], image_url }: PokemonDisplayProps) {
+interface PokemonProps {
+  name: string;
+  number: string;
+  type: string;
+  level: number;
+  skillIds?: number[];
+}
+
+interface PokemonSkill {
+  name: string;
+  is_attack: boolean;
+}
+
+export default function Pokemon({ name, number, type, level, skillIds = [] }: PokemonProps) {
+  const skills: PokemonSkill[] = (skillIds || []).map(id => {
+    const skill = POKEMON_SKILLS[id - 1];
+    return skill || { name: 'Unknown Skill', is_attack: false };
+  });
+
   const pokemonData = POKEMON_LIST.find(p => p.name === name);
-  const skillDetails = Array.isArray(skillIds) ? skillIds.map(skillId => 
-    POKEMON_SKILLS[skillId - 1] // Assuming skill IDs are 1-based
-  ).filter(Boolean) : [];
+  const imageUrl = pokemonData?.image_url || "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png";
 
   return (
-    <Card withBorder p="lg" w={300}>
-      <Stack>
+    <Card shadow="sm" padding="lg" radius="md" withBorder>
+      <Card.Section>
+        <div style={{ 
+          width: '100%', 
+          height: '200px', 
+          position: 'relative',
+          overflow: 'hidden',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f5f5f5'
+        }}>
+          <Image
+            src={imageUrl}
+            alt={name}
+            fallbackSrc="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png"
+            style={{
+              maxWidth: '100%',
+              maxHeight: '100%',
+              objectFit: 'contain'
+            }}
+            onError={(e) => {
+              const target = e.target as HTMLImageElement;
+              target.src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png";
+            }}
+          />
+        </div>
+      </Card.Section>
+
+      <Stack mt="md" gap="xs">
         <Group justify="space-between">
-          <Text size="lg" fw={500}>{name}</Text>
+          <Text fw={500} size="lg">{name}</Text>
           <Text size="sm" c="dimmed">#{number}</Text>
         </Group>
 
-        <Image 
-          src={image_url} 
-          alt={name}
-          width={200}
-          height={200}
-          style={{ alignSelf: 'center' }}
-        />
-
-        <Group justify="space-between">
-          <Badge color="blue" size="lg">{type}</Badge>
-          <Text size="sm">Level {level}</Text>
+        <Group>
+          <Badge color="blue" variant="light">{type}</Badge>
+          <Badge color="yellow" variant="light">Lv. {level}</Badge>
         </Group>
 
-        <Stack gap="xs">
-          <Text size="sm" fw={500}>Skills:</Text>
-          {skillDetails.map((skill, index) => (
-            <Group key={index} justify="space-between">
-              <Text size="sm">{skill?.name}</Text>
-              <Badge color={skill?.is_attack ? 'red' : 'green'}>
-                {skill?.is_attack ? 'Attack' : 'Defense'}
-              </Badge>
-            </Group>
+        <Text size="sm" c="dimmed">Skills:</Text>
+        <Group gap="xs">
+          {skills.map((skill: PokemonSkill, index: number) => (
+            <Badge 
+              key={index} 
+              color={skill.is_attack ? 'red' : 'green'} 
+              variant="light"
+            >
+              {skill.name}
+            </Badge>
           ))}
-        </Stack>
+        </Group>
       </Stack>
     </Card>
   );
@@ -157,5 +199,5 @@ export default function Pokemon({ name, number, type, level, skillIds = [], imag
 export type PokemonType = {
   name: string;
   number: string;
-  imageLink: string;
+  image_url: string;
 };
