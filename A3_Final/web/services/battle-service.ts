@@ -38,6 +38,9 @@ async function conductPokemonBattle(battle: PokemonBattle) {
   const pokemon2SkillCollection = await getSkills(pokemon2Skills);
 
   let currentTurn = 0;
+
+  let pokemon1LastAction: PokemonSkill | null = null;
+  let pokemon2LastAction: PokemonSkill | null = null;
   while (pokemon1.hit_points > 0 && pokemon2.hit_points > 0) {
     if (currentTurn % 2 == 0) {
       // pokemon 1 goes
@@ -47,6 +50,8 @@ async function conductPokemonBattle(battle: PokemonBattle) {
         pokemon1SkillCollection,
         pokemon1RandomSeed,
       );
+      pokemon1LastAction = chosenSkill;
+      applySkill(pokemon2, chosenSkill, pokemon2LastAction);
     } else {
       // pokemon 2 goes
       const action = decideAction(pokemon2, pokemon2RandomSeed);
@@ -55,13 +60,15 @@ async function conductPokemonBattle(battle: PokemonBattle) {
         pokemon2SkillCollection,
         pokemon2RandomSeed,
       );
+      pokemon2LastAction = chosenSkill;
+      applySkill(pokemon1, chosenSkill, pokemon1LastAction);
     }
     currentTurn++;
   }
 }
 function pickRandomNumber(outOf: number, randomSeed: seedrandom.PRNG) {
-  // Out of x (inclusive)
-  return Math.floor(randomSeed() * outOf + 1);
+  // Out of x-1 (inclusive)
+  return Math.floor(randomSeed() * outOf);
 }
 type BattleAction = 'attack' | 'defend';
 function decideAction(
@@ -70,7 +77,8 @@ function decideAction(
 ): BattleAction {
   // Get pokemon health ratio
   const healthRatio = pokemon.hit_points / pokemon.max_hit_points;
-  const diceRoll = pickRandomNumber(9, randomSeed);
+  // Pick a number from 0 to 9 inclusively
+  const diceRoll = pickRandomNumber(10, randomSeed);
 
   const evaluateAction = (roll: number, threshold: number): BattleAction => {
     if (roll >= threshold) {
@@ -122,16 +130,39 @@ function pickSkill(
   if (action == 'attack') {
     // Choose attack skill at random
     const chosenSkill = pickRandomNumber(
-      skillCollection.Attack.length - 1,
+      skillCollection.Attack.length,
       randomSeed,
     );
     return skillCollection.Attack[chosenSkill];
   } else {
     // Choose defense skill at random
     const chosenSkill = pickRandomNumber(
-      skillCollection.Defense.length - 1,
+      skillCollection.Defense.length,
       randomSeed,
     );
     return skillCollection.Defense[chosenSkill];
+  }
+}
+
+function applySkill(
+  defender: Pokemon,
+  attackerSkill: PokemonSkill,
+  defenderLastSkill: PokemonSkill | null,
+) {
+  if (!attackerSkill.is_attack) {
+    // Not attacking? return
+    return;
+  }
+  // If Defender did not choose a skill , or if the defender chose to defend.
+  if (!defenderLastSkill || defenderLastSkill.is_attack) {
+    defender.hit_points -= attackerSkill.damage;
+    return;
+  } else if (!defenderLastSkill.is_attack) {
+    // Defender did defend
+    const damage = Math.ceil(attackerSkill.damage - defenderLastSkill.damage);
+    if (damage <= 0) {
+      return;
+    }
+    defender.hit_points -= damage;
   }
 }
