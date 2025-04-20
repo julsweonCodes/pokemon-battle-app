@@ -126,7 +126,7 @@ export class PersistenceService {
   static async getAllSkills(): Promise<PokemonSkill[]> {
     return POKEMON_SKILLS.map((skill, index) => ({
       ...skill,
-      id: index + 1, 
+      id: index + 1,
       power: skill.damage,
       accuracy: 100,
       pp: 15,
