@@ -33,6 +33,8 @@ model Pokemon {
 
   instance_name String? @db.VarChar(255) // Instance name for the Pokemon
 
+  is_archived Boolean @default(false)
+
   createdAt DateTime @default(now()) // Creation timestamp
 }
 
