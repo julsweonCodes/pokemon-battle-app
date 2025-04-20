@@ -42,7 +42,10 @@ export function PokemonForm({ onSuccess }: PokemonFormProps) {
         battles_won: 0,
         battles_lost: 0,
         image_url: pokemonData.image_url,
-        skills: selectedSkills.map(skill => skill.toString())
+        skillIds: selectedSkills.map(skill => parseInt(skill)),
+        type: pokemonData.type,
+        name: selectedPokemon,
+        skills: selectedSkills.map(skill => parseInt(skill))
       });
       
       if (newPokemon) {
@@ -102,7 +105,7 @@ export function PokemonForm({ onSuccess }: PokemonFormProps) {
               fallbackSrc="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png"
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
-                target.src = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png';
+                target.src = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/0.png";
               }}
             />
 
@@ -177,6 +180,7 @@ export function Pokemon({ name, number, type, level, skillIds, image_url }: Poke
 }
 
 export type PokemonType = {
+  imageLink: unknown;
   name: string;
   number: string;
   image_url: string;

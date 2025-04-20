@@ -2,9 +2,31 @@
 import { useState, useEffect } from 'react'
 import { Text, Stack, Group, Button, Modal, Autocomplete, TextInput, MultiSelect, SimpleGrid, Notification, Alert, Select, NumberInput } from '@mantine/core';
 import { POKEMON_LIST, POKEMON_SKILLS } from '../../constants/pokemon';
-import { Pokemon as PokemonDisplayComponent } from '@/app/components/pokemon/pokemon';
-import { PokemonService } from '../../services/pokemon-service';
-import { PokemonData } from '../../services/persistence-service';
+import { Pokemon } from '../components/pokemon/pokemon';
+
+// Define our own PokemonData interface for this component
+interface PokemonData {
+    id?: number;
+    name: string;
+    type: string;
+    level: number;
+    image_url: string;
+    skillIds: number[];
+}
+
+// Helper function to convert server Pokemon to PokemonData format
+function convertToPokemonData(pokemon: any): PokemonData {
+    return {
+        id: pokemon.id,
+        name: pokemon.pokemon_name,
+        type: pokemon.pokemon_type,
+        level: pokemon.level || 1,
+        image_url: pokemon.image_url || '',
+        skillIds: Array.isArray(pokemon.skills) 
+            ? pokemon.skills.map((s: string | number) => typeof s === 'string' ? parseInt(s) : s)
+            : []
+    };
+}
 
 export default function Page() {
     const [modalOpen, setModalOpen] = useState(false);
@@ -25,72 +47,72 @@ export default function Page() {
         setLoading(true);
         setError(null);
         try {
-            const pokemons = await PokemonService.getAllPokemons(true);
-            setPokemonList(pokemons);
-        } catch (error: any) {
-            console.error('Oops! Could not load the Pokemon list:', error);
-            setError(error.message || 'Failed to load Pokemon.');
-            setPokemonList([]);
+            const response = await fetch('/api/pokemon');
+            if (!response.ok) {
+                throw new Error(`Failed to load Pokemon: ${response.status}`);
+            }
+            const data = await response.json();
+            
+            if (data && data.pokemons && Array.isArray(data.pokemons)) {
+                setPokemonList(data.pokemons.map(convertToPokemonData));
+            } else {
+                throw new Error('Invalid data format from API');
+            }
+        } catch (err) {
+            setError('Failed to load Pokemon');
+            console.error('Error loading Pokemon:', err);
         } finally {
             setLoading(false);
         }
     };
 
     const handleAddPokemon = async () => {
-        setError(null);
         try {
+            setError(null);
             const selectedPokemon = POKEMON_LIST.find(p => p.name === name);
             if (!selectedPokemon) {
-                setError('Invalid Pokemon selected');
-                return;
-            }
-
-            if (skillIds.length < 2) {
-                setError('Please select at least one attack and one defense skill.');
+                setError('Please select a valid Pokemon');
                 return;
             }
             
-            const selectedSkillsDetails = skillIds.map(id => POKEMON_SKILLS[id - 1]).filter(Boolean); 
-            const hasAttackSkill = selectedSkillsDetails.some(skill => skill.is_attack);
-            const hasDefenseSkill = selectedSkillsDetails.some(skill => !skill.is_attack);
-
-            if (!hasAttackSkill || !hasDefenseSkill) {
-                setError('You must select at least one attack skill AND one defense skill.');
+            // Validate skill selection
+            if (skillIds.length === 0) {
+                setError('Please select at least one skill');
                 return;
             }
 
-            const pokemonToAdd = {
-                pokemon_name: selectedPokemon.name,
-                pokemon_type: selectedPokemon.type,
-                level: 1,
-                hit_points: 100,
-                max_hit_points: 100,
-                battles_won: 0,
-                battles_lost: 0,
-                image_url: selectedPokemon.image_url,
-                skills: skillIds,
-                seed: Math.floor(Math.random() * 10000) 
-            };
-            
-            const newPokemon = await PokemonService.createPokemon(pokemonToAdd as unknown as PokemonData);
+            // Use the API endpoint instead of PokemonService to avoid client-side Prisma calls
+            const response = await fetch('/api/pokemon', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    pokemon_name: selectedPokemon.name,
+                    pokemon_type: selectedPokemon.type,
+                    skills: skillIds.map(id => id.toString())
+                })
+            });
 
-            if (newPokemon) {
-                await loadPokemon(); 
-                setName('');
-                setType('');
-                setSkillIds([]);
-                setModalOpen(false);
-                setError(null);
-            } else {
-                throw new Error('Service did not return the new Pokemon');
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || `Failed to add Pokemon (status ${response.status})`);
             }
-        } catch (err: any) {
-            if (err?.message?.includes('already exists')) {
-                 setError(err.message);
-            } else {
-                 setError('Failed to add Pokemon');
-            }
-            console.error('Uh oh, adding the Pokemon failed:', err);
+
+            const newPokemon = await response.json();
+            
+            // Update local state with the new Pokemon
+            setPokemonList([...pokemonList, convertToPokemonData(newPokemon)]);
+            
+            // Reset form
+            setName('');
+            setType('');
+            setSkillIds([]);
+            setModalOpen(false);
+            setError(null);
+        } catch (err) {
+            setError('Failed to add Pokemon');
+            console.error('Error adding Pokemon:', err);
         }
     };
 
@@ -173,15 +195,14 @@ export default function Page() {
             
             {!loading && (
                 <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing="md">
-                    {pokemonList.map((pokemon) => (
-                        <PokemonDisplayComponent
-                            key={pokemon.id || 0}
-                            name={pokemon.pokemon_name}
-                            number={(pokemon.id || 0).toString().padStart(3, '0')}
-                            type={pokemon.pokemon_type}
-                            level={pokemon.level}
-                            skillIds={pokemon.skills || []}
-                            image_url={pokemon.image_url || ''}
+                    {pokemonList.map((p, index) => (
+                        <Pokemon 
+                            key={p.id || index} 
+                            name={p.name} 
+                            number={(index + 1).toString().padStart(3, '0')}
+                            type={p.type}
+                            level={p.level}
+                            skillIds={p.skillIds}
                         />
                     ))}
                 </SimpleGrid>
