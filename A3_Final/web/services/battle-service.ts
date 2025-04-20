@@ -2,7 +2,7 @@ import { prismaInstance } from '@/app/api/lib/prisma/prisma-singleton';
 import { Pokemon, PokemonBattle, PokemonSkill } from '@/prisma/generated';
 import seedrandom from 'seedrandom';
 
-type BattleLogEntry = {
+export type BattleLogEntry = {
   pokemonID: number;
   turn: number;
   action: PokemonSkill;
@@ -109,13 +109,13 @@ export async function conductPokemonBattle(battle: PokemonBattle) {
     });
   }
 
-  await prismaInstance.pokemonBattle.update({
+  return await prismaInstance.pokemonBattle.update({
     where: {
       id: battle.id,
     },
     data: {
       winner_pokemon_id: battle.winner_pokemon_id,
-      battle_duration: battleDuration,
+      battle_duration: battleDuration.toString(),
       battle_log: battleLog,
     },
   });

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-
+import { POKEMON_SKILLS } from '@/constants/pokemon';
 export async function GET() {
   try {
     const pokemons = await prisma.pokemon.findMany({
@@ -16,7 +16,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const data = await request.json();
-    
+
     // Ensure skills is an array of integers
     if (data.skills) {
       data.skills = data.skills.map((skill: any) => {
@@ -27,6 +27,16 @@ export async function POST(request: Request) {
         return skillId;
       });
     }
+    const formattedSkills = POKEMON_SKILLS.map((skill, index) => ({
+      id: index + 1,
+      name: skill.name,
+      pokemon_type: skill.type,
+      damage: skill.damage,
+      is_attack: skill.is_attack,
+    }));
+    await prisma.pokemonSkill.createMany({
+      data: formattedSkills,
+    })
 
     const pokemon = await prisma.pokemon.create({
       data: {
