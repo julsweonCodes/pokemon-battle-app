@@ -1,7 +1,22 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Container, Title, Text, Grid, Card, Group, RingProgress, Table, Badge, Button } from '@mantine/core';
-import { Pokemon } from '@/services/cache';
+
+interface Pokemon {
+  id: number;
+  pokemon_name: string;
+  pokemon_type: string;
+  level: number;
+  hit_points: number;
+  max_hit_points: number;
+  battles_won: number;
+  battles_lost: number;
+  image_url: string | null;
+  skills: number[];
+  instance_name: string | null;
+  is_archived: boolean;
+  createdAt: Date;
+}
 
 interface BattleStats {
   totalBattles: number;
@@ -28,17 +43,18 @@ export default function StatisticsPage() {
         const errorData = await response.json();
         throw new Error(errorData.error || `API request failed with status ${response.status}`);
       }
-      const pokemons: Pokemon[] = await response.json();
+      const data = await response.json();
+      const pokemons: Pokemon[] = Array.isArray(data) ? data : [];
       console.log(`[statistics/page.tsx] Received ${pokemons.length} Pokémon from API.`);
       console.log('[statistics/page.tsx] Sample Pokémon data:', pokemons[0]);
 
-      const totalBattles = pokemons.reduce((acc: number, p: Pokemon) => acc + (p.battles_won || 0) + (p.battles_lost || 0), 0);
-      const totalWins = pokemons.reduce((acc: number, p: Pokemon) => acc + (p.battles_won || 0), 0);
-      const totalLosses = pokemons.reduce((acc: number, p: Pokemon) => acc + (p.battles_lost || 0), 0);
+      const totalBattles = pokemons.reduce((acc, p) => acc + (p.battles_won || 0) + (p.battles_lost || 0), 0);
+      const totalWins = pokemons.reduce((acc, p) => acc + (p.battles_won || 0), 0);
+      const totalLosses = pokemons.reduce((acc, p) => acc + (p.battles_lost || 0), 0);
       const winRate = totalBattles > 0 ? (totalWins / totalBattles) * 100 : 0;
 
       const typeMap = new Map<string, number>();
-      pokemons.forEach((p: Pokemon) => {
+      pokemons.forEach((p) => {
         const type = p.pokemon_type || 'Unknown';
         const count = typeMap.get(type) || 0;
         typeMap.set(type, count + 1);
@@ -50,8 +66,8 @@ export default function StatisticsPage() {
       }));
 
       const battleStats = pokemons
-        .filter((p: Pokemon) => (p.battles_won || 0) + (p.battles_lost || 0) > 0)
-        .map((p: Pokemon) => ({
+        .filter((p) => (p.battles_won || 0) + (p.battles_lost || 0) > 0)
+        .map((p) => ({
           name: p.pokemon_name || 'Unnamed',
           wins: p.battles_won || 0,
           losses: p.battles_lost || 0
@@ -59,8 +75,8 @@ export default function StatisticsPage() {
         .slice(0, 10);
 
       const topWinners = pokemons
-        .filter((p: Pokemon) => (p.battles_won || 0) > 0)
-        .map((p: Pokemon) => ({
+        .filter((p) => (p.battles_won || 0) > 0)
+        .map((p) => ({
           name: p.pokemon_name || 'Unnamed',
           wins: p.battles_won || 0
         }))
