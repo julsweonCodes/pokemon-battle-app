@@ -1,24 +1,27 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Text, Stack, Group, Button, SimpleGrid, Alert, Card, ActionIcon, Title } from '@mantine/core';
+import { Text, Stack, Group, Button, SimpleGrid, Alert, Card, ActionIcon, Title, ScrollArea } from '@mantine/core';
 import { IconArchive } from '@tabler/icons-react';
 import { POKEMON_LIST, POKEMON_SKILLS } from '../../constants/pokemon';
 import { Pokemon as PokemonType } from '@/services/cache';
 import { create } from 'zustand';
 import { Pokemon } from '../components/pokemon/pokemon';
 
-// Define a simplified PokemonData interface to match API response
-interface PokemonData {
-  id?: number;
-  name: string;
-  type: string;
+// Define the base Pokemon interface
+interface Pokemon {
+  id: number;
   pokemon_name: string;
   pokemon_type: string;
   level: number;
-  hit_points?: number;
+  hit_points: number;
+  max_hit_points: number;
+  battles_won: number;
+  battles_lost: number;
+  image_url: string | null;
   skills: number[];
-  skillIds?: number[];
-  image_url?: string;
+  instance_name: string | null;
+  is_archived: boolean;
+  createdAt: Date;
 }
 
 interface BattleState {
@@ -38,15 +41,6 @@ const useBattleStore = create<BattleState>((set) => ({
   removeSeed: () => console.log('Removing seed')
 }));
 
-interface BattlePokemon {
-  name: string;
-  number: string;
-  type: string;
-  level: number;
-  skillIds: number[];
-  image_url: string;
-}
-
 interface FullPokemon {
   name: string;
   hp: number;
@@ -56,9 +50,8 @@ interface FullPokemon {
 }
 
 // Add utility function to handle Pokemon fetching
-const fetchPokemonData = async () => {
+const fetchPokemonData = async (): Promise<Pokemon[]> => {
   try {
-    // Only use the API, don't try to use PersistenceService directly in the browser
     const timestamp = new Date().getTime();
     const url = `/api/pokemon?_t=${timestamp}`;
     
@@ -78,15 +71,15 @@ const fetchPokemonData = async () => {
     }
     
     const data = await response.json();
-    if (data && data.pokemons && Array.isArray(data.pokemons)) {
-      console.log('[Battle] Successfully loaded Pokemon from API', data.pokemons.length);
-      return data.pokemons;
+    if (Array.isArray(data)) {
+      console.log('[Battle] Successfully loaded Pokemon from API', data.length);
+      return data;
     }
     
     // If we get here but don't have Pokemon data, create a default Pokemon through the API
-    if (data.pokemons?.length === 0) {
+    if (!data || data.length === 0) {
       console.log('[Battle] No Pokemon found, creating one through API');
-      await fetch('/api/pokemon', {
+      const defaultResponse = await fetch('/api/pokemon', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -96,30 +89,29 @@ const fetchPokemonData = async () => {
         })
       });
       
+      if (!defaultResponse.ok) {
+        throw new Error('Failed to create default Pokemon');
+      }
+      
       // Fetch again to get the newly created Pokemon
       const newResponse = await fetch(`/api/pokemon?_t=${Date.now()}`);
       const newData = await newResponse.json();
-      return newData.pokemons || [];
+      return Array.isArray(newData) ? newData : [];
     }
     
     throw new Error('Invalid data format from API');
   } catch (error) {
     console.error('[Battle] Error fetching Pokemon:', error);
-    // Return empty array instead of trying to use PersistenceService
     return [];
   }
 };
 
 // Helper function to get Pokemon details
-const getPokemonDetails = (pokemon: PokemonType | PokemonData): FullPokemon => {
+const getPokemonDetails = (pokemon: Pokemon): FullPokemon => {
   try {
     // Get skills based on pokemon type
-    const pokemonType = 'pokemon_type' in pokemon 
-      ? (pokemon as PokemonType).pokemon_type 
-      : (pokemon as PokemonData).type;
-      
     const typeSkills = POKEMON_SKILLS.filter(skill => 
-      skill.type === pokemonType || skill.type === 'NORMAL'
+      skill.type === pokemon.pokemon_type || skill.type === 'NORMAL'
     );
     
     const attackSkills = typeSkills
@@ -130,26 +122,17 @@ const getPokemonDetails = (pokemon: PokemonType | PokemonData): FullPokemon => {
       .filter(skill => !skill.is_attack)
       .map(skill => ({ name: skill.name, damage: skill.damage }));
 
-    const pokemonName = 'pokemon_name' in pokemon 
-      ? (pokemon as PokemonType).pokemon_name 
-      : (pokemon as PokemonData).name;
-    const hp = 'hit_points' in pokemon ? (pokemon as PokemonType).hit_points : 100;
-    const imageUrl = pokemon.image_url || '';
-
     return {
-      name: pokemonName,
-      hp,
+      name: pokemon.pokemon_name,
+      hp: pokemon.hit_points,
       attackSkills,
       defenseSkills,
-      imageLink: imageUrl
+      imageLink: pokemon.image_url || ''
     };
   } catch (error) {
     console.error('Error getting Pokemon details:', error);
-    const pokemonName = 'pokemon_name' in pokemon 
-      ? (pokemon as PokemonType).pokemon_name 
-      : 'name' in pokemon ? (pokemon as PokemonData).name : 'Unknown';
     return {
-      name: pokemonName,
+      name: pokemon.pokemon_name,
       hp: 100,
       attackSkills: [{ name: 'Tackle', damage: 10 }],
       defenseSkills: [{ name: 'Dodge', damage: 5 }],
@@ -158,35 +141,13 @@ const getPokemonDetails = (pokemon: PokemonType | PokemonData): FullPokemon => {
   }
 };
 
-// Helper function to safely get skill IDs from a Pokemon
-const getSkillIds = (pokemon: PokemonType | PokemonData): number[] => {
-  // Handle string skills from PokemonType
-  if ('skills' in pokemon && Array.isArray(pokemon.skills)) {
-    if (typeof pokemon.skills[0] === 'string') {
-      return (pokemon as PokemonType).skills.map(s => {
-        const parsed = parseInt(s);
-        return isNaN(parsed) ? 0 : parsed;
-      });
-    }
-    // Handle number skills from PokemonData
-    return (pokemon as PokemonData).skills;
-  }
-  
-  // Handle skillIds from PokemonData
-  if ('skillIds' in pokemon && Array.isArray(pokemon.skillIds)) {
-    return pokemon.skillIds;
-  }
-  
-  return []; // Default empty array if no skills found
-};
-
 export default function Battle() {
-  const [pokemons, setPokemons] = useState<(PokemonType | PokemonData)[]>([]);
+  const [pokemons, setPokemons] = useState<Pokemon[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [selectedPokemon1, setSelectedPokemon1] = useState<PokemonType | PokemonData | null>(null);
-  const [selectedPokemon2, setSelectedPokemon2] = useState<PokemonType | PokemonData | null>(null);
+  const [selectedPokemon1, setSelectedPokemon1] = useState<Pokemon | null>(null);
+  const [selectedPokemon2, setSelectedPokemon2] = useState<Pokemon | null>(null);
   const [battleLog, setBattleLog] = useState<string[]>([]);
   
   const {
@@ -215,16 +176,26 @@ export default function Battle() {
     loadPokemons();
   }, []);
 
-  const getPokemonName = (pokemon: PokemonType | PokemonData): string => {
-    return 'pokemon_name' in pokemon 
-      ? (pokemon as PokemonType).pokemon_name 
-      : (pokemon as PokemonData).name;
+  useEffect(() => {
+    let simulationInterval: NodeJS.Timeout | null = null;
+    
+    if (isSimulating && selectedPokemon1 && selectedPokemon2) {
+      simulateBattle();
+    }
+    
+    return () => {
+      if (simulationInterval) {
+        clearInterval(simulationInterval);
+      }
+    };
+  }, [isSimulating, selectedPokemon1, selectedPokemon2]);
+
+  const getPokemonName = (pokemon: Pokemon): string => {
+    return pokemon.pokemon_name;
   };
 
-  const getPokemonType = (pokemon: PokemonType | PokemonData): string => {
-    return 'pokemon_type' in pokemon 
-      ? (pokemon as PokemonType).pokemon_type 
-      : (pokemon as PokemonData).type;
+  const getPokemonType = (pokemon: Pokemon): string => {
+    return pokemon.pokemon_type;
   };
 
   const handleArchive = async (pokemonId: number | undefined) => {
@@ -251,11 +222,14 @@ export default function Battle() {
     }
   };
 
-  const startBattle = () => {
-    if (!selectedPokemon1 || !selectedPokemon2) return;
-    
-    const p1 = getPokemonDetails(selectedPokemon1);
-    const p2 = getPokemonDetails(selectedPokemon2);
+  const startBattle = async (pokemon1: Pokemon, pokemon2: Pokemon) => {
+    console.log('[Battle] Starting battle between:', {
+      pokemon1: { id: pokemon1.id, name: pokemon1.pokemon_name },
+      pokemon2: { id: pokemon2.id, name: pokemon2.pokemon_name }
+    });
+
+    const p1 = getPokemonDetails(pokemon1);
+    const p2 = getPokemonDetails(pokemon2);
     
     const battleLogs: string[] = [];
     battleLogs.push(`Battle started between ${p1.name} and ${p2.name}!`);
@@ -265,27 +239,31 @@ export default function Battle() {
     
     let roundNum = 1;
     while (hp1 > 0 && hp2 > 0 && roundNum <= 10) {
-      battleLogs.push(`Round ${roundNum}:`);
+      battleLogs.push(`\nRound ${roundNum}:`);
       
       // Pokemon 1 attacks
       const attack1 = p1.attackSkills[Math.floor(Math.random() * p1.attackSkills.length)];
-      battleLogs.push(`${p1.name} uses ${attack1.name} dealing ${attack1.damage} damage.`);
+      battleLogs.push(`${p1.name} uses ${attack1.name} dealing ${attack1.damage} damage!`);
       hp2 -= attack1.damage;
+      battleLogs.push(`${p2.name} HP: ${Math.max(0, hp2)}`);
       
       if (hp2 <= 0) {
         battleLogs.push(`${p2.name} fainted!`);
         battleLogs.push(`${p1.name} wins the battle!`);
+        await updateBattleStats(pokemon1.id, pokemon2.id, pokemon1.id);
         break;
       }
       
       // Pokemon 2 attacks
       const attack2 = p2.attackSkills[Math.floor(Math.random() * p2.attackSkills.length)];
-      battleLogs.push(`${p2.name} uses ${attack2.name} dealing ${attack2.damage} damage.`);
+      battleLogs.push(`${p2.name} uses ${attack2.name} dealing ${attack2.damage} damage!`);
       hp1 -= attack2.damage;
+      battleLogs.push(`${p1.name} HP: ${Math.max(0, hp1)}`);
       
       if (hp1 <= 0) {
         battleLogs.push(`${p1.name} fainted!`);
         battleLogs.push(`${p2.name} wins the battle!`);
+        await updateBattleStats(pokemon1.id, pokemon2.id, pokemon2.id);
         break;
       }
       
@@ -293,10 +271,83 @@ export default function Battle() {
     }
     
     if (hp1 > 0 && hp2 > 0) {
-      battleLogs.push("The battle ended in a draw!");
+      battleLogs.push("\nThe battle ended in a draw!");
+      await updateBattleStats(pokemon1.id, pokemon2.id, null);
     }
     
-    setBattleLog(battleLogs);
+    return battleLogs;
+  };
+
+  const updateBattleStats = async (pokemon1Id: number, pokemon2Id: number, winnerId: number | null) => {
+    try {
+      console.log('[Battle] Updating battle stats:', { pokemon1Id, pokemon2Id, winnerId });
+      
+      if (!pokemon1Id || !pokemon2Id) {
+        throw new Error('Both Pokemon IDs are required for battle');
+      }
+
+      const response = await fetch('/api/battle', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          pokemon1Id: Number(pokemon1Id),
+          pokemon2Id: Number(pokemon2Id),
+          winnerId: winnerId ? Number(winnerId) : null
+        }),
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        console.error('[Battle] API Error:', data);
+        throw new Error(data.error || `API request failed with status ${response.status}`);
+      }
+
+      console.log('[Battle] Battle stats updated successfully:', data);
+
+      // Refresh the pokemon list to get updated stats
+      const updatedPokemon = await fetchPokemonData();
+      setPokemons(updatedPokemon);
+    } catch (error) {
+      console.error('[Battle] Error updating battle stats:', error);
+      setError(error instanceof Error ? error.message : 'Failed to update battle stats');
+    }
+  };
+
+  const simulateBattle = async () => {
+    if (!selectedPokemon1 || !selectedPokemon2) return;
+    
+    toggleSimulation();
+    setBattleLog([]);
+    
+    try {
+      while (isSimulating) {
+        const logs = await startBattle(selectedPokemon1, selectedPokemon2);
+        setBattleLog(prev => [...prev, ...logs, '\n-------------------\n']);
+        await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds between battles
+      }
+    } catch (error) {
+      console.error('Error in battle simulation:', error);
+      setError('Battle simulation failed');
+    } finally {
+      toggleSimulation();
+    }
+  };
+
+  const handleStartBattle = async () => {
+    if (!selectedPokemon1 || !selectedPokemon2) return;
+    
+    try {
+      setBattleLog([]);
+      const logs = await startBattle(selectedPokemon1, selectedPokemon2);
+      setBattleLog(logs);
+    } catch (error) {
+      console.error('[Battle] Error in battle:', error);
+      setError(error instanceof Error ? error.message : 'Failed to start battle');
+      setBattleLog(['Battle failed to start. Please try again.']);
+    }
   };
 
   return (
@@ -333,35 +384,46 @@ export default function Battle() {
 
       <Group gap="lg" justify="center">
         <Card withBorder w={'40vw'} h={'75vh'}>
-          <Stack justify="space-around" h={'100%'}>
-            <Card.Section>
+          <Stack h="100%" gap="md">
+            <Card.Section style={{flex: 1, minHeight: 0, overflow: 'auto'}}>
               {selectedPokemon1 ? (
-                <div style={{padding: '20px'}}>
+                <div style={{padding: '20px', height: '100%'}}>
                   <Pokemon
-                    name={getPokemonName(selectedPokemon1)}
+                    name={selectedPokemon1.pokemon_name}
                     number={selectedPokemon1.id?.toString() || '0'}
-                    type={getPokemonType(selectedPokemon1)}
+                    type={selectedPokemon1.pokemon_type}
                     level={selectedPokemon1.level}
-                    skillIds={getSkillIds(selectedPokemon1)}
+                    skillIds={selectedPokemon1.skills || []}
                   />
                 </div>
               ) : (
-                <Text ta="center" c="dimmed">Select Pokémon 1</Text>
+                <Text ta="center" c="dimmed" p="md">Select Pokémon 1</Text>
               )}
             </Card.Section>
-            <Card.Section>
-              <Stack>
+            
+            <Card.Section p="md" style={{flexShrink: 0}}>
+              <Stack gap="xs">
                 <Button 
                   color="green" 
-                  onClick={startBattle}
+                  onClick={handleStartBattle}
                   disabled={!selectedPokemon1 || !selectedPokemon2}
                 >
                   Start Battle
+                </Button>
+                <Button 
+                  color={isSimulating ? 'red' : 'blue'} 
+                  onClick={toggleSimulation}
+                  disabled={!selectedPokemon1 || !selectedPokemon2}
+                >
+                  {isSimulating ? 'Stop Auto Battle' : 'Start Auto Battle'}
                 </Button>
                 <Button onClick={() => {
                   setSelectedPokemon1(null);
                   setSelectedPokemon2(null);
                   setBattleLog([]);
+                  if (isSimulating) {
+                    toggleSimulation();
+                  }
                 }}>New Battle</Button>
               </Stack>
             </Card.Section>
@@ -371,32 +433,21 @@ export default function Battle() {
         <Text fw={700}>VS.</Text>
 
         <Card withBorder w={'40vw'} h={'75vh'}>
-          <Stack justify="space-around" h={'100%'}>
-            <Card.Section>
+          <Stack h="100%" gap="md">
+            <Card.Section style={{flex: 1, minHeight: 0, overflow: 'auto'}}>
               {selectedPokemon2 ? (
-                <div style={{padding: '20px'}}>
+                <div style={{padding: '20px', height: '100%'}}>
                   <Pokemon
-                    name={getPokemonName(selectedPokemon2)}
+                    name={selectedPokemon2.pokemon_name}
                     number={selectedPokemon2.id?.toString() || '0'}
-                    type={getPokemonType(selectedPokemon2)}
+                    type={selectedPokemon2.pokemon_type}
                     level={selectedPokemon2.level}
-                    skillIds={getSkillIds(selectedPokemon2)}
+                    skillIds={selectedPokemon2.skills || []}
                   />
                 </div>
               ) : (
-                <Text ta="center" c="dimmed">Select Pokémon 2</Text>
+                <Text ta="center" c="dimmed" p="md">Select Pokémon 2</Text>
               )}
-            </Card.Section>
-            <Card.Section>
-              <Stack>
-                <Button 
-                  color={isSimulating ? 'red' : 'blue'} 
-                  onClick={toggleSimulation}
-                  disabled={!selectedPokemon1 || !selectedPokemon2}
-                >
-                  {isSimulating ? 'Stop Auto Battle' : 'Start Auto Battle'}
-                </Button>
-              </Stack>
             </Card.Section>
           </Stack>
         </Card>
@@ -429,11 +480,11 @@ export default function Battle() {
                 else if (!selectedPokemon2) setSelectedPokemon2(pokemon);
               }} style={{ cursor: 'pointer' }}>
                 <Pokemon 
-                  name={getPokemonName(pokemon)}
+                  name={pokemon.pokemon_name}
                   number={pokemon.id?.toString() || '0'}
-                  type={getPokemonType(pokemon)}
+                  type={pokemon.pokemon_type}
                   level={pokemon.level}
-                  skillIds={getSkillIds(pokemon)}
+                  skillIds={pokemon.skills || []}
                 />
               </Card.Section>
               
@@ -446,7 +497,7 @@ export default function Battle() {
                     e.stopPropagation();
                     handleArchive(pokemon.id);
                   }}
-                  title={`Archive ${getPokemonName(pokemon)}`}
+                  title={`Archive ${pokemon.pokemon_name}`}
                 >
                   <IconArchive size={18} />
                 </ActionIcon>
@@ -459,15 +510,17 @@ export default function Battle() {
       <Card withBorder mt="md">
         <Stack>
           <Text size="lg" fw={500}>Battle Log</Text>
-          <Stack>
+          <ScrollArea h={300}>
             {battleLog.length === 0 ? (
               <Text c="dimmed">Start a battle to see the log!</Text>
             ) : (
-              battleLog.map((log, index) => (
-                <Text key={index} size="sm">{log}</Text>
-              ))
+              <Stack>
+                {battleLog.map((log, index) => (
+                  <Text key={index} style={{ whiteSpace: 'pre-line' }}>{log}</Text>
+                ))}
+              </Stack>
             )}
-          </Stack>
+          </ScrollArea>
         </Stack>
       </Card>
     </Stack>
