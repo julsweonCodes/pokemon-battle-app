@@ -1,12 +1,13 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { Text, Stack, Group, Button, Modal, Autocomplete, TextInput, MultiSelect, SimpleGrid, Notification, Alert, Select, NumberInput } from '@mantine/core';
+import { Text, Stack, Group, Button, Modal, Autocomplete, TextInput, MultiSelect, SimpleGrid, Notification, Alert, Select, NumberInput, Checkbox, Table } from '@mantine/core';
 import { POKEMON_LIST, POKEMON_SKILLS } from '../../constants/pokemon';
-import { Pokemon } from '../components/pokemon/pokemon';
+import { Pokemon as PokemonCard } from '../components/pokemon/pokemon';
+import { set } from 'zod';
 
 // Define our own PokemonData interface for this component
 interface PokemonData {
-    id?: number;
+    id: number;
     pokemon_name: string;
     pokemon_type: string;
     level: number;
@@ -57,18 +58,21 @@ export default function Page() {
     const [pokemonList, setPokemonList] = useState<PokemonData[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
-    const [archiveLimit, setArchiveLimit] = useState<number | ''>(10);
-    const [archiveStatus, setArchiveStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
+    const [checkedPokemonIds, setCheckedPokemonIds] = useState<Set<number>>(new Set());
+    const [bulkActionStatus, setBulkActionStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
+    const [showArchived, setShowArchived] = useState(false);
 
     useEffect(() => {
         loadPokemon();
-    }, []);
+    }, [showArchived]);
 
     const loadPokemon = async () => {
         setLoading(true);
         setError(null);
+        setBulkActionStatus(null);
+        setCheckedPokemonIds(new Set());
         try {
-            const response = await fetch('/api/pokemon');
+            const response = await fetch('/api/pokemon/all');
             if (!response.ok) {
                 throw new Error(`Failed to load Pokemon: ${response.status}`);
             }
@@ -142,30 +146,85 @@ export default function Page() {
         }
     };
 
-    const handleArchive = async () => {
-        setArchiveStatus(null);
-        if (typeof archiveLimit !== 'number' || archiveLimit <= 0) {
-            setArchiveStatus({ type: 'error', message: 'Please enter a valid positive number for the limit.' });
-            return;
-        }
+    const updateArchiveStatus = async (pokemonId: number, newStatus: boolean): Promise<boolean> => {
         try {
-            const response = await fetch('/api/pokemon/archive', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ limit: archiveLimit }),
+            const response = await fetch(`/api/pokemon/${pokemonId}/archive-status`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_archived: newStatus })
             });
             const data = await response.json();
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to archive battles');
+                const errorMessage = `${data.error || 'Failed update'}${data.details ? ': ' + data.details : ''}`;
+                throw new Error(errorMessage);
             }
-            setArchiveStatus({ type: 'success', message: data.message || 'Battles archived successfully!' });
-        } catch (err: any) {
-            setArchiveStatus({ type: 'error', message: err.message || 'An error occurred during archiving.' });
-            console.error('Something went wrong while archiving battles:', err);
+            console.log(`Set Pokemon ${pokemonId} archive status to ${newStatus}`);
+            return true;
+        } catch (err) {
+            console.error(`Error setting status to ${newStatus} for ${pokemonId}:`, err);
+            setError(`Failed to update status for Pokemon ID ${pokemonId}: ${err instanceof Error ? err.message : 'Unknown error'}`);
+            return false;
         }
     };
+
+    const handleBulkUpdateArchive = async (archive: boolean) => {
+        setLoading(true);
+        setBulkActionStatus(null);
+        const results = {
+            success: 0,
+            fail: 0,
+        };
+        const idsToUpdate = Array.from(checkedPokemonIds);
+        if (idsToUpdate.length === 0) {
+            setBulkActionStatus({ type: 'error', message: 'No Pokémon selected.' });
+            setLoading(false);
+            return;
+        }
+
+        for (const id of idsToUpdate) {
+            const success = await updateArchiveStatus(id, archive);
+            if (success) {
+                results.success++;
+            } else {
+                results.fail++;
+            }
+        }
+        
+        await loadPokemon();
+        setLoading(false);
+        setBulkActionStatus({ 
+            type: results.fail === 0 ? 'success' : 'error', 
+            message: `${archive ? 'Archived' : 'Unarchived'} ${results.success} Pokémon. ${results.fail > 0 ? `${results.fail} failed.` : ''}` 
+        });
+    };
+
+    const handleCheckboxChange = (id: number, checked: boolean) => {
+        setCheckedPokemonIds(prev => {
+            const newSet = new Set(prev);
+            if (checked) {
+                newSet.add(id);
+            } else {
+                newSet.delete(id);
+            }
+            return newSet;
+        });
+    };
+
+    const handleSelectAll = (checked: boolean) => {
+        if (checked) {
+            const allVisibleIds = displayedPokemon.map(p => p.id);
+            setCheckedPokemonIds(new Set(allVisibleIds));
+        } else {
+            setCheckedPokemonIds(new Set());
+        }
+    };
+
+    // Filter pokemon based on showArchived state
+    const displayedPokemon = showArchived
+      ? pokemonList // If true, show ALL pokemon fetched
+      : pokemonList.filter(p => !p.is_archived); // If false, show only non-archived
+    
+    const allChecked = displayedPokemon.length > 0 && displayedPokemon.every(p => checkedPokemonIds.has(p.id));
 
     const getAvailableSkills = () => {
         if (!type) return [];
@@ -194,29 +253,28 @@ export default function Page() {
                 </Group>
             </Group>
 
-            <Group mb="md">
-                <NumberInput
-                    label="Archive Battle Limit"
-                    placeholder="Enter limit"
-                    value={archiveLimit}
-                    onChange={(val) => setArchiveLimit(val === '' ? '' : Number(val))}
-                    min={1}
-                    step={1}
-                />
-                <Button onClick={handleArchive} mt="xl">Archive Battles</Button>
+            <Group mb="md" justify="space-between">
+                <Group>
+                    <Button onClick={() => handleBulkUpdateArchive(true)} disabled={loading || checkedPokemonIds.size === 0}>Archive Selected</Button>
+                    <Button onClick={() => handleBulkUpdateArchive(false)} disabled={loading || checkedPokemonIds.size === 0}>Unarchive Selected</Button>
+                    <Checkbox 
+                        label={showArchived ? "Hide Archived" : "Show Archived"}
+                        checked={showArchived}
+                        onChange={(event) => setShowArchived(event.currentTarget.checked)}
+                    />
+                </Group>
             </Group>
 
-            {archiveStatus && (
+            {bulkActionStatus && (
                 <Notification
-                    color={archiveStatus.type === 'success' ? 'teal' : 'red'}
-                    title={archiveStatus.type === 'success' ? 'Success' : 'Error'}
-                    onClose={() => setArchiveStatus(null)}
+                    color={bulkActionStatus.type === 'success' ? 'teal' : 'red'}
+                    title={bulkActionStatus.type === 'success' ? 'Action Complete' : 'Action Failed'}
+                    onClose={() => setBulkActionStatus(null)}
                     mb="md"
                 >
-                    {archiveStatus.message}
+                    {bulkActionStatus.message}
                 </Notification>
             )}
-
             {error && (
                 <Alert color="red" mb="md" title="Error" withCloseButton onClose={() => setError(null)}>
                     {error}
@@ -226,18 +284,49 @@ export default function Page() {
             {loading && <Text>Loading Pokémon...</Text>}
 
             {!loading && (
-                <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }} spacing="md">
-                    {pokemonList.map((p, index) => (
-                        <Pokemon
-                            key={p.id || index}
-                            name={p.pokemon_name}
-                            number={(index + 1).toString().padStart(3, '0')}
-                            type={p.pokemon_type}
-                            level={p.level}
-                            skillIds={p.skills}
-                        />
-                    ))}
-                </SimpleGrid>
+                <Table striped highlightOnHover withTableBorder withColumnBorders>
+                    <Table.Thead>
+                        <Table.Tr>
+                            <Table.Th>
+                                <Checkbox
+                                     checked={allChecked}
+                                     onChange={(event) => handleSelectAll(event.currentTarget.checked)}
+                                     indeterminate={checkedPokemonIds.size > 0 && !allChecked}
+                                     title={allChecked ? "Deselect All Visible" : "Select All Visible"}
+                                 />
+                            </Table.Th>
+                            <Table.Th>ID</Table.Th>
+                            <Table.Th>Name</Table.Th>
+                            <Table.Th>Type</Table.Th>
+                            <Table.Th>Level</Table.Th>
+                            <Table.Th>HP</Table.Th>
+                            <Table.Th>Status</Table.Th>
+                        </Table.Tr>
+                    </Table.Thead>
+                    <Table.Tbody>
+                        {displayedPokemon.map((p) => (
+                            <Table.Tr key={p.id}>
+                                <Table.Td>
+                                    <Checkbox
+                                        checked={checkedPokemonIds.has(p.id)}
+                                        onChange={(event) => handleCheckboxChange(p.id, event.currentTarget.checked)}
+                                    />
+                                </Table.Td>
+                                <Table.Td>{p.id}</Table.Td>
+                                <Table.Td>{p.pokemon_name}</Table.Td>
+                                <Table.Td>{p.pokemon_type}</Table.Td>
+                                <Table.Td>{p.level}</Table.Td>
+                                <Table.Td>{p.hit_points}/{p.max_hit_points}</Table.Td>
+                                <Table.Td>{p.is_archived ? 'Archived' : 'Active'}</Table.Td>
+                            </Table.Tr>
+                        ))}
+                         {displayedPokemon.length === 0 && (
+                            <Table.Tr>
+                                <Table.Td colSpan={7} align="center">No Pokémon to display.</Table.Td>
+                            </Table.Tr>
+                        )}
+                    </Table.Tbody>
+                </Table>
             )}
 
             <Modal opened={modalOpen} onClose={() => setModalOpen(false)} title="Add Pokemon">

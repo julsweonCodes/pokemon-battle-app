@@ -1,14 +1,13 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { Text, Stack, Group, Button, SimpleGrid, Alert, Card, ActionIcon, Box, ScrollArea, Table } from '@mantine/core';
-import { IconArchive } from '@tabler/icons-react';
-import { POKEMON_SKILLS } from '../../constants/pokemon';
+import { Text, Stack, Group, Button, SimpleGrid, Alert, Card, Table, ScrollArea, Checkbox } from '@mantine/core';
+
 
 import { create } from 'zustand';
 import { Pokemon } from '../components/pokemon/pokemon';
 import { BattleLogEntry } from '@/services/battle-service';
 import { PokemonBattle } from '@/prisma/generated';
-import { set } from 'zod';
+
 
 // Define the base Pokemon interface
 interface Pokemon {
@@ -44,13 +43,7 @@ const useBattleStore = create<BattleState>((set) => ({
   removeSeed: () => console.log('Removing seed')
 }));
 
-interface FullPokemon {
-  name: string;
-  hp: number;
-  attackSkills: { name: string, damage: number }[];
-  defenseSkills: { name: string, damage: number }[];
-  imageLink: string;
-}
+
 
 // Add utility function to handle Pokemon fetching
 const fetchPokemonData = async (): Promise<Pokemon[]> => {
@@ -166,27 +159,54 @@ export default function Battle() {
 
 
 
-  const handleArchive = async (pokemonId: number | undefined) => {
+  const handleArchiveStatusChange = async (pokemonId: number | undefined, newStatus: boolean) => {
     if (pokemonId === undefined) return;
     setApiError(null);
-    console.log(`Attempting to archive Pokémon ID: ${pokemonId}`);
-    try {
-      const response = await fetch(`/api/pokemon/${pokemonId}/archive`, {
-        method: 'POST'
-      });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || `Failed to archive (status ${response.status})`);
-      }
-      console.log(`Pokémon ${pokemonId} archived successfully.`);
-      setPokemons(prevPokemons => prevPokemons.filter(p => p.id !== pokemonId));
+    console.log(`Attempting to set archive status for Pokémon ID: ${pokemonId} to ${newStatus}`);
+    
+    // Optimistic UI update (optional but improves UX)
+    const originalPokemons = [...pokemons];
+    setPokemons(prevPokemons => 
+      prevPokemons.map(p => p.id === pokemonId ? { ...p, is_archived: newStatus } : p)
+    );
+    // If unarchiving, remove from selected if needed (archiving handled below)
+    if (!newStatus) {
+       if (selectedPokemon1?.id === pokemonId) setSelectedPokemon1(null);
+       if (selectedPokemon2?.id === pokemonId) setSelectedPokemon2(null);
+    }
 
-      // Also deselect the pokemon if it was selected
-      if (selectedPokemon1?.id === pokemonId) setSelectedPokemon1(null);
-      if (selectedPokemon2?.id === pokemonId) setSelectedPokemon2(null);
+    try {
+      const response = await fetch(`/api/pokemon/${pokemonId}/archive-status`, {
+        method: 'PATCH', // Use PATCH
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_archived: newStatus }) // Send new status
+      });
+
+      const data = await response.json(); // Always parse JSON
+
+      if (!response.ok) {
+        // Revert optimistic update on failure
+        setPokemons(originalPokemons);
+        const errorMessage = `${data.error || 'Failed to update archive status'}${data.details ? ': ' + data.details : ''}`;
+        throw new Error(errorMessage);
+      }
+      
+      console.log(`Pokémon ${pokemonId} archive status updated successfully to ${newStatus}.`);
+      
+      // If archiving was successful, ensure it's deselected
+      if (newStatus) {
+        if (selectedPokemon1?.id === pokemonId) setSelectedPokemon1(null);
+        if (selectedPokemon2?.id === pokemonId) setSelectedPokemon2(null);
+      }
+      // No need to setPokemons again if optimistic update worked
+      // Optionally fetch again for full consistency: 
+      // const updatedList = await fetchPokemonData(); setPokemons(updatedList);
+      
     } catch (err) {
-      console.error('Error archiving pokemon:', err);
+      console.error('Error updating pokemon archive status:', err);
       setApiError(err instanceof Error ? err.message : 'An unknown error occurred');
+      // Revert optimistic update on error
+      setPokemons(originalPokemons);
     }
   };
 
@@ -365,9 +385,9 @@ export default function Battle() {
       ) : (
         <SimpleGrid cols={{ base: 1, sm: 2, md: 3, lg: 4 }}>
           {pokemons.map((pokemon) => (
-            <Card
+            <Card 
               key={pokemon.id}
-              withBorder
+              withBorder 
               padding="sm"
               style={{
                 cursor: 'pointer',
@@ -379,11 +399,15 @@ export default function Battle() {
               }}
             >
               <Card.Section onClick={() => {
+                if (pokemon.is_archived) return; 
                 if (selectedPokemon1?.id === pokemon.id || selectedPokemon2?.id === pokemon.id) return;
                 if (!selectedPokemon1) setSelectedPokemon1(pokemon);
                 else if (!selectedPokemon2) setSelectedPokemon2(pokemon);
-              }} style={{ cursor: 'pointer' }}>
-                <Pokemon
+              }} style={{ 
+                  cursor: pokemon.is_archived ? 'not-allowed' : 'pointer',
+                  opacity: pokemon.is_archived ? 0.6 : 1
+               }}>
+                <Pokemon 
                   name={pokemon.pokemon_name}
                   number={pokemon.id?.toString() || '0'}
                   type={pokemon.pokemon_type}
@@ -393,18 +417,14 @@ export default function Battle() {
               </Card.Section>
 
               <Group justify="flex-end" mt="xs">
-                <ActionIcon
-                  variant="light"
-                  color="gray"
-                  size="lg"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleArchive(pokemon.id);
+                <Checkbox
+                  label="Archived"
+                  checked={pokemon.is_archived}
+                  onChange={(event) => {
+                    handleArchiveStatusChange(pokemon.id, event.currentTarget.checked);
                   }}
-                  title={`Archive ${pokemon.pokemon_name}`}
-                >
-                  <IconArchive size={18} />
-                </ActionIcon>
+                  title={pokemon.is_archived ? `Unarchive ${pokemon.pokemon_name}` : `Archive ${pokemon.pokemon_name}`}
+                />
               </Group>
             </Card>
           ))}
